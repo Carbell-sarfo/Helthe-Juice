@@ -1,11 +1,18 @@
 ---
-// src/pages/payment/success.astro
+// src/pages/payments/success.astro
 export const prerender = false;
 
-import MainLayout from "../../../layouts/MainLayout.astro";
+import MainLayout from "../../layouts/MainLayout.astro";
 
-const orderRef = Astro.url.searchParams.get("orderRef") || Astro.url.searchParams.get("merchant_transaction_id") || "";
+const orderRef =
+  Astro.url.searchParams.get("orderRef") ||
+  Astro.url.searchParams.get("merchant_transaction_id") ||
+  "";
 ---
+
+
+
+
 
 <MainLayout title="Payment Submitted — Helthe Juice">
   <div class="min-h-screen bg-[#FFFDF9] py-14 px-4 sm:px-6 pt-28 pb-24 font-sans flex items-center justify-center">
