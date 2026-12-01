@@ -14,7 +14,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
           <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, country code, transportation, and pay securely via PayAngel.</p>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation, and pay securely via PayAngel.</p>
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
@@ -54,8 +54,8 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <span id="summary-transport-cost" class="font-bold text-stone-900">GHS 65.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Order Country</span>
-                <span id="summary-country-code" class="font-black text-stone-900">GH</span>
+                <span>Detected Origin</span>
+                <span id="summary-country-code" class="font-black text-stone-900">GH (+233)</span>
               </div>
               <div class="border-t border-stone-200 pt-2 flex justify-between items-center text-sm">
                 <span class="font-black text-stone-950">Total Billed Today</span>
@@ -94,41 +94,38 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </div>
               </div>
 
+              <!-- Country Code integrated directly into WhatsApp / Phone -->
               <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone (10 digits) *</label>
-                <input
-                  id="checkout-phone"
-                  type="tel"
-                  inputmode="numeric"
-                  required
-                  maxlength="10"
-                  pattern="[0-9]{10}"
-                  placeholder="024XXXXXXX"
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
-                />
+                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number *</label>
+                <div class="flex items-stretch gap-2">
+                  <select
+                    id="whatsapp-dial-code"
+                    aria-label="WhatsApp country code"
+                    class="px-3 py-2.5 bg-stone-100 border border-stone-200 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-[#1849D6] shrink-0"
+                  >
+                    <option value="+233|GH" selected>+233 (GH)</option>
+                    <option value="+1|US">+1 (US)</option>
+                    <option value="+44|GB">+44 (GB)</option>
+                    <option value="+234|NG">+234 (NG)</option>
+                    <option value="+1|CA">+1 (CA)</option>
+                    <option value="+49|DE">+49 (DE)</option>
+                  </select>
+                  <input
+                    id="checkout-phone"
+                    type="tel"
+                    inputmode="numeric"
+                    required
+                    minlength="7"
+                    maxlength="12"
+                    placeholder="024XXXXXXX"
+                    class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
+                  />
+                </div>
               </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Email Address (For receipt) *</label>
                 <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="checkout-country-code" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Country Code *</label>
-                  <select id="checkout-country-code" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]">
-                    <option value="GH" selected>Ghana (GH)</option>
-                    <option value="US">United States (US)</option>
-                    <option value="GB">United Kingdom (GB)</option>
-                    <option value="NG">Nigeria (NG)</option>
-                    <option value="CA">Canada (CA)</option>
-                    <option value="DE">Germany (DE)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="checkout-city" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
-                  <input id="checkout-city" required value="Accra" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]" />
-                </div>
               </div>
 
               <!-- Recipient Checkbox -->
@@ -147,8 +144,8 @@ import MainLayout from "../layouts/MainLayout.astro";
                   <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone (10 digits) *</label>
-                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone *</label>
+                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
               </div>
 
@@ -164,6 +161,11 @@ import MainLayout from "../layouts/MainLayout.astro";
                   required
                   class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
                 />
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
+                <input id="checkout-city" required value="Accra" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]" />
               </div>
 
               <div>
@@ -249,7 +251,8 @@ import MainLayout from "../layouts/MainLayout.astro";
     const geoBtn = document.getElementById('geo-location-btn');
     const locationPinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
     const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
-    const countrySelect = document.getElementById('checkout-country-code') as HTMLSelectElement;
+    const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
+    const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
 
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
@@ -260,8 +263,29 @@ import MainLayout from "../layouts/MainLayout.astro";
     const allergyWarningBox = document.getElementById('allergy-warning-box')!;
     const allergyWarningText = document.getElementById('allergy-warning-text')!;
 
-    countrySelect.addEventListener('change', () => {
-      summaryCountryEl.textContent = countrySelect.value || 'GH';
+    function parseSelectedPrefix() {
+      const [dialCode = '+233', countryCode = 'GH'] = (dialCodeSelect.value || '+233|GH').split('|');
+      return { dialCode, countryCode };
+    }
+
+    function buildFullPhoneAndCountry(rawPhone: string) {
+      const { dialCode, countryCode } = parseSelectedPrefix();
+      let digits = rawPhone.replace(/\D/g, '');
+      if (dialCode === '+233' && digits.startsWith('0') && digits.length === 10) {
+        digits = digits.slice(1);
+      } else if (digits.startsWith('0')) {
+        digits = digits.replace(/^0+/, '');
+      }
+      return {
+        fullPhone: `${dialCode}${digits}`,
+        countryCode,
+        localDigits: digits,
+      };
+    }
+
+    dialCodeSelect.addEventListener('change', () => {
+      const { dialCode, countryCode } = parseSelectedPrefix();
+      summaryCountryEl.textContent = `${countryCode} (${dialCode})`;
     });
 
     // Set Calendar Min Date (Next Week)
@@ -351,7 +375,6 @@ import MainLayout from "../layouts/MainLayout.astro";
           const profile = userDocSnap.data();
           const firstNameInput = document.getElementById('checkout-first-name') as HTMLInputElement;
           const lastNameInput = document.getElementById('checkout-last-name') as HTMLInputElement;
-          const phoneInput = document.getElementById('checkout-phone') as HTMLInputElement;
           const addressInput = document.getElementById('checkout-address') as HTMLTextAreaElement;
           const pinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
 
@@ -360,7 +383,10 @@ import MainLayout from "../layouts/MainLayout.astro";
             if (firstNameInput && !firstNameInput.value) firstNameInput.value = parts[0] || '';
             if (lastNameInput && !lastNameInput.value) lastNameInput.value = parts.slice(1).join(' ') || parts[0] || '';
           }
-          if (phoneInput && !phoneInput.value) phoneInput.value = profile.phone || '';
+          if (profile.phone && !phoneInputEl.value) {
+            const cleaned = String(profile.phone).replace(/^\+233/, '0');
+            phoneInputEl.value = cleaned;
+          }
           if (addressInput && !addressInput.value) addressInput.value = profile.address || '';
           if (pinInput && !pinInput.value) pinInput.value = profile.locationPin || '';
           if (profile.allergies) {
@@ -373,7 +399,6 @@ import MainLayout from "../layouts/MainLayout.astro";
       }
     });
 
-    // Load multi-item cart or legacy box config
     const rawCart = sessionStorage.getItem('helthe_cart');
     const rawConfig = sessionStorage.getItem('helthe_box_config');
 
@@ -382,7 +407,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       if (Array.isArray(parsedCart) && parsedCart.length > 0) {
         const subtotal = parsedCart.reduce((s: number, c: any) => s + Number(c.price || 0), 0);
         currentConfig = {
-          category: 'multi',
+          category: parsedCart.length === 1 && parsedCart[0].category === 'events' ? 'events' : 'multi',
           cart: parsedCart,
           subtotal,
           items: parsedCart.flatMap((c: any) => c.items || []),
@@ -394,7 +419,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       currentConfig = {
         ...legacy,
         subtotal,
-        cart: [{
+        cart: legacy.cart || [{
           title: legacy.category === 'pouches' ? 'Juice Pouches (1.5L)' : 'Juice Bottles Box',
           subtitle: (legacy.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', '),
           price: subtotal,
@@ -414,7 +439,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
       summaryBoxBadge.textContent = currentConfig.category === 'events'
         ? 'Event Order (100–300+)'
-        : `${currentConfig.cart.length} Bundle(s)`;
+        : `${currentConfig.cart.length} Item(s)`;
 
       summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
         <li class="py-2.5 flex justify-between items-start gap-3">
@@ -453,28 +478,19 @@ import MainLayout from "../layouts/MainLayout.astro";
       return `W${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
-    function toE164Ghana(phone10: string): string {
-      const digits = phone10.replace(/\D/g, '');
-      if (digits.startsWith('0') && digits.length === 10) {
-        return `+233${digits.slice(1)}`;
-      }
-      return digits.startsWith('+') ? digits : `+233${digits}`;
-    }
-
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
       const buyerName = `${firstName} ${lastName}`.trim();
-      const buyerPhoneInput = document.getElementById('checkout-phone') as HTMLInputElement;
-      const buyerPhone = buyerPhoneInput.value.replace(/\D/g, '');
+      const rawPhone = phoneInputEl.value.trim();
 
       if (!firstName || !lastName) return alert('Please enter both your first and last name.');
-      if (buyerPhone.length !== 10) return alert('Enter a valid 10-digit phone number.');
+      const { fullPhone, countryCode, localDigits } = buildFullPhoneAndCountry(rawPhone);
+      if (localDigits.length < 7) return alert('Enter a valid WhatsApp / phone number.');
 
       const email = (document.getElementById('checkout-email') as HTMLInputElement).value.trim();
-      const countryCode = (countrySelect.value || 'GH').toUpperCase();
       const city = cityInput.value.trim() || 'Accra';
       const address = (document.getElementById('checkout-address') as HTMLTextAreaElement).value.trim();
       const locationPin = locationPinInput.value.trim();
@@ -483,7 +499,8 @@ import MainLayout from "../layouts/MainLayout.astro";
 
       const isDifferent = differentRecipientCheckbox.checked;
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
-      const recipientPhone = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.replace(/\D/g, '') : buyerPhone;
+      const recipientPhoneRaw = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.trim() : rawPhone;
+      const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
 
       const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
       const grandTotalGhs = Number((itemsSubtotalGhs + TRANSPORTATION_FEE_GHS).toFixed(2));
@@ -508,7 +525,7 @@ import MainLayout from "../layouts/MainLayout.astro";
           frequency: null,
           planCode: null,
           userId: currentUser?.uid || null,
-          buyer: { name: buyerName, firstName, lastName, phone: buyerPhone, email, countryCode },
+          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
           recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
           delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
           items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
@@ -531,7 +548,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             amount: grandTotalGhs,
             currency: 'GHS',
             country: countryCode,
-            phoneNumber: toE164Ghana(buyerPhone),
+            phoneNumber: fullPhone,
             email,
             city,
             address1: address,
