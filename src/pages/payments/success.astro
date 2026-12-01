@@ -1,0 +1,51 @@
+---
+// src/pages/payment/success.astro
+export const prerender = false;
+
+import MainLayout from "../../../layouts/MainLayout.astro";
+
+const orderRef = Astro.url.searchParams.get("orderRef") || Astro.url.searchParams.get("merchant_transaction_id") || "";
+---
+
+<MainLayout title="Payment Submitted — Helthe Juice">
+  <div class="min-h-screen bg-[#FFFDF9] py-14 px-4 sm:px-6 pt-28 pb-24 font-sans flex items-center justify-center">
+    <div class="max-w-lg w-full bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6 text-left">
+
+      <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-lg">
+            ✓
+          </div>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">
+              Checkout Completed
+            </span>
+            <h1 class="text-xl font-black text-stone-950 mt-1">Payment Received on PayAngel</h1>
+          </div>
+        </div>
+        {orderRef && (
+          <span class="text-xs font-mono font-bold bg-stone-100 text-stone-800 px-3 py-1.5 rounded-xl break-all">
+            {orderRef}
+          </span>
+        )}
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200/80 rounded-2xl p-4 text-xs text-blue-950 font-medium leading-relaxed space-y-1.5">
+        <p class="font-black">Confirming Your Order Status</p>
+        <p>
+          Final order confirmation happens automatically once PayAngel delivers server-side webhook confirmation to our backend. You can check live order status anytime in your dashboard.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <a href="/dashboard" class="flex-1 py-3.5 px-5 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all text-center shadow-md">
+          Go to My Dashboard →
+        </a>
+        <a href="/order" class="py-3.5 px-5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-black rounded-2xl text-xs transition-all text-center">
+          Order Again
+        </a>
+      </div>
+
+    </div>
+  </div>
+</MainLayout>

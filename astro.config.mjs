@@ -13,7 +13,7 @@ export default defineConfig({
   adapter: netlify({
     edgeMiddleware: false,
   }),
-  site: "https://helthejuice.netlify.app/",
+  site: "https://helthejuice.com/",
   integrations: [
     sitemap(),
   ],
@@ -30,7 +30,14 @@ export default defineConfig({
       FIREBASE_PROJECT_ID: envField.string({ context: 'server', access: 'secret' }),
       FIREBASE_CLIENT_EMAIL: envField.string({ context: 'server', access: 'secret' }),
       FIREBASE_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret' }),
-      PAYANGEL_API_KEY: envField.string({ context: 'server', access: 'secret' }),
+      PAYANGEL_PUBLIC_KEY: envField.string({ context: 'server', access: 'secret' }),
+      PAYANGEL_PRIVATE_KEY: envField.string({ context: 'server', access: 'secret' }),
+      PAYANGEL_API_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        default: 'https://payment.payangel.com/api/create-transaction',
+      }),
+      PAYANGEL_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret' }),
       STORE_CURRENCY: envField.string({ context: 'server', access: 'public', default: 'GHS' }),
     },
   },

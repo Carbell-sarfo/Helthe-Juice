@@ -6,33 +6,36 @@ import MainLayout from "../layouts/MainLayout.astro";
 ---
 
 <MainLayout title="Checkout & Secure Payment — Helthe Juice">
-  <script src="https://js.paystack.co/v1/inline.js" is:inline></script>
-
-  <div class="min-h-screen bg-[#fdfaf5] py-10 px-4 sm:px-6 pt-28 pb-40 font-sans">
+  <div class="min-h-screen bg-[#FFFDF9] py-10 px-4 sm:px-6 pt-28 pb-40 font-sans">
     <div class="max-w-6xl mx-auto space-y-8">
-      
+
       <!-- Page Header -->
-      <div class="flex items-center justify-between border-b border-stone-200 pb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
         <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-blue-900 bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
-          <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order & Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your selection, delivery date, and pay securely via Paystack.</p>
+          <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
+          <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, country code, transportation, and pay securely via PayAngel.</p>
         </div>
-        <a href="/order" class="text-xs font-bold text-stone-600 hover:text-blue-800 transition-colors cursor-pointer">
-          ← Edit Selections
-        </a>
+        <div class="flex items-center gap-4">
+          <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
+            Event Bottles (100–300+) →
+          </a>
+          <a href="/order" class="text-xs font-bold text-stone-600 hover:text-[#1849D6] transition-colors cursor-pointer">
+            ← Edit Selections
+          </a>
+        </div>
       </div>
 
       <!-- Two-Column Split Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         <!-- LEFT COLUMN: Order Summary -->
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
-            
+
             <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-              <h2 class="text-sm font-black text-stone-900 uppercase tracking-wider">Your Selection Summary</h2>
-              <span id="summary-box-badge" class="px-3 py-1 bg-blue-100 text-blue-900 rounded-full text-[10px] font-black uppercase">One-Time Order</span>
+              <h2 class="text-sm font-black text-stone-900 uppercase tracking-wider">Your Order Summary</h2>
+              <span id="summary-box-badge" class="px-3 py-1 bg-blue-100 text-[#1849D6] rounded-full text-[10px] font-black uppercase">Multi-Item Order</span>
             </div>
 
             <!-- Itemized List -->
@@ -43,27 +46,27 @@ import MainLayout from "../layouts/MainLayout.astro";
             <!-- Pricing Calculation Box -->
             <div class="bg-stone-50 rounded-2xl p-4 space-y-2 border border-stone-200/60">
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Order Subtotal</span>
+                <span>Items Subtotal</span>
                 <span id="summary-single-box-cost" class="font-bold text-stone-900">GHS 0.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Payment Type</span>
-                <span class="font-bold text-stone-800">One-Time Payment</span>
+                <span>Transportation (Fixed within Accra)</span>
+                <span id="summary-transport-cost" class="font-bold text-stone-900">GHS 65.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Batch Production & Cold-Chain Delivery</span>
-                <span class="font-bold text-emerald-700">Included</span>
+                <span>Order Country</span>
+                <span id="summary-country-code" class="font-black text-stone-900">GH</span>
               </div>
               <div class="border-t border-stone-200 pt-2 flex justify-between items-center text-sm">
                 <span class="font-black text-stone-950">Total Billed Today</span>
-                <span id="summary-total-price" class="text-lg font-black text-blue-800">GHS 0.00</span>
+                <span id="summary-total-price" class="text-lg font-black text-[#1849D6]">GHS 0.00</span>
               </div>
             </div>
 
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
-              <span class="text-blue-700 font-black text-base">🛡️</span>
+              <span class="text-[#1849D6] font-black text-base">🛡️</span>
               <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-                <strong>Secure Transaction:</strong> Encrypted and verified instantly via Paystack. Supports MTN MoMo, Telecel Cash, AT Money, and Cards.
+                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Final order confirmation is verified via webhook.
               </p>
             </div>
 
@@ -73,55 +76,79 @@ import MainLayout from "../layouts/MainLayout.astro";
         <!-- RIGHT COLUMN: Customer Details & Payment Form -->
         <div class="lg:col-span-5 space-y-6">
           <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
-            
+
             <h2 class="text-sm font-black text-stone-900 uppercase tracking-wider border-b border-stone-100 pb-4">
-              Delivery & Contact Details
+              Delivery &amp; Contact Details
             </h2>
 
             <form id="checkout-form" class="space-y-4">
-              
-              <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Full Name *</label>
-                <input id="checkout-name" required placeholder="e.g. Kofi Mensah" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">First Name *</label>
+                  <input id="checkout-first-name" required placeholder="e.g. Kofi" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Last Name *</label>
+                  <input id="checkout-last-name" required placeholder="e.g. Mensah" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                </div>
               </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone (10 digits) *</label>
-                <input 
-                  id="checkout-phone" 
-                  type="tel" 
-                  inputmode="numeric" 
-                  required 
-                  maxlength="10" 
-                  pattern="[0-9]{10}" 
-                  placeholder="024XXXXXXX" 
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" 
+                <input
+                  id="checkout-phone"
+                  type="tel"
+                  inputmode="numeric"
+                  required
+                  maxlength="10"
+                  pattern="[0-9]{10}"
+                  placeholder="024XXXXXXX"
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                 />
               </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Email Address (For receipt) *</label>
-                <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" />
+                <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="checkout-country-code" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Country Code *</label>
+                  <select id="checkout-country-code" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]">
+                    <option value="GH" selected>Ghana (GH)</option>
+                    <option value="US">United States (US)</option>
+                    <option value="GB">United Kingdom (GB)</option>
+                    <option value="NG">Nigeria (NG)</option>
+                    <option value="CA">Canada (CA)</option>
+                    <option value="DE">Germany (DE)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="checkout-city" class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
+                  <input id="checkout-city" required value="Accra" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]" />
+                </div>
               </div>
 
               <!-- Recipient Checkbox -->
               <div class="pt-2 border-t border-stone-100">
                 <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="different-recipient-checkbox" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-600 border-stone-300" />
+                  <input type="checkbox" id="different-recipient-checkbox" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
                   <span class="text-xs font-bold text-stone-800">Someone else is receiving this delivery</span>
                 </label>
               </div>
 
               <!-- Recipient Drawer -->
               <div id="recipient-section" class="space-y-4 p-4 bg-stone-50 rounded-2xl border border-stone-200/60 hidden">
-                <span class="text-[10px] font-black text-blue-900 uppercase tracking-wider block">Recipient Contact Details</span>
+                <span class="text-[10px] font-black text-[#1849D6] uppercase tracking-wider block">Recipient Contact Details</span>
                 <div>
                   <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Full Name *</label>
-                  <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" />
+                  <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone (10 digits) *</label>
-                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" />
+                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
               </div>
 
@@ -131,39 +158,39 @@ import MainLayout from "../layouts/MainLayout.astro";
                   <label class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date *</label>
                   <span class="text-[9px] text-stone-400 font-medium">Defaults to next batch cycle</span>
                 </div>
-                <input 
-                  id="checkout-delivery-date" 
-                  type="date" 
-                  required 
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all cursor-pointer" 
+                <input
+                  id="checkout-delivery-date"
+                  type="date"
+                  required
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
                 />
               </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Delivery Address / Landmark *</label>
-                <textarea id="checkout-address" required rows="2" placeholder="e.g. East Legon, near ANC Mall..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 resize-none transition-all"></textarea>
+                <textarea id="checkout-address" required rows="2" placeholder="e.g. East Legon, near ANC Mall..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] resize-none transition-all"></textarea>
               </div>
 
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="block text-[10px] font-bold text-stone-600 uppercase">Google Maps Pin Link *</label>
-                  <button type="button" id="geo-location-btn" class="text-[10px] font-bold text-blue-800 hover:underline cursor-pointer">
+                  <button type="button" id="geo-location-btn" class="text-[10px] font-bold text-[#1849D6] hover:underline cursor-pointer">
                     📍 Use My GPS Location
                   </button>
                 </div>
-                <input 
-                  id="checkout-location-pin" 
-                  type="url" 
-                  required 
-                  placeholder="https://maps.app.goo.gl/... (or tap 'Use My GPS' above)" 
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" 
+                <input
+                  id="checkout-location-pin"
+                  type="url"
+                  required
+                  placeholder="https://maps.app.goo.gl/... (or tap 'Use My GPS' above)"
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                 />
               </div>
 
               <!-- ALLERGIES & DIETARY SENSITIVITIES -->
               <div class="space-y-2 pt-2 border-t border-stone-100">
-                <label class="block text-[10px] font-bold text-stone-600 uppercase">Allergies & Dietary Sensitivities</label>
-                
+                <label class="block text-[10px] font-bold text-stone-600 uppercase">Allergies &amp; Dietary Sensitivities</label>
+
                 <div class="flex flex-wrap gap-2">
                   <button type="button" class="allergy-chip px-3 py-1.5 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-all cursor-pointer" data-allergy="Lemon sensitive">
                     🍋 Lemon Sensitive
@@ -173,12 +200,12 @@ import MainLayout from "../layouts/MainLayout.astro";
                   </button>
                 </div>
 
-                <input 
-                  id="checkout-allergies" 
-                  placeholder="Or type other notes (e.g. ginger sensitivity)..." 
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-blue-700 transition-all" 
+                <input
+                  id="checkout-allergies"
+                  placeholder="Or type other notes (e.g. ginger sensitivity)..."
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                 />
-                
+
                 <div id="allergy-warning-box" class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 hidden flex items-start gap-2">
                   <span>⚠️</span>
                   <span id="allergy-warning-text">Heads up! Your selection includes ingredients matching your sensitivity.</span>
@@ -186,8 +213,8 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
 
               <div class="pt-4">
-                <button type="submit" id="submit-checkout-btn" class="w-full py-4 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-                  <span>💳 Pay Now Securely (Paystack)</span>
+                <button type="submit" id="submit-checkout-btn" class="w-full py-4 bg-[#1849D6] hover:bg-[#1238A8] disabled:bg-stone-300 text-white font-black rounded-2xl text-xs transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                  <span>Pay Now Securely (PayAngel) →</span>
                 </button>
               </div>
 
@@ -201,62 +228,29 @@ import MainLayout from "../layouts/MainLayout.astro";
     </div>
   </div>
 
-  <!-- Success Modal -->
-  <div id="success-modal" class="fixed inset-0 bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-8 space-y-6 shadow-2xl border border-stone-100 text-left">
-      <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center font-black text-lg">✓</div>
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Payment Confirmed</span>
-            <h3 class="text-lg font-black text-stone-950 mt-0.5">Order Placed Successfully</h3>
-          </div>
-        </div>
-        <span id="modal-order-id" class="text-xs font-mono font-bold bg-stone-100 text-stone-800 px-3 py-1.5 rounded-xl">#W0001</span>
-      </div>
-
-      <div class="bg-stone-50 rounded-2xl p-4 space-y-2.5 text-xs text-stone-600 border border-stone-200/60 font-medium">
-        <div class="flex justify-between">
-          <span class="text-stone-400">Payment Gateway:</span>
-          <span class="font-bold text-stone-900">Paystack (One-Time Payment)</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-stone-400">Transaction Reference:</span>
-          <span id="modal-paystack-ref" class="font-mono font-bold text-stone-900">T-REF-XXXXXX</span>
-        </div>
-      </div>
-
-      <p class="text-xs text-stone-500 font-medium leading-relaxed">
-        Thank you for choosing Helthe Juice! Your order ID is <strong id="modal-order-id-text">#W0001</strong>. Track batch progress anytime in your dashboard.
-      </p>
-
-      <div class="space-y-3 pt-2">
-        <a href="/dashboard" class="w-full py-3.5 bg-blue-800 hover:bg-blue-900 text-white font-black rounded-2xl text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md">
-          <span>View Order in Dashboard →</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
   <!-- Client Script -->
   <script>
     import { auth, db } from '../lib/firebase';
     import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
+    const TRANSPORTATION_FEE_GHS = 65;
+
     let currentConfig: any = null;
     let currentUser: any = null;
 
-    const PAYSTACK_PUBLIC_KEY = 'pk_test_8c2d9a51aaca2a886f4b223f6278cbe619edbfca'; 
-
     const summaryBoxBadge = document.getElementById('summary-box-badge')!;
     const summarySingleCostEl = document.getElementById('summary-single-box-cost')!;
+    const summaryCountryEl = document.getElementById('summary-country-code')!;
     const summaryPriceEl = document.getElementById('summary-total-price')!;
     const summaryListEl = document.getElementById('summary-items-list')!;
     const checkoutForm = document.getElementById('checkout-form') as HTMLFormElement;
+    const submitBtn = document.getElementById('submit-checkout-btn') as HTMLButtonElement;
     const geoBtn = document.getElementById('geo-location-btn');
     const locationPinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
-    
+    const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
+    const countrySelect = document.getElementById('checkout-country-code') as HTMLSelectElement;
+
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
     const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
@@ -266,6 +260,10 @@ import MainLayout from "../layouts/MainLayout.astro";
     const allergyWarningBox = document.getElementById('allergy-warning-box')!;
     const allergyWarningText = document.getElementById('allergy-warning-text')!;
 
+    countrySelect.addEventListener('change', () => {
+      summaryCountryEl.textContent = countrySelect.value || 'GH';
+    });
+
     // Set Calendar Min Date (Next Week)
     const today = new Date();
     const nextWeekDate = new Date(today);
@@ -273,7 +271,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     deliveryDateInput.min = nextWeekDate.toISOString().split('T')[0];
     deliveryDateInput.value = nextWeekDate.toISOString().split('T')[0];
 
-    // Allergy Quick Chips Toggle & Check
     allergyChips.forEach(chip => {
       chip.addEventListener('click', () => {
         const allergyName = chip.getAttribute('data-allergy') || '';
@@ -307,7 +304,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       let conflictingItem = '';
 
       currentConfig.items.forEach((item: any) => {
-        const combinedName = `${item.name || ''} ${item.englishName || ''}`.toLowerCase();
+        const combinedName = `${item.name || ''} ${item.frenchName || ''}`.toLowerCase();
         if (hasLemon && (combinedName.includes('lemon') || combinedName.includes('citrus'))) {
           conflictFound = true;
           conflictingItem = item.name;
@@ -319,7 +316,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       });
 
       if (conflictFound) {
-        allergyWarningText.textContent = `Heads up! "${conflictingItem}" in your box matches your dietary sensitivity.`;
+        allergyWarningText.textContent = `Heads up! "${conflictingItem}" in your selection matches your dietary sensitivity.`;
         allergyWarningBox.classList.remove('hidden');
       } else {
         allergyWarningBox.classList.add('hidden');
@@ -352,12 +349,17 @@ import MainLayout from "../layouts/MainLayout.astro";
         const userDocSnap = await getDoc(doc(db, 'users', user.uid));
         if (userDocSnap.exists()) {
           const profile = userDocSnap.data();
-          const nameInput = document.getElementById('checkout-name') as HTMLInputElement;
+          const firstNameInput = document.getElementById('checkout-first-name') as HTMLInputElement;
+          const lastNameInput = document.getElementById('checkout-last-name') as HTMLInputElement;
           const phoneInput = document.getElementById('checkout-phone') as HTMLInputElement;
           const addressInput = document.getElementById('checkout-address') as HTMLTextAreaElement;
           const pinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
 
-          if (nameInput && !nameInput.value) nameInput.value = profile.name || '';
+          if (profile.name) {
+            const parts = String(profile.name).trim().split(/\s+/);
+            if (firstNameInput && !firstNameInput.value) firstNameInput.value = parts[0] || '';
+            if (lastNameInput && !lastNameInput.value) lastNameInput.value = parts.slice(1).join(' ') || parts[0] || '';
+          }
           if (phoneInput && !phoneInput.value) phoneInput.value = profile.phone || '';
           if (addressInput && !addressInput.value) addressInput.value = profile.address || '';
           if (pinInput && !pinInput.value) pinInput.value = profile.locationPin || '';
@@ -371,35 +373,60 @@ import MainLayout from "../layouts/MainLayout.astro";
       }
     });
 
-    // Load Box Config (Bottles or Pouches only)
+    // Load multi-item cart or legacy box config
+    const rawCart = sessionStorage.getItem('helthe_cart');
     const rawConfig = sessionStorage.getItem('helthe_box_config');
-    if (!rawConfig) {
+
+    if (rawCart) {
+      const parsedCart = JSON.parse(rawCart);
+      if (Array.isArray(parsedCart) && parsedCart.length > 0) {
+        const subtotal = parsedCart.reduce((s: number, c: any) => s + Number(c.price || 0), 0);
+        currentConfig = {
+          category: 'multi',
+          cart: parsedCart,
+          subtotal,
+          items: parsedCart.flatMap((c: any) => c.items || []),
+        };
+      }
+    } else if (rawConfig) {
+      const legacy = JSON.parse(rawConfig);
+      const subtotal = Number(legacy.basePrice ?? legacy.totalPrice) || 0;
+      currentConfig = {
+        ...legacy,
+        subtotal,
+        cart: [{
+          title: legacy.category === 'pouches' ? 'Juice Pouches (1.5L)' : 'Juice Bottles Box',
+          subtitle: (legacy.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', '),
+          price: subtotal,
+          items: legacy.items || [],
+        }],
+      };
+    }
+
+    if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
       alert('No selection found. Redirecting to order builder...');
       window.location.href = '/order';
     } else {
-      currentConfig = JSON.parse(rawConfig);
-      if (currentConfig.category && currentConfig.category !== 'juices' && currentConfig.category !== 'pouches') {
-        sessionStorage.removeItem('helthe_box_config');
-        window.location.href = '/order';
-      }
+      const itemsSubtotal = Number(currentConfig.subtotal) || 0;
+      const grandTotal = itemsSubtotal + TRANSPORTATION_FEE_GHS;
 
-      const orderAmount = Number(currentConfig.basePrice ?? currentConfig.totalPrice) || 0;
-      currentConfig.totalPrice = orderAmount;
+      summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
+      summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
+      summaryBoxBadge.textContent = currentConfig.category === 'events'
+        ? 'Event Order (100–300+)'
+        : `${currentConfig.cart.length} Bundle(s)`;
 
-      summarySingleCostEl.textContent = `GHS ${orderAmount.toFixed(2)}`;
-      summaryPriceEl.textContent = `GHS ${orderAmount.toFixed(2)}`;
-      summaryBoxBadge.textContent = currentConfig.category === 'pouches' ? 'Juice Pouches (One-Time)' : 'Juice Bottles (One-Time)';
-
-      summaryListEl.innerHTML = currentConfig.items.map((item: any) => `
-      <li class="py-2 flex justify-between items-center gap-2">
-        <div>
-          <span class="font-bold text-stone-900">${item.name}</span>
-          ${item.customUnitPrice ? `<span class="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-[10px] font-black">Custom · GHS ${item.customUnitPrice}/bottle</span>` : ''}
-        </div>
-        <span class="px-2.5 py-1 bg-blue-50 text-blue-900 rounded-lg text-xs font-black shrink-0">${item.qty} units</span>
-      </li>
-    `).join('');
-    
+      summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
+        <li class="py-2.5 flex justify-between items-start gap-3">
+          <div>
+            <span class="font-black text-stone-950 block">${bundle.title}</span>
+            <span class="text-[11px] text-stone-500 font-medium">${bundle.subtitle || ''}</span>
+          </div>
+          <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black shrink-0">
+            GHS ${Number(bundle.price || 0).toFixed(2)}
+          </span>
+        </li>
+      `).join('');
 
       checkAllergyConflicts();
     }
@@ -426,45 +453,29 @@ import MainLayout from "../layouts/MainLayout.astro";
       return `W${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
-    async function sendOrderSuccessSMS(orderData: any) {
-      try {
-        const phone = orderData.recipient.isDifferentPerson ? orderData.recipient.phone : orderData.buyer.phone;
-        const msg = `Hi ${orderData.buyer.name}! Helthe Juice order ${orderData.orderCode} confirmed. Delivery: ${orderData.delivery.scheduledDate}. Total: GHS ${(orderData.total/100).toFixed(2)}.`;
-        await fetch('/api/send-sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, message: msg }) });
-
-        const allergyNote = orderData.delivery.notes ? ` | Allergies: ${orderData.delivery.notes}` : '';
-        const ownerMsg = `🚨 New Paid Order (${orderData.orderCode})! Customer: ${orderData.buyer.name} (${phone}). Total: GHS ${(orderData.total/100).toFixed(2)}. Scheduled: ${orderData.delivery.scheduledDate}${allergyNote}.`;
-        await fetch('/api/send-sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: '0547000817', message: ownerMsg }) });
-      } catch (err) {
-        console.error('SMS error:', err);
+    function toE164Ghana(phone10: string): string {
+      const digits = phone10.replace(/\D/g, '');
+      if (digits.startsWith('0') && digits.length === 10) {
+        return `+233${digits.slice(1)}`;
       }
-    }
-
-    async function handlePaystackSuccess(response: any, payload: any) {
-      try {
-        await addDoc(collection(db, 'orders'), payload);
-        await sendOrderSuccessSMS(payload);
-        sessionStorage.removeItem('helthe_box_config');
-
-        document.getElementById('modal-order-id')!.textContent = `#${payload.orderCode}`;
-        document.getElementById('modal-order-id-text')!.textContent = `#${payload.orderCode}`;
-        document.getElementById('modal-paystack-ref')!.textContent = response.reference;
-        document.getElementById('success-modal')!.classList.remove('hidden');
-      } catch (err: any) {
-        alert('Payment verified, but saving order failed: ' + response.reference);
-      }
+      return digits.startsWith('+') ? digits : `+233${digits}`;
     }
 
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const buyerName = (document.getElementById('checkout-name') as HTMLInputElement).value.trim();
+      const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
+      const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
+      const buyerName = `${firstName} ${lastName}`.trim();
       const buyerPhoneInput = document.getElementById('checkout-phone') as HTMLInputElement;
       const buyerPhone = buyerPhoneInput.value.replace(/\D/g, '');
 
+      if (!firstName || !lastName) return alert('Please enter both your first and last name.');
       if (buyerPhone.length !== 10) return alert('Enter a valid 10-digit phone number.');
 
       const email = (document.getElementById('checkout-email') as HTMLInputElement).value.trim();
+      const countryCode = (countrySelect.value || 'GH').toUpperCase();
+      const city = cityInput.value.trim() || 'Accra';
       const address = (document.getElementById('checkout-address') as HTMLTextAreaElement).value.trim();
       const locationPin = locationPinInput.value.trim();
       const allergies = allergiesInput.value.trim();
@@ -474,53 +485,77 @@ import MainLayout from "../layouts/MainLayout.astro";
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
       const recipientPhone = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.replace(/\D/g, '') : buyerPhone;
 
-      const amountInPesewas = Math.round(currentConfig.totalPrice * 100);
+      const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
+      const grandTotalGhs = Number((itemsSubtotalGhs + TRANSPORTATION_FEE_GHS).toFixed(2));
+      const amountInPesewas = Math.round(grandTotalGhs * 100);
       const customOrderCode = generateOrderCode();
+      const transactionId = `${customOrderCode}-${Date.now()}`;
 
-      const orderDataPayload = {
-        orderCode: customOrderCode,
-        orderType: `Order (${currentConfig.category === 'pouches' ? 'Juice Pouches' : 'Juice Bottles'})`,
-        category: currentConfig.category || 'juices',
-        isSubscription: false,
-        frequency: null,
-        planCode: null,
-        userId: currentUser?.uid || null,
-        buyer: { name: buyerName, phone: buyerPhone, email },
-        recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
-        delivery: { scheduledDate, address, locationPin, notes: allergies },
-        items: currentConfig.items.map((i: any) => ({ name: i.name, qty: i.qty })),
-        total: amountInPesewas,
-        paymentStatus: 'paid',
-        status: 'processing',
-        paymentGateway: 'paystack',
-        paystackReference: '',
-        paidAt: '',
-        createdAt: serverTimestamp()
-      };
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Redirecting to PayAngel...</span>`;
 
-      const paystackConfig: any = {
-        key: PAYSTACK_PUBLIC_KEY,
-        email,
-        amount: amountInPesewas,
-        currency: 'GHS',
-        ref: `${customOrderCode}-${Date.now()}`,
-        metadata: {
-          custom_fields: [
-            { display_name: "Order Code", variable_name: "order_code", value: customOrderCode },
-            { display_name: "Buyer Name", variable_name: "buyer_name", value: buyerName },
-            { display_name: "Recipient Name", variable_name: "recipient_name", value: recipientName },
-            { display_name: "Delivery Date", variable_name: "delivery_date", value: scheduledDate }
-          ]
-        },
-        callback: function(response: any) {
-          orderDataPayload.paystackReference = response.reference;
-          orderDataPayload.paidAt = new Date().toISOString();
-          handlePaystackSuccess(response, orderDataPayload);
+      try {
+        await addDoc(collection(db, 'orders'), {
+          orderCode: customOrderCode,
+          transactionId,
+          orderType: currentConfig.category === 'events' ? 'Event Order' : 'Multi-Item Order',
+          category: currentConfig.category || 'multi',
+          countryCode,
+          transportationFeeGhs: TRANSPORTATION_FEE_GHS,
+          subtotalGhs: itemsSubtotalGhs,
+          cart: currentConfig.cart,
+          isSubscription: false,
+          frequency: null,
+          planCode: null,
+          userId: currentUser?.uid || null,
+          buyer: { name: buyerName, firstName, lastName, phone: buyerPhone, email, countryCode },
+          recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
+          delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
+          items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
+          total: amountInPesewas,
+          paymentStatus: 'pending',
+          status: 'pending_payment',
+          paymentGateway: 'payangel',
+          payangelTransactionId: '',
+          payangelEventId: '',
+          createdAt: serverTimestamp(),
+        });
+
+        const res = await fetch('/api/payangel/create-transaction', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            transactionId,
+            firstName,
+            lastName,
+            amount: grandTotalGhs,
+            currency: 'GHS',
+            country: countryCode,
+            phoneNumber: toE164Ghana(buyerPhone),
+            email,
+            city,
+            address1: address,
+            category: currentConfig.category || 'multi',
+            items: currentConfig.cart,
+            productOrServiceNamePayingFor: `Helthe Juice Order #${customOrderCode} (${countryCode})`,
+            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${TRANSPORTATION_FEE_GHS} Transportation`,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data?.paymentUrl) {
+          throw new Error(data?.error || 'Could not initialize PayAngel payment.');
         }
-      };
 
-      const paystackHandler = (window as any).PaystackPop.setup(paystackConfig);
-      paystackHandler.openIframe();
+        sessionStorage.removeItem('helthe_cart');
+        sessionStorage.removeItem('helthe_box_config');
+        window.location.href = data.paymentUrl;
+      } catch (err: any) {
+        console.error('[Checkout PayAngel Error]:', err);
+        alert(err?.message || 'Unable to start payment with PayAngel. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Pay Now Securely (PayAngel) →</span>`;
+      }
     });
   </script>
 </MainLayout>

@@ -1,0 +1,227 @@
+---
+// src/pages/events.astro
+export const prerender = false;
+
+import MainLayout from "../layouts/MainLayout.astro";
+
+const EVENT_UNIT_PRICE = 30;
+const eventFlavours = [
+  'Pineapple',
+  'Mango',
+  'Orange',
+  'Red Watermelon',
+  'Yellow Watermelon',
+  'Pineapple Ginger',
+  'Pineapple Mango',
+  'Orange Carrot',
+  'Apple Beetroot Carrot (ABC)',
+  'Apple',
+  'Carrot',
+  'Orange Bitterleaf Ginger',
+];
+---
+
+<MainLayout title="Event Bottle Booking — Helthe Juice">
+  <div class="min-h-screen bg-[#FFFDF9] py-10 px-4 sm:px-6 pt-28 pb-28 font-sans">
+    <div class="max-w-4xl mx-auto space-y-8">
+
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-[#1849D6] via-[#1f56f0] to-[#386bff] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="px-3 py-1 rounded-full bg-[#FFD21E] text-stone-950 text-[10px] font-black uppercase tracking-wider">
+            Events Booking · Direct Pay &amp; Book
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Event Juice Bottles (100 – 300+)</h1>
+          <p class="text-xs sm:text-sm text-white/90 font-medium">
+            Flat <strong>GHS 30 per bottle</strong> for 100, 200, or 300+ bottles. Book and pay directly with no enquiry form required.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 shrink-0">
+          <a href="/order" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black text-center transition-colors">
+            ← Regular Order Page
+          </a>
+          <a href="/checkout" class="px-4 py-2 rounded-xl bg-white text-[#1849D6] text-xs font-black text-center transition-colors">
+            Go to Checkout →
+          </a>
+        </div>
+      </div>
+
+      <!-- Event Tier & Quantity Card -->
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-3">
+          <label class="block text-[11px] font-black uppercase tracking-wider text-stone-700">
+            Select Event Bottle Tier (GHS 30 / Bottle)
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <button type="button" data-bottles="100" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-[#1849D6] bg-blue-50/60 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">100 Bottles</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 3,000.00</span>
+            </button>
+            <button type="button" data-bottles="200" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">200 Bottles</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 6,000.00</span>
+            </button>
+            <button type="button" data-bottles="300" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">300+ Bottles</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">From GHS 9,000.00</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Bottle Count (enabled for 300+ or any custom event count >= 100) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
+          <div>
+            <label for="event-bottle-count" class="block text-[10px] font-black uppercase text-stone-600 mb-1">
+              Exact Event Bottle Count (Min 100)
+            </label>
+            <input
+              id="event-bottle-count"
+              type="number"
+              min="100"
+              step="10"
+              value="100"
+              class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-black text-stone-950"
+            />
+          </div>
+          <div>
+            <label for="event-name-input" class="block text-[10px] font-black uppercase text-stone-600 mb-1">
+              Event Name / Occasion
+            </label>
+            <input
+              id="event-name-input"
+              placeholder="e.g. Corporate Launch, Wedding Reception"
+              class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-950"
+            />
+          </div>
+        </div>
+
+        <!-- Optional Flavour Mix -->
+        <div class="space-y-2.5 pt-2 border-t border-stone-100">
+          <label class="block text-[10px] font-black uppercase text-stone-600">
+            Preferred Flavours (Optional — or leave open for balanced assortment)
+          </label>
+          <div class="flex flex-wrap gap-2">
+            {eventFlavours.map(flavour => (
+              <button
+                type="button"
+                data-flavour={flavour}
+                class="event-flavour-chip px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-colors cursor-pointer"
+              >
+                {flavour}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Summary & Direct Checkout -->
+        <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-0.5">
+            <span class="text-[10px] font-black uppercase text-stone-400 block">Event Bottles Subtotal (@ GHS 30 / bottle)</span>
+            <span id="event-total-display" class="text-xl font-black text-[#1849D6]">GHS 3,000.00</span>
+            <span class="block text-[11px] text-stone-500 font-medium">+ GHS 65.00 fixed Accra transportation at checkout</span>
+          </div>
+          <button
+            type="button"
+            id="book-event-checkout-btn"
+            class="px-7 py-4 rounded-2xl bg-[#FF5E1A] hover:bg-[#e54e0e] text-white text-xs font-black transition-all shadow-lg cursor-pointer"
+          >
+            Pay &amp; Book Event Now →
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const UNIT_PRICE = 30;
+    const tierBtns = document.querySelectorAll('.event-tier-btn');
+    const countInput = document.getElementById('event-bottle-count') as HTMLInputElement;
+    const eventNameInput = document.getElementById('event-name-input') as HTMLInputElement;
+    const flavourChips = document.querySelectorAll('.event-flavour-chip');
+    const totalDisplay = document.getElementById('event-total-display')!;
+    const bookBtn = document.getElementById('book-event-checkout-btn')!;
+
+    const selectedFlavours = new Set<string>();
+
+    function getValidCount() {
+      const n = parseInt(countInput.value, 10);
+      return Number.isFinite(n) && n >= 100 ? n : 100;
+    }
+
+    function updateEventTotal() {
+      const qty = getValidCount();
+      totalDisplay.textContent = `GHS ${(qty * UNIT_PRICE).toFixed(2)}`;
+    }
+
+    tierBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bottles = parseInt(btn.getAttribute('data-bottles') || '100', 10);
+        countInput.value = String(bottles);
+
+        tierBtns.forEach(b => {
+          const active = b === btn;
+          b.classList.toggle('border-[#1849D6]', active);
+          b.classList.toggle('bg-blue-50/60', active);
+          b.classList.toggle('border-stone-200', !active);
+          b.classList.toggle('bg-stone-50/50', !active);
+        });
+        updateEventTotal();
+      });
+    });
+
+    countInput.addEventListener('input', updateEventTotal);
+
+    flavourChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const flavour = chip.getAttribute('data-flavour') || '';
+        if (!flavour) return;
+        if (selectedFlavours.has(flavour)) {
+          selectedFlavours.delete(flavour);
+          chip.classList.remove('bg-[#1849D6]', 'text-white');
+          chip.classList.add('bg-stone-100', 'text-stone-800');
+        } else {
+          selectedFlavours.add(flavour);
+          chip.classList.remove('bg-stone-100', 'text-stone-800');
+          chip.classList.add('bg-[#1849D6]', 'text-white');
+        }
+      });
+    });
+
+    bookBtn.addEventListener('click', () => {
+      const qty = getValidCount();
+      const amount = qty * UNIT_PRICE;
+      const eventTitle = eventNameInput.value.trim() || 'Event Order';
+      const flavoursArr = Array.from(selectedFlavours);
+
+      const eventCartItem = {
+        id: `event-${Date.now()}`,
+        category: 'events' as const,
+        title: `Event Bottles (${qty} pcs · ${eventTitle})`,
+        subtitle: flavoursArr.length ? flavoursArr.join(', ') : 'Assorted Event Flavours',
+        unitCount: qty,
+        price: amount,
+        items: flavoursArr.length
+          ? flavoursArr.map(f => ({ name: `${f} (Event Bottle)`, qty: Math.max(1, Math.floor(qty / flavoursArr.length)), isCustom: false }))
+          : [{ name: `Event Bottles (${eventTitle})`, qty, isCustom: false }],
+      };
+
+      sessionStorage.setItem('helthe_cart', JSON.stringify([eventCartItem]));
+      sessionStorage.setItem('helthe_box_config', JSON.stringify({
+        category: 'events',
+        eventName: eventTitle,
+        eventBottles: qty,
+        unitPrice: UNIT_PRICE,
+        subtotal: amount,
+        totalPrice: amount,
+        basePrice: amount,
+        cart: [eventCartItem],
+        items: eventCartItem.items.map(i => ({ name: i.name, qty: i.qty })),
+      }));
+
+      window.location.href = '/checkout';
+    });
+
+    updateEventTotal();
+  </script>
+</MainLayout>
