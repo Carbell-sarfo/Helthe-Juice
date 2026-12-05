@@ -76,7 +76,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 ---
 
 <MainLayout title="Build Your Order — Helthe Juice">
-  <div class="min-h-screen bg-[#FFFDF9] py-10 px-3 sm:px-6 pt-28 pb-56 font-sans">
+  <div class="min-h-screen bg-[#FFFDF9] py-10 px-3 sm:px-6 pt-28 pb-60 font-sans">
     <div class="max-w-6xl mx-auto space-y-6">
 
       <!-- TOP OVERVIEW STRIP -->
@@ -95,7 +95,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
             </span>
           </div>
           <p id="overview-cart-summary" class="text-xs text-stone-500 font-medium">
-            1. Pick flavours below → 2. Click "+ Add to Order" → 3. Checkout at the bottom bar.
+            Pick flavours below, add your bundle from the floating bar at the bottom, then proceed to checkout.
           </p>
         </div>
 
@@ -238,7 +238,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
                 Ordered in Multiples of 4 (±4 per tap)
               </h2>
               <p id="multiples-subtext" class="text-xs text-stone-600 font-medium">
-                Tap + on any flavours you want (each tap adds 4). Standard: GHS 150/pouch · Custom: GHS 260/pouch.
+                Each tap adds/removes 4 pouches. Standard: GHS 150/pouch · Custom: GHS 260/pouch.
               </p>
             </div>
 
@@ -247,48 +247,6 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
               <span class="text-base font-black text-[#1849D6]">
                 <strong id="multiples-allocated-count">0</strong> <span id="multiples-unit-label">Pouches</span>
               </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 2: LIVE SELECTION SUMMARY (CURRENT SELECTION BEING BUILT) -->
-        <div id="live-selection-panel" class="rounded-2xl bg-stone-50 border-2 border-stone-200/90 p-4 sm:p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/70 pb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-black uppercase tracking-wider text-stone-900">Step 2 · Current Selection</span>
-              <span id="live-selection-badge" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#1849D6] text-[10px] font-black">
-                0 / 6 selected
-              </span>
-            </div>
-            <span id="live-selection-subtotal" class="text-xs font-black text-stone-950">
-              Selection Value: GHS 0.00
-            </span>
-          </div>
-
-          <div id="live-selection-chips" class="flex flex-wrap gap-2 text-xs">
-            <span class="text-stone-400 italic text-xs">Tap + on flavours below to build your current selection.</span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p id="live-selection-rule-note" class="text-[11px] font-bold text-stone-600">
-              Select 6 bottles (up to 2 flavours), then click "+ Add to Order".
-            </p>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                id="clear-current-selection-btn"
-                class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                id="add-bundle-to-cart-btn"
-                disabled
-                class="px-5 py-2.5 rounded-xl bg-[#FF5E1A] hover:bg-[#e54e0e] disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-xs font-black transition-all shadow-sm cursor-pointer"
-              >
-                + Add to Order
-              </button>
             </div>
           </div>
         </div>
@@ -369,32 +327,67 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     </div>
   </div>
 
-  <!-- STICKY BOTTOM ORDER CART BAR -->
-  <div id="sticky-checkout-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-[#1849D6]/20 shadow-2xl p-4 sm:p-5 z-40 transition-all transform translate-y-full">
+  <!-- FLOATING BOTTOM DOCK: CURRENT SELECTION + ADD TO ORDER + CART + CHECKOUT -->
+  <div id="sticky-checkout-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-[#1849D6]/20 shadow-2xl p-3.5 sm:p-5 z-40 transition-all transform translate-y-full">
     <div class="max-w-6xl mx-auto space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] shrink-0">
-          Your Order Cart:
-        </span>
-        <div id="sticky-items-preview" class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold text-stone-700 no-scrollbar flex-1">
-          <span class="text-stone-400 italic text-xs">Nothing added yet — build a selection above and click "+ Add to Order".</span>
+
+      <!-- Row 1: Current Selection Chips + Clear / Add to Order -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-stone-50 border border-stone-200/80 rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
+          <span id="floating-selection-badge" class="px-2.5 py-1 rounded-full bg-blue-100 text-[#1849D6] text-[10px] font-black whitespace-nowrap shrink-0">
+            0 / 6 selected
+          </span>
+          <div id="live-selection-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+            <span class="text-stone-400 italic text-xs whitespace-nowrap">Pick flavours to build your bundle.</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between md:justify-end gap-2.5 shrink-0">
+          <span id="live-selection-subtotal" class="text-xs font-black text-stone-900 whitespace-nowrap">
+            GHS 0.00
+          </span>
+          <button
+            type="button"
+            id="clear-current-selection-btn"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            id="add-bundle-to-cart-btn"
+            disabled
+            class="px-4 py-2 rounded-xl bg-[#FF5E1A] hover:bg-[#e54e0e] disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-[11px] font-black transition-all shadow-xs cursor-pointer whitespace-nowrap"
+          >
+            + Add to Order
+          </button>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-stone-100 pt-2.5">
+      <!-- Row 2: Added Order Items + Subtotal + Proceed to Checkout -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] shrink-0">
+          Order Cart:
+        </span>
+        <div id="sticky-items-preview" class="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs font-bold text-stone-700 no-scrollbar flex-1">
+          <span class="text-stone-400 italic text-xs">Nothing added yet — tap "+ Add to Order" above.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-100 pt-2">
         <div class="flex flex-wrap items-center gap-4 sm:gap-6 w-full sm:w-auto">
           <div>
-            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Added to Order</span>
+            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Added Items</span>
             <span id="drawer-bundle-count" class="text-sm font-black text-stone-950">0 Items</span>
           </div>
-          <div class="h-8 w-px bg-stone-200 hidden sm:block"></div>
+          <div class="h-7 w-px bg-stone-200 hidden sm:block"></div>
           <div>
-            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Order Subtotal (+GHS 65 Transport)</span>
+            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Subtotal (+GHS 65 Transport)</span>
             <span id="drawer-total-price" class="text-lg font-black text-[#1849D6]">GHS 0.00</span>
           </div>
           <div class="hidden md:block">
             <span id="drawer-status-text" class="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-              Click "+ Add to Order" on your selection above
+              Add at least 1 item to checkout
             </span>
           </div>
         </div>
@@ -403,11 +396,12 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
           type="button"
           id="proceed-to-checkout-btn"
           disabled
-          class="w-full sm:w-auto px-8 py-4 bg-[#1849D6] hover:bg-[#1238A8] disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-black rounded-2xl text-xs transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2"
+          class="w-full sm:w-auto px-7 py-3.5 bg-[#1849D6] hover:bg-[#1238A8] disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-black rounded-2xl text-xs transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2"
         >
           <span>Proceed to Checkout →</span>
         </button>
       </div>
+
     </div>
   </div>
 
@@ -454,10 +448,9 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     const flavorsUsedCountEl = document.getElementById('flavors-used-count')!;
     const maxFlavorsAllowedEl = document.getElementById('max-flavors-allowed')!;
 
-    const liveSelectionBadge = document.getElementById('live-selection-badge')!;
+    const floatingSelectionBadge = document.getElementById('floating-selection-badge')!;
     const liveSelectionSubtotal = document.getElementById('live-selection-subtotal')!;
     const liveSelectionChips = document.getElementById('live-selection-chips')!;
-    const liveSelectionRuleNote = document.getElementById('live-selection-rule-note')!;
     const clearSelectionBtn = document.getElementById('clear-current-selection-btn')!;
     const addBundleToCartBtn = document.getElementById('add-bundle-to-cart-btn') as HTMLButtonElement;
 
@@ -758,23 +751,23 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       multiplesAllocatedCountEl.textContent = String(totalUnits);
 
       if (currentMode === 'bottles') {
-        liveSelectionBadge.textContent = `${totalUnits} / ${targetBundleSize} selected`;
+        floatingSelectionBadge.textContent = `${totalUnits} / ${targetBundleSize} selected`;
       } else {
         const unitNoun = currentMode === 'pouches' ? 'pouches' : 'gallons';
-        liveSelectionBadge.textContent = `${totalUnits} ${unitNoun} (multiples of 4)`;
+        floatingSelectionBadge.textContent = `${totalUnits} ${unitNoun} (×4)`;
       }
 
-      liveSelectionSubtotal.textContent = `Selection Value: GHS ${selectionPrice.toFixed(2)}`;
+      liveSelectionSubtotal.textContent = `GHS ${selectionPrice.toFixed(2)}`;
 
       if (selectedItems.length === 0) {
-        liveSelectionChips.innerHTML = `<span class="text-stone-400 italic text-xs">Tap + on flavours below to build your current selection.</span>`;
+        liveSelectionChips.innerHTML = `<span class="text-stone-400 italic text-xs whitespace-nowrap">Pick flavours to build your bundle.</span>`;
       } else {
         liveSelectionChips.innerHTML = selectedItems.map(item => `
           <button
             type="button"
             data-clear-idx="${item.index}"
             title="Remove ${item.name}"
-            class="live-chip px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-rose-300 hover:bg-rose-50 text-stone-900 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+            class="live-chip px-2.5 py-1 rounded-xl bg-white border border-stone-200 hover:border-rose-300 hover:bg-rose-50 text-stone-900 font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0"
           >
             <span>${item.qty}× ${item.name}</span>
             ${item.isCustom ? `<span class="px-1.5 py-0.5 rounded bg-[#FFD21E] text-stone-950 text-[9px] font-black">Custom</span>` : ''}
@@ -795,17 +788,6 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
         });
       }
 
-      if (currentMode === 'bottles') {
-        liveSelectionRuleNote.textContent = validSelection
-          ? 'Ready! Click "+ Add to Order" to add this box (or build another).'
-          : `Select ${targetBundleSize} bottles across up to ${maxFlavorsAllowed} flavours, then click "+ Add to Order".`;
-      } else {
-        const unitName = currentMode === 'pouches' ? 'pouches' : 'gallons';
-        liveSelectionRuleNote.textContent = validSelection
-          ? `Ready (${totalUnits} ${unitName})! Click "+ Add to Order" to add to your cart.`
-          : `Tap + on flavours to add in multiples of 4 (4, 8, 12...), then click "+ Add to Order".`;
-      }
-
       addBundleToCartBtn.disabled = !validSelection;
 
       const cartSubtotal = getCartSubtotal();
@@ -815,15 +797,15 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       drawerTotalPrice.textContent = `GHS ${cartSubtotal.toFixed(2)}`;
 
       if (cart.length === 0) {
-        overviewCartSummary.textContent = '1. Pick flavours below → 2. Click "+ Add to Order" → 3. Checkout at the bottom bar.';
-        stickyItemsPreview.innerHTML = `<span class="text-stone-400 italic text-xs">Nothing added yet — build a selection above and click "+ Add to Order".</span>`;
-        drawerStatusText.textContent = 'Click "+ Add to Order" on your selection above';
+        overviewCartSummary.textContent = 'Pick flavours below, add your bundle from the floating bar at the bottom, then proceed to checkout.';
+        stickyItemsPreview.innerHTML = `<span class="text-stone-400 italic text-xs">Nothing added yet — tap "+ Add to Order" above.</span>`;
+        drawerStatusText.textContent = 'Add at least 1 item to checkout';
         proceedBtn.disabled = true;
         sessionStorage.removeItem('helthe_cart');
       } else {
         overviewCartSummary.textContent = cart.map(c => `${c.title} (GHS ${c.price.toFixed(2)})`).join(' • ');
         stickyItemsPreview.innerHTML = cart.map((c, idx) => `
-          <div class="bg-blue-50 border border-blue-200 text-blue-950 px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-2">
+          <div class="bg-blue-50 border border-blue-200 text-blue-950 px-3 py-1 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1.5 shrink-0">
             <span>${c.title} · GHS ${c.price.toFixed(0)}</span>
             <button
               type="button"

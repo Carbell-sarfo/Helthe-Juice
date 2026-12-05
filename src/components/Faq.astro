@@ -15,19 +15,19 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-1 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header ui-active" aria-expanded="true">
             How do I place an order?
           </button>
           <div data-ui-tablist-tabpanel>
             <div class="ui-accordion-body">
-              You can place an order by clicking the <strong>Order Now</strong> button on our website, which will take you to our order form. 
+              You can place an order by clicking the <strong>Order Now</strong> button on our website, which will take you to our order form.
             </div>
           </div>
         </div>
 
         <!-- faq-2 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             What sizes and formats are available?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -39,7 +39,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-3 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             When do you deliver and how does it work?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -51,7 +51,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-4 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             Can I order in bulk for my business or event?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -63,7 +63,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-5 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             What is Helthe RX?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -75,7 +75,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-6 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             Are your juices really 100% natural?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -87,7 +87,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
         <!-- faq-7 -->
         <div class="ui-accordion-item">
-          <button data-ui-tablist-tab class="ui-accordion-header">
+          <button type="button" data-ui-tablist-tab class="ui-accordion-header" aria-expanded="false">
             How many flavours can I choose in a bundle?
           </button>
           <div data-ui-tablist-tabpanel hidden>
@@ -99,20 +99,53 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
 
       </div>
     </div>
-
-    
-
   </div>
 </div>
 
+<script is:inline>
+  (() => {
+    const accordions = document.querySelectorAll('.ui-accordion');
 
+    accordions.forEach((accordion) => {
+      if (accordion.dataset.faqBound === 'true') return;
+      accordion.dataset.faqBound = 'true';
 
+      const headers = accordion.querySelectorAll('[data-ui-tablist-tab]');
 
+      headers.forEach((header) => {
+        header.addEventListener('click', (e) => {
+          e.preventDefault();
+          const item = header.closest('.ui-accordion-item');
+          const panel = item ? item.querySelector('[data-ui-tablist-tabpanel]') : null;
+          if (!panel) return;
+
+          const isOpen = !panel.hasAttribute('hidden') && header.classList.contains('ui-active');
+
+          // Close other open panels in this accordion so only one is expanded at a time
+          headers.forEach((otherHeader) => {
+            const otherItem = otherHeader.closest('.ui-accordion-item');
+            const otherPanel = otherItem ? otherItem.querySelector('[data-ui-tablist-tabpanel]') : null;
+            otherHeader.classList.remove('ui-active');
+            otherHeader.setAttribute('aria-expanded', 'false');
+            if (otherPanel) {
+              otherPanel.setAttribute('hidden', '');
+            }
+          });
+
+          if (!isOpen) {
+            header.classList.add('ui-active');
+            header.setAttribute('aria-expanded', 'true');
+            panel.removeAttribute('hidden');
+          }
+        });
+      });
+    });
+  })();
+</script>
 
 <style lang="scss">
 .section-faq {
   padding: 8rem 0 15rem;
-  // background-color: var(--clr-yellow);
   color: var(--clr-white);
   border-bottom: 1px solid #647065;
 }
@@ -131,6 +164,7 @@ const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20Helthe%20Juice!
   width: 100%;
   text-align: left;
   border-bottom: 1px solid #383838;
+  cursor: pointer;
 
   &:hover {
     color: var(--clr-orange);
