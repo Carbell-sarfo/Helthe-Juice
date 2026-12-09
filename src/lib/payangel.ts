@@ -34,8 +34,8 @@ export interface CreatePayAngelTransactionInput {
 }
 
 export interface PayAngelCreateResponse {
-  token: string;
-  expiresAt: string;
+  token?: string;
+  expiresAt?: string;
   transactionId: string;
   transactionDetails?: {
     amount: number;
@@ -119,8 +119,10 @@ export async function createPayAngelTransaction(
   });
 
   const data = await response.json().catch(() => ({}));
+  const resolvedPaymentUrl =
+    data?.paymentUrl || data?.data?.paymentUrl || data?.checkoutUrl || data?.data?.checkoutUrl;
 
-  if (!response.ok || !data?.paymentUrl) {
+  if (!response.ok || !resolvedPaymentUrl) {
     const message =
       data?.message ||
       data?.error ||
@@ -128,7 +130,11 @@ export async function createPayAngelTransaction(
     throw new Error(message);
   }
 
-  return data as PayAngelCreateResponse;
+  return {
+    ...(data?.data && typeof data.data === 'object' ? data.data : data),
+    transactionId: data?.transactionId || data?.data?.transactionId || input.transactionId,
+    paymentUrl: resolvedPaymentUrl,
+  };
 }
 
 export function verifyPayAngelWebhook(

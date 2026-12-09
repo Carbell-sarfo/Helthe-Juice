@@ -29,26 +29,36 @@ export const POST: APIRoute = async ({ request, url }) => {
       );
     }
 
-    const origin = url.origin || 'https://helthejuice.com';
+    const httpsOrigin = url.origin?.startsWith('https://')
+      ? url.origin
+      : 'https://helthejuice.com';
+
     const transactionId =
       String(payload?.transactionId || '').trim() ||
       `hj-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
-    const category = payload?.category === 'pouches' ? 'pouches' : 'juices';
+    const category = String(payload?.category || 'juices');
     const boxSize = Number(payload?.boxSize) || (category === 'pouches' ? 4 : 6);
+
     const itemsSummary = Array.isArray(payload?.items) && payload.items.length
       ? payload.items
-          .map((item: { qty?: number; name?: string }) => `${item.qty ?? 1}x ${item.name ?? 'Juice'}`)
+          .map((item: { qty?: number; name?: string; title?: string }) =>
+            `${item.qty ?? 1}x ${item.name ?? item.title ?? 'Juice'}`
+          )
           .join(', ')
       : category === 'pouches'
-        ? '1.5L Juice Pouches (4 pcs)'
-        : `350ml Juice Bottles (${boxSize} pcs)`;
+        ? '1.5L Juice Pouches'
+        : category === 'gallons'
+          ? '5L Gallons'
+          : category === 'events'
+            ? 'Event Juice Bottles'
+            : `350ml Juice Bottles (${boxSize} pcs)`;
 
     const result = await createPayAngelTransaction({
       transactionId,
       amount,
       currency: String(payload?.currency || STORE_CURRENCY || 'GHS'),
-      country: String(payload?.country || 'GH'),
+      country: String(payload?.country || 'GH').toUpperCase(),
       customer: {
         firstName,
         middleName: payload?.middleName ? String(payload.middleName) : undefined,
@@ -66,16 +76,13 @@ export const POST: APIRoute = async ({ request, url }) => {
           undefined,
       },
       merchantName: 'Helthe Juice',
-      merchantLogo: `${origin}/images/logo.png`,
+      merchantLogo: `${httpsOrigin}/images/logo.png`,
       productOrServiceNamePayingFor:
-        payload?.productOrServiceNamePayingFor ||
-        (category === 'pouches'
-          ? `Helthe Juice 1.5L Pouches (${boxSize} pcs)`
-          : `Helthe Juice 350ml Bottle Bundle (${boxSize} pcs)`),
+        payload?.productOrServiceNamePayingFor || `Helthe Juice Order (${transactionId})`,
       purposeOfTransaction:
         payload?.purposeOfTransaction || `Order: ${itemsSummary}`,
-      successUrl: `${origin}/payment/success?orderRef=${encodeURIComponent(transactionId)}`,
-      failedUrl: `${origin}/payment/failed?orderRef=${encodeURIComponent(transactionId)}`,
+      successUrl: `${httpsOrigin}/payment/success?orderRef=${encodeURIComponent(transactionId)}`,
+      failedUrl: `${httpsOrigin}/payment/failed?orderRef=${encodeURIComponent(transactionId)}`,
       absorbFee: Boolean(payload?.absorbFee ?? false),
       publicKey: PAYANGEL_PUBLIC_KEY,
       privateKey: PAYANGEL_PRIVATE_KEY,
