@@ -4,6 +4,7 @@ import { PAYANGEL_WEBHOOK_SECRET } from 'astro:env/server';
 import { verifyPayAngelWebhook } from '../../lib/payangel';
 import { adminDb } from '../../lib/firebase-admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { sendMnotifySms } from '../../lib/mnotify';
 
 export const prerender = false;
 
@@ -62,6 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const orderDoc = ordersSnap.docs[0];
+    const orderData = orderDoc.data();
 
     if (eventType === 'payment.success') {
       await orderDoc.ref.update({
@@ -77,6 +79,24 @@ export const POST: APIRoute = async ({ request }) => {
         paidAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+
+      // Send SMS confirmation safely without failing the webhook if SMS errors
+      const buyerPhone = orderData?.buyer?.phone || data?.customer?.phone;
+      const firstName = orderData?.buyer?.firstName || data?.customer?.firstName || 'Customer';
+      const orderCode = orderData?.orderCode || merchantReference;
+      const deliveryDate = orderData?.delivery?.scheduledDate || 'your scheduled date';
+      const amountText = Number(data?.amount || 0).toFixed(2);
+
+      if (buyerPhone) {
+        try {
+          await sendMnotifySms(
+            buyerPhone,
+            `Hi ${firstName}, payment of GHS ${amountText} for Helthe Juice Order #${orderCode} is confirmed! Delivery scheduled for ${deliveryDate}. Thank you!`
+          );
+        } catch (smsErr) {
+          console.error('[PayAngel Webhook] mNotify SMS failed (order still confirmed):', smsErr);
+        }
+      }
     } else if (eventType === 'payment.failed') {
       await orderDoc.ref.update({
         paymentStatus: 'failed',
@@ -102,7 +122,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     return new Response('OK', { status: 200 });
-  } catch (err) {
+  } catch (err) { v
     console.error('[PayAngel Webhook Error]:', err);
     return new Response('Webhook handler error', { status: 500 });
   }

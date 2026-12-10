@@ -68,6 +68,30 @@ export function buildBasicAuthHeader(publicKey: string, privateKey: string): str
   return `Basic ${encoded}`;
 }
 
+/**
+ * Normalizes PayAngel paymentUrl from `/payment?token=<token>` to `/payment/<token>`
+ * while remaining compatible once PayAngel fixes the URL format on their end.
+ */
+function normalizePayAngelPaymentUrl(rawUrl: string, fallbackToken?: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const queryToken = parsed.searchParams.get('token') || fallbackToken;
+
+    if (queryToken && parsed.pathname.replace(/\/+$/, '') === '/payment') {
+      parsed.pathname = `/payment/${encodeURIComponent(queryToken)}`;
+      parsed.searchParams.delete('token');
+      return parsed.toString();
+    }
+
+    return parsed.toString();
+  } catch {
+    if (fallbackToken) {
+      return `https://payment.payangel.com/payment/${encodeURIComponent(fallbackToken)}`;
+    }
+    return rawUrl;
+  }
+}
+
 export async function createPayAngelTransaction(
   input: CreatePayAngelTransactionInput
 ): Promise<PayAngelCreateResponse> {
@@ -119,10 +143,15 @@ export async function createPayAngelTransaction(
   });
 
   const data = await response.json().catch(() => ({}));
-  const resolvedPaymentUrl =
-    data?.paymentUrl || data?.data?.paymentUrl || data?.checkoutUrl || data?.data?.checkoutUrl;
+  const payloadData = data?.data && typeof data.data === 'object' ? data.data : data;
+  const resolvedToken = payloadData?.token || data?.token;
+  const rawPaymentUrl =
+    payloadData?.paymentUrl ||
+    data?.paymentUrl ||
+    payloadData?.checkoutUrl ||
+    data?.checkoutUrl;
 
-  if (!response.ok || !resolvedPaymentUrl) {
+  if (!response.ok || !rawPaymentUrl) {
     const message =
       data?.message ||
       data?.error ||
@@ -130,10 +159,13 @@ export async function createPayAngelTransaction(
     throw new Error(message);
   }
 
+  const paymentUrl = normalizePayAngelPaymentUrl(rawPaymentUrl, resolvedToken);
+
   return {
-    ...(data?.data && typeof data.data === 'object' ? data.data : data),
-    transactionId: data?.transactionId || data?.data?.transactionId || input.transactionId,
-    paymentUrl: resolvedPaymentUrl,
+    ...payloadData,
+    token: resolvedToken,
+    transactionId: payloadData?.transactionId || input.transactionId,
+    paymentUrl,
   };
 }
 

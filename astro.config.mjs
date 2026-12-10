@@ -1,5 +1,4 @@
 // astro.config.mjs
-
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
 import netlify from '@astrojs/netlify';
@@ -7,7 +6,6 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import path from "path";
 
-// https://astro.build/config
 export default defineConfig({
   output: 'server',
   adapter: netlify({
@@ -39,6 +37,15 @@ export default defineConfig({
       }),
       PAYANGEL_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret' }),
       STORE_CURRENCY: envField.string({ context: 'server', access: 'public', default: 'GHS' }),
+
+      // mNotify SMS (optional so builds won't fail if omitted locally)
+      MNOTIFY_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      MNOTIFY_SENDER_ID: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+        default: 'HeltheJuice',
+      }),
     },
   },
   vite: {

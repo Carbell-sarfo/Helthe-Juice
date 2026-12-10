@@ -1,54 +1,112 @@
 ---
-// src/pages/payments/success.astro
+// src/pages/payment/failed.astro
 export const prerender = false;
 
-import MainLayout from "../../layouts/MainLayout.astro";
+import MainLayout from '../../layouts/MainLayout.astro';
 
 const orderRef =
-  Astro.url.searchParams.get("orderRef") ||
-  Astro.url.searchParams.get("merchant_transaction_id") ||
-  "";
+  Astro.url.searchParams.get('orderRef') ||
+  Astro.url.searchParams.get('merchant_transaction_id') ||
+  '';
 ---
 
+<MainLayout title="Payment Failed — Helthe Juice">
+  <div class="min-h-screen bg-[#FFFDF9] py-12 px-4 sm:px-6 pt-28 pb-32 font-sans">
+    <div class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-10 text-center space-y-6">
 
+        <!-- Icon -->
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl font-black">
+          ✕
+        </div>
 
+        <!-- Heading -->
+        <div class="space-y-2">
+          <span class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-100 text-red-800">
+            Payment Incomplete
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight">
+            Payment Could Not Be Completed
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-600 font-medium leading-relaxed max-w-md mx-auto">
+            Your payment was cancelled, declined, or timed out before approval. Your order has not been charged.
+          </p>
+        </div>
 
-<MainLayout title="Payment Not Completed — Helthe Juice">
-  <div class="min-h-screen bg-[#FFFDF9] py-14 px-4 sm:px-6 pt-28 pb-24 font-sans flex items-center justify-center">
-    <div class="max-w-lg w-full bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6 text-left">
-
-      <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-rose-100 text-[#FF2E55] flex items-center justify-center font-black text-lg">
-            !
-          </div>
-          <div>
-            <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 bg-rose-50 px-2.5 py-1 rounded-full">
-              Payment Unsuccessful
+        <!-- Reference Box -->
+        <div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70 text-left space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-stone-500 font-medium">Reference</span>
+            <span class="font-mono font-black text-stone-900">
+              {orderRef || 'N/A'}
             </span>
-            <h1 class="text-xl font-black text-stone-950 mt-1">Payment Was Not Completed</h1>
+          </div>
+          <div id="failure-reason-row" class="hidden flex items-start justify-between gap-4 text-xs border-t border-stone-200/70 pt-2.5">
+            <span class="text-stone-500 font-medium shrink-0">Gateway Note</span>
+            <span id="failure-reason-text" class="font-bold text-red-700 text-right"></span>
           </div>
         </div>
-        {orderRef && (
-          <span class="text-xs font-mono font-bold bg-stone-100 text-stone-800 px-3 py-1.5 rounded-xl break-all">
-            {orderRef}
-          </span>
-        )}
+
+        <!-- Helpful Tip -->
+        <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
+          <span class="text-amber-600 font-black text-base">💡</span>
+          <p class="text-[11px] text-amber-950 font-medium leading-relaxed">
+            <strong>Paying with Mobile Money?</strong> Make sure your phone is unlocked, you have sufficient balance (including any network fee), and approve the prompt before it expires.
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <a
+            href="/order"
+            class="w-full sm:w-auto px-6 py-3.5 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all shadow-md"
+          >
+            Try Ordering Again →
+          </a>
+          <a
+            href="/"
+            class="w-full sm:w-auto px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-black rounded-2xl text-xs transition-all"
+          >
+            Return Home
+          </a>
+        </div>
+
       </div>
-
-      <p class="text-xs text-stone-600 font-medium leading-relaxed">
-        Your payment was cancelled, declined, or timed out before completion. No confirmed order has been fulfilled. You can return to build your selection or contact us if you need help.
-      </p>
-
-      <div class="flex flex-col sm:flex-row gap-3 pt-2">
-        <a href="/order" class="flex-1 py-3.5 px-5 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all text-center shadow-md">
-          Try Again →
-        </a>
-        <a href="/contact" class="py-3.5 px-5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-black rounded-2xl text-xs transition-all text-center">
-          Contact Support
-        </a>
-      </div>
-
     </div>
   </div>
+
+  <script define:vars={{ initialOrderRef: orderRef }}>
+    window.__PAYANGEL_FAILED_REF__ = initialOrderRef;
+  </script>
+
+  <script>
+    import { auth, db } from '../../lib/firebase';
+    import { collection, query, where, limit, getDocs } from 'firebase/firestore';
+    import { onAuthStateChanged } from 'firebase/auth';
+
+    const params = new URLSearchParams(window.location.search);
+    const orderRef =
+      (window as any).__PAYANGEL_FAILED_REF__ ||
+      params.get('orderRef') ||
+      params.get('merchant_transaction_id') ||
+      '';
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !orderRef) return;
+      try {
+        const snap = await getDocs(
+          query(collection(db, 'orders'), where('transactionId', '==', orderRef), limit(1))
+        );
+        if (snap.empty) return;
+        const order = snap.docs[0].data();
+        const reasonMsg = order?.failureReason?.message;
+        if (reasonMsg) {
+          document.getElementById('failure-reason-row')!.classList.remove('hidden');
+          document.getElementById('failure-reason-text')!.textContent = reasonMsg;
+        }
+      } catch (err) {
+        console.error('[Failed Page Lookup Error]:', err);
+      }
+    });
+  </script>
 </MainLayout>

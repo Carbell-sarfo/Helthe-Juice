@@ -42,9 +42,12 @@ export const POST: APIRoute = async ({ request, url }) => {
 
     const itemsSummary = Array.isArray(payload?.items) && payload.items.length
       ? payload.items
-          .map((item: { qty?: number; name?: string; title?: string }) =>
-            `${item.qty ?? 1}x ${item.name ?? item.title ?? 'Juice'}`
-          )
+          .map((item: { title?: string; name?: string; subtitle?: string; qty?: number; unitCount?: number }) => {
+            const label = item.title ?? item.name ?? 'Juice Bundle';
+            const detail = item.subtitle ? ` (${item.subtitle})` : '';
+            const count = item.unitCount ?? item.qty;
+            return count && !item.subtitle ? `${count}x ${label}` : `${label}${detail}`;
+          })
           .join(', ')
       : category === 'pouches'
         ? '1.5L Juice Pouches'

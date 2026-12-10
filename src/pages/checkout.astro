@@ -512,32 +512,6 @@ import MainLayout from "../layouts/MainLayout.astro";
       submitBtn.innerHTML = `<span>Redirecting to PayAngel...</span>`;
 
       try {
-        await addDoc(collection(db, 'orders'), {
-          orderCode: customOrderCode,
-          transactionId,
-          orderType: currentConfig.category === 'events' ? 'Event Order' : 'Multi-Item Order',
-          category: currentConfig.category || 'multi',
-          countryCode,
-          transportationFeeGhs: TRANSPORTATION_FEE_GHS,
-          subtotalGhs: itemsSubtotalGhs,
-          cart: currentConfig.cart,
-          isSubscription: false,
-          frequency: null,
-          planCode: null,
-          userId: currentUser?.uid || null,
-          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
-          recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
-          delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
-          items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
-          total: amountInPesewas,
-          paymentStatus: 'pending',
-          status: 'pending_payment',
-          paymentGateway: 'payangel',
-          payangelTransactionId: '',
-          payangelEventId: '',
-          createdAt: serverTimestamp(),
-        });
-
         const res = await fetch('/api/payangel/create-transaction', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -563,6 +537,34 @@ import MainLayout from "../layouts/MainLayout.astro";
         if (!res.ok || !data?.paymentUrl) {
           throw new Error(data?.error || 'Could not initialize PayAngel payment.');
         }
+
+        await addDoc(collection(db, 'orders'), {
+          orderCode: customOrderCode,
+          transactionId,
+          orderType: currentConfig.category === 'events' ? 'Event Order' : 'Multi-Item Order',
+          category: currentConfig.category || 'multi',
+          countryCode,
+          transportationFeeGhs: TRANSPORTATION_FEE_GHS,
+          subtotalGhs: itemsSubtotalGhs,
+          cart: currentConfig.cart,
+          isSubscription: false,
+          frequency: null,
+          planCode: null,
+          userId: currentUser?.uid || null,
+          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
+          recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
+          delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
+          items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
+          total: amountInPesewas,
+          paymentStatus: 'pending',
+          status: 'pending_payment',
+          paymentGateway: 'payangel',
+          payangelToken: data?.token || '',
+          payangelExpiresAt: data?.expiresAt || '',
+          payangelTransactionId: '',
+          payangelEventId: '',
+          createdAt: serverTimestamp(),
+        });
 
         sessionStorage.removeItem('helthe_cart');
         sessionStorage.removeItem('helthe_box_config');
