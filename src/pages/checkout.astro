@@ -63,6 +63,21 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
             </div>
 
+            <!-- GHS 1.00 Test Order Toggle -->
+            <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00 + GHS 0 Transport)</p>
+                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — using your selected items and GHS 65.00 transport.</p>
+              </div>
+              <button
+                type="button"
+                id="apply-1ghs-test-btn"
+                class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0"
+              >
+                Use GHS 1.00 Test Juice
+              </button>
+            </div>
+
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
               <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
@@ -236,13 +251,17 @@ import MainLayout from "../layouts/MainLayout.astro";
     import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
-    const TRANSPORTATION_FEE_GHS = 65;
+    const DEFAULT_TRANSPORTATION_FEE_GHS = 65;
 
+    let activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
+    let isTestOrderMode = false;
     let currentConfig: any = null;
+    let savedConfigSnapshot: any = null;
     let currentUser: any = null;
 
     const summaryBoxBadge = document.getElementById('summary-box-badge')!;
     const summarySingleCostEl = document.getElementById('summary-single-box-cost')!;
+    const summaryTransportCostEl = document.getElementById('summary-transport-cost')!;
     const summaryCountryEl = document.getElementById('summary-country-code')!;
     const summaryPriceEl = document.getElementById('summary-total-price')!;
     const summaryListEl = document.getElementById('summary-items-list')!;
@@ -253,6 +272,8 @@ import MainLayout from "../layouts/MainLayout.astro";
     const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
     const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
     const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
+    const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
+    const testModeStatusEl = document.getElementById('test-mode-status');
 
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
@@ -347,6 +368,75 @@ import MainLayout from "../layouts/MainLayout.astro";
       }
     }
 
+    function renderOrderSummary() {
+      if (!currentConfig) return;
+      const itemsSubtotal = Number(currentConfig.subtotal) || 0;
+      const grandTotal = Number((itemsSubtotal + activeTransportFeeGhs).toFixed(2));
+
+      summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
+      summaryTransportCostEl.textContent = `GHS ${activeTransportFeeGhs.toFixed(2)}`;
+      summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
+      summaryBoxBadge.textContent = isTestOrderMode
+        ? 'GHS 1.00 Test'
+        : currentConfig.category === 'events'
+          ? 'Event Order (100–300+)'
+          : `${currentConfig.cart.length} Item(s)`;
+
+      summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
+        <li class="py-2.5 flex justify-between items-start gap-3">
+          <div>
+            <span class="font-black text-stone-950 block">${bundle.title}</span>
+            <span class="text-[11px] text-stone-500 font-medium">${bundle.subtitle || ''}</span>
+          </div>
+          <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black shrink-0">
+            GHS ${Number(bundle.price || 0).toFixed(2)}
+          </span>
+        </li>
+      `).join('');
+
+      if (applyTestBtn && testModeStatusEl) {
+        if (isTestOrderMode) {
+          applyTestBtn.textContent = 'Restore Normal Order';
+          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-black text-[11px] transition-all cursor-pointer shrink-0';
+          testModeStatusEl.textContent = 'Active — billing GHS 1.00 total with GHS 0.00 transport.';
+        } else {
+          applyTestBtn.textContent = 'Use GHS 1.00 Test Juice';
+          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0';
+          testModeStatusEl.textContent = 'Off — using your selected items and GHS 65.00 transport.';
+        }
+      }
+
+      checkAllergyConflicts();
+    }
+
+    applyTestBtn?.addEventListener('click', () => {
+      if (!isTestOrderMode) {
+        savedConfigSnapshot = currentConfig;
+        isTestOrderMode = true;
+        activeTransportFeeGhs = 0;
+        currentConfig = {
+          category: 'test',
+          subtotal: 1,
+          cart: [
+            {
+              title: 'Test Juice (GHS 1.00)',
+              subtitle: 'Low-Balance Payment Test — No Transport',
+              price: 1,
+              unitCount: 1,
+            },
+          ],
+          items: [],
+        };
+      } else {
+        isTestOrderMode = false;
+        activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
+        if (savedConfigSnapshot) {
+          currentConfig = savedConfigSnapshot;
+        }
+      }
+      renderOrderSummary();
+    });
+
     differentRecipientCheckbox.addEventListener('change', () => {
       if (differentRecipientCheckbox.checked) {
         recipientSection.classList.remove('hidden');
@@ -429,31 +519,21 @@ import MainLayout from "../layouts/MainLayout.astro";
     }
 
     if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-      alert('No selection found. Redirecting to order builder...');
-      window.location.href = '/order';
-    } else {
-      const itemsSubtotal = Number(currentConfig.subtotal) || 0;
-      const grandTotal = itemsSubtotal + TRANSPORTATION_FEE_GHS;
-
-      summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
-      summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
-      summaryBoxBadge.textContent = currentConfig.category === 'events'
-        ? 'Event Order (100–300+)'
-        : `${currentConfig.cart.length} Item(s)`;
-
-      summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
-        <li class="py-2.5 flex justify-between items-start gap-3">
-          <div>
-            <span class="font-black text-stone-950 block">${bundle.title}</span>
-            <span class="text-[11px] text-stone-500 font-medium">${bundle.subtitle || ''}</span>
-          </div>
-          <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black shrink-0">
-            GHS ${Number(bundle.price || 0).toFixed(2)}
-          </span>
+      // Allow jumping straight into the GHS 1.00 test even if arriving without a cart in sessionStorage
+      currentConfig = {
+        category: 'empty',
+        subtotal: 0,
+        cart: [],
+        items: [],
+      };
+      renderOrderSummary();
+      summaryListEl.innerHTML = `
+        <li class="py-3 text-xs text-stone-500 font-medium">
+          No cart items found in session. Click <strong>Use GHS 1.00 Test Juice</strong> below or return to <a href="/order" class="text-[#1849D6] font-black underline">/order</a>.
         </li>
-      `).join('');
-
-      checkAllergyConflicts();
+      `;
+    } else {
+      renderOrderSummary();
     }
 
     if (geoBtn && locationPinInput) {
@@ -481,6 +561,10 @@ import MainLayout from "../layouts/MainLayout.astro";
     checkoutForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
+        return alert('Please select items on /order or click "Use GHS 1.00 Test Juice" first.');
+      }
+
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
       const buyerName = `${firstName} ${lastName}`.trim();
@@ -503,7 +587,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
 
       const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
-      const grandTotalGhs = Number((itemsSubtotalGhs + TRANSPORTATION_FEE_GHS).toFixed(2));
+      const grandTotalGhs = Number((itemsSubtotalGhs + activeTransportFeeGhs).toFixed(2));
       const amountInPesewas = Math.round(grandTotalGhs * 100);
       const customOrderCode = generateOrderCode();
       const transactionId = `${customOrderCode}-${Date.now()}`;
@@ -528,23 +612,39 @@ import MainLayout from "../layouts/MainLayout.astro";
             address1: address,
             category: currentConfig.category || 'multi',
             items: currentConfig.cart,
-            productOrServiceNamePayingFor: `Helthe Juice Order #${customOrderCode} (${countryCode})`,
-            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${TRANSPORTATION_FEE_GHS} Transportation`,
+            productOrServiceNamePayingFor: isTestOrderMode
+              ? `Helthe Juice GHS 1.00 Test #${customOrderCode} (${countryCode})`
+              : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
+            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${activeTransportFeeGhs} Transportation`,
           }),
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data: any = {};
+        if (rawText) {
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            throw new Error(`Server returned non-JSON (${res.status}): ${rawText.slice(0, 200)}`);
+          }
+        }
+
         if (!res.ok || !data?.paymentUrl) {
-          throw new Error(data?.error || 'Could not initialize PayAngel payment.');
+          throw new Error(data?.error || `Could not initialize PayAngel payment (HTTP ${res.status}).`);
         }
 
         await addDoc(collection(db, 'orders'), {
           orderCode: customOrderCode,
           transactionId,
-          orderType: currentConfig.category === 'events' ? 'Event Order' : 'Multi-Item Order',
+          isTestOrder: isTestOrderMode,
+          orderType: isTestOrderMode
+            ? 'Test Order'
+            : currentConfig.category === 'events'
+              ? 'Event Order'
+              : 'Multi-Item Order',
           category: currentConfig.category || 'multi',
           countryCode,
-          transportationFeeGhs: TRANSPORTATION_FEE_GHS,
+          transportationFeeGhs: activeTransportFeeGhs,
           subtotalGhs: itemsSubtotalGhs,
           cart: currentConfig.cart,
           isSubscription: false,
