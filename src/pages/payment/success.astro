@@ -1,0 +1,199 @@
+---
+// src/pages/payment/success.astro
+export const prerender = false;
+
+import MainLayout from '../../layouts/MainLayout.astro';
+
+const orderRef =
+  Astro.url.searchParams.get('orderRef') ||
+  Astro.url.searchParams.get('merchant_transaction_id') ||
+  '';
+---
+
+<MainLayout title="Payment Status — Helthe Juice">
+  <div class="min-h-screen bg-[#FFFDF9] py-12 px-4 sm:px-6 pt-28 pb-32 font-sans">
+    <div class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-10 text-center space-y-6">
+
+        <!-- Status Icon -->
+        <div id="status-icon-wrap" class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl">
+          ⏳
+        </div>
+
+        <!-- Status Badge & Heading -->
+        <div class="space-y-2">
+          <span
+            id="status-badge"
+            class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800"
+          >
+            Confirming Payment
+          </span>
+          <h1 id="status-heading" class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight">
+            Verifying Your Payment...
+          </h1>
+          <p id="status-subtext" class="text-xs sm:text-sm text-stone-600 font-medium leading-relaxed max-w-md mx-auto">
+            We are waiting for PayAngel's secure confirmation webhook. If you approved a Mobile Money prompt, this usually completes within a few seconds.
+          </p>
+        </div>
+
+        <!-- Reference & Order Details Box -->
+        <div class="bg-stone-50 rounded-2xl p-5 border border-stone-200/70 text-left space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-stone-500 font-medium">Transaction Reference</span>
+            <span id="display-order-ref" class="font-mono font-black text-stone-900">
+              {orderRef || 'Pending Lookup'}
+            </span>
+          </div>
+
+          <div id="order-code-row" class="hidden flex items-center justify-between text-xs border-t border-stone-200/70 pt-2.5">
+            <span class="text-stone-500 font-medium">Order Number</span>
+            <span id="display-order-code" class="font-black text-[#1849D6]">—</span>
+          </div>
+
+          <div id="delivery-date-row" class="hidden flex items-center justify-between text-xs border-t border-stone-200/70 pt-2.5">
+            <span class="text-stone-500 font-medium">Scheduled Delivery</span>
+            <span id="display-delivery-date" class="font-bold text-stone-900">—</span>
+          </div>
+
+          <div id="amount-paid-row" class="hidden flex items-center justify-between text-xs border-t border-stone-200/70 pt-2.5">
+            <span class="text-stone-500 font-medium">Amount</span>
+            <span id="display-amount-paid" class="font-black text-stone-950">—</span>
+          </div>
+
+          <div id="items-summary-row" class="hidden text-xs border-t border-stone-200/70 pt-2.5 space-y-1">
+            <span class="text-stone-500 font-medium block">Items Ordered</span>
+            <p id="display-items-summary" class="font-bold text-stone-800 leading-snug"></p>
+          </div>
+        </div>
+
+        <!-- Security Notice -->
+        <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 text-left flex items-start gap-3">
+          <span class="text-[#1849D6] font-black text-base">🛡️</span>
+          <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
+            <strong>Webhook Verified:</strong> Orders are automatically queued for fresh pressing once PayAngel confirms settlement on our server.
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <a
+            href="/orders"
+            class="w-full sm:w-auto px-6 py-3.5 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all shadow-md"
+          >
+            View My Orders
+          </a>
+          <a
+            href="/order"
+            class="w-full sm:w-auto px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-black rounded-2xl text-xs transition-all"
+          >
+            Back to Menu
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ initialOrderRef: orderRef }}>
+    window.__PAYANGEL_ORDER_REF__ = initialOrderRef;
+  </script>
+
+  <script>
+    import { auth, db } from '../../lib/firebase';
+    import { collection, query, where, limit, onSnapshot } from 'firebase/firestore';
+    import { onAuthStateChanged } from 'firebase/auth';
+
+    const params = new URLSearchParams(window.location.search);
+    const orderRef =
+      (window as any).__PAYANGEL_ORDER_REF__ ||
+      params.get('orderRef') ||
+      params.get('merchant_transaction_id') ||
+      '';
+
+    const statusIconWrap = document.getElementById('status-icon-wrap')!;
+    const statusBadge = document.getElementById('status-badge')!;
+    const statusHeading = document.getElementById('status-heading')!;
+    const statusSubtext = document.getElementById('status-subtext')!;
+    const displayOrderRef = document.getElementById('display-order-ref')!;
+
+    if (orderRef) {
+      displayOrderRef.textContent = orderRef;
+    }
+
+    function renderConfirmedState(order: any) {
+      statusIconWrap.className =
+        'w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl';
+      statusIconWrap.textContent = '✓';
+
+      statusBadge.className =
+        'inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+      statusBadge.textContent = 'Payment Confirmed';
+
+      statusHeading.textContent = 'Thank You! Order Confirmed';
+      statusSubtext.textContent =
+        'Your payment has been verified by PayAngel. We have locked in your fresh juice batch for delivery.';
+
+      if (order.orderCode) {
+        document.getElementById('order-code-row')!.classList.remove('hidden');
+        document.getElementById('display-order-code')!.textContent = `#${order.orderCode}`;
+      }
+      if (order.delivery?.scheduledDate) {
+        document.getElementById('delivery-date-row')!.classList.remove('hidden');
+        document.getElementById('display-delivery-date')!.textContent = order.delivery.scheduledDate;
+      }
+      if (typeof order.total === 'number') {
+        document.getElementById('amount-paid-row')!.classList.remove('hidden');
+        const ghs = (order.total / 100).toFixed(2);
+        document.getElementById('display-amount-paid')!.textContent = `GHS ${ghs}`;
+      }
+      if (Array.isArray(order.items) && order.items.length > 0) {
+        document.getElementById('items-summary-row')!.classList.remove('hidden');
+        document.getElementById('display-items-summary')!.textContent = order.items
+          .map((i: any) => (i.subtitle ? `${i.name} (${i.subtitle})` : i.name))
+          .join(', ');
+      }
+    }
+
+    function renderFailedState(order: any) {
+      statusIconWrap.className =
+        'w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl';
+      statusIconWrap.textContent = '✕';
+
+      statusBadge.className =
+        'inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-100 text-red-800';
+      statusBadge.textContent = 'Payment Not Completed';
+
+      statusHeading.textContent = 'Payment Was Not Approved';
+      statusSubtext.textContent =
+        order?.failureReason?.message ||
+        'PayAngel reported that this payment did not succeed. No funds were captured for this order.';
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user || !orderRef) return;
+
+      const ordersQuery = query(
+        collection(db, 'orders'),
+        where('transactionId', '==', orderRef),
+        limit(1)
+      );
+
+      onSnapshot(
+        ordersQuery,
+        (snap) => {
+          if (snap.empty) return;
+          const order = snap.docs[0].data();
+
+          if (order.paymentStatus === 'paid' || order.status === 'confirmed') {
+            renderConfirmedState(order);
+          } else if (order.paymentStatus === 'failed') {
+            renderFailedState(order);
+          }
+        },
+        (err) => {
+          console.error('[Success Page Order Listener Error]:', err);
+        }
+      );
+    });
+  </script>
+</MainLayout>
