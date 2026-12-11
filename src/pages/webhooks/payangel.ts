@@ -89,10 +89,21 @@ export const POST: APIRoute = async ({ request }) => {
 
       if (buyerPhone) {
         try {
-          await sendMnotifySms(
-            buyerPhone,
-            `Hi ${firstName}, payment of GHS ${amountText} for Helthe Juice Order #${orderCode} is confirmed! Delivery scheduled for ${deliveryDate}. Thank you!`
-          );
+          const smsResult = await sendMnotifySms({
+            recipient: buyerPhone,
+            message: `Hi ${firstName}, payment of GHS ${amountText} for Helthe Juice Order #${orderCode} is confirmed! Delivery scheduled for ${deliveryDate}. Thank you!`,
+          });
+
+          await orderDoc.ref.update({
+            smsStatus: smsResult.ok ? 'sent' : 'failed',
+            smsRecipient: smsResult.recipient,
+            smsProviderMessage: smsResult.providerMessage || '',
+            smsSentAt: FieldValue.serverTimestamp(),
+          });
+
+          if (!smsResult.ok) {
+            console.warn('[PayAngel Webhook] mNotify returned non-OK:', smsResult);
+          }
         } catch (smsErr) {
           console.error('[PayAngel Webhook] mNotify SMS failed (order still confirmed):', smsErr);
         }
@@ -122,7 +133,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     return new Response('OK', { status: 200 });
-  } catch (err) { v
+  } catch (err) {
     console.error('[PayAngel Webhook Error]:', err);
     return new Response('Webhook handler error', { status: 500 });
   }

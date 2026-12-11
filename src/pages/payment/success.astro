@@ -10,29 +10,32 @@ const orderRef =
   '';
 ---
 
-<MainLayout title="Payment Status — Helthe Juice">
+<MainLayout title="Payment Successful — Helthe Juice">
   <div class="min-h-screen bg-[#FFFDF9] py-12 px-4 sm:px-6 pt-28 pb-32 font-sans">
     <div class="max-w-xl mx-auto">
       <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-10 text-center space-y-6">
 
         <!-- Status Icon -->
-        <div id="status-icon-wrap" class="w-16 h-16 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl">
-          ⏳
+        <div
+          id="status-icon-wrap"
+          class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-black shadow-sm"
+        >
+          ✓
         </div>
 
         <!-- Status Badge & Heading -->
         <div class="space-y-2">
           <span
             id="status-badge"
-            class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800"
+            class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"
           >
-            Confirming Payment
+            Payment Received
           </span>
           <h1 id="status-heading" class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight">
-            Verifying Your Payment...
+            Thank You! Payment Successful
           </h1>
           <p id="status-subtext" class="text-xs sm:text-sm text-stone-600 font-medium leading-relaxed max-w-md mx-auto">
-            We are waiting for PayAngel's secure confirmation webhook. If you approved a Mobile Money prompt, this usually completes within a few seconds.
+            Your payment was processed by PayAngel. We have received your order and are queuing your fresh juice batch for pressing.
           </p>
         </div>
 
@@ -41,7 +44,7 @@ const orderRef =
           <div class="flex items-center justify-between text-xs">
             <span class="text-stone-500 font-medium">Transaction Reference</span>
             <span id="display-order-ref" class="font-mono font-black text-stone-900">
-              {orderRef || 'Pending Lookup'}
+              {orderRef || 'Confirmed'}
             </span>
           </div>
 
@@ -56,7 +59,7 @@ const orderRef =
           </div>
 
           <div id="amount-paid-row" class="hidden flex items-center justify-between text-xs border-t border-stone-200/70 pt-2.5">
-            <span class="text-stone-500 font-medium">Amount</span>
+            <span class="text-stone-500 font-medium">Amount Paid</span>
             <span id="display-amount-paid" class="font-black text-stone-950">—</span>
           </div>
 
@@ -66,18 +69,18 @@ const orderRef =
           </div>
         </div>
 
-        <!-- Security Notice -->
-        <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 text-left flex items-start gap-3">
-          <span class="text-[#1849D6] font-black text-base">🛡️</span>
-          <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-            <strong>Webhook Verified:</strong> Orders are automatically queued for fresh pressing once PayAngel confirms settlement on our server.
+        <!-- Confirmation Note -->
+        <div id="receipt-banner" class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
+          <span class="text-emerald-700 font-black text-base">📲</span>
+          <p id="receipt-banner-text" class="text-[11px] text-emerald-950 font-medium leading-relaxed">
+            <strong>SMS &amp; Dashboard Receipt:</strong> You will receive an SMS confirmation on your phone, and you can track this order anytime in your account dashboard.
           </p>
         </div>
 
         <!-- Actions -->
         <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            href="/orders"
+            href="/dashboard"
             class="w-full sm:w-auto px-6 py-3.5 bg-[#1849D6] hover:bg-[#1238A8] text-white font-black rounded-2xl text-xs transition-all shadow-md"
           >
             View My Orders
@@ -86,7 +89,7 @@ const orderRef =
             href="/order"
             class="w-full sm:w-auto px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-black rounded-2xl text-xs transition-all"
           >
-            Back to Menu
+            Order Again
           </a>
         </div>
 
@@ -110,28 +113,19 @@ const orderRef =
       params.get('merchant_transaction_id') ||
       '';
 
-    const statusIconWrap = document.getElementById('status-icon-wrap')!;
     const statusBadge = document.getElementById('status-badge')!;
     const statusHeading = document.getElementById('status-heading')!;
-    const statusSubtext = document.getElementById('status-subtext')!;
     const displayOrderRef = document.getElementById('display-order-ref')!;
 
     if (orderRef) {
       displayOrderRef.textContent = orderRef;
     }
 
-    function renderConfirmedState(order: any) {
-      statusIconWrap.className =
-        'w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl';
-      statusIconWrap.textContent = '✓';
-
-      statusBadge.className =
-        'inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-      statusBadge.textContent = 'Payment Confirmed';
-
-      statusHeading.textContent = 'Thank You! Order Confirmed';
-      statusSubtext.textContent =
-        'Your payment has been verified by PayAngel. We have locked in your fresh juice batch for delivery.';
+    function populateOrderDetails(order: any) {
+      if (order.paymentStatus === 'paid' || order.status === 'confirmed') {
+        statusBadge.textContent = 'Webhook Verified & Confirmed';
+        statusHeading.textContent = 'Thank You! Order Confirmed';
+      }
 
       if (order.orderCode) {
         document.getElementById('order-code-row')!.classList.remove('hidden');
@@ -154,26 +148,12 @@ const orderRef =
       }
     }
 
-    function renderFailedState(order: any) {
-      statusIconWrap.className =
-        'w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl';
-      statusIconWrap.textContent = '✕';
-
-      statusBadge.className =
-        'inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-100 text-red-800';
-      statusBadge.textContent = 'Payment Not Completed';
-
-      statusHeading.textContent = 'Payment Was Not Approved';
-      statusSubtext.textContent =
-        order?.failureReason?.message ||
-        'PayAngel reported that this payment did not succeed. No funds were captured for this order.';
-    }
-
     onAuthStateChanged(auth, (user) => {
       if (!user || !orderRef) return;
 
       const ordersQuery = query(
         collection(db, 'orders'),
+        where('userId', '==', user.uid),
         where('transactionId', '==', orderRef),
         limit(1)
       );
@@ -182,13 +162,7 @@ const orderRef =
         ordersQuery,
         (snap) => {
           if (snap.empty) return;
-          const order = snap.docs[0].data();
-
-          if (order.paymentStatus === 'paid' || order.status === 'confirmed') {
-            renderConfirmedState(order);
-          } else if (order.paymentStatus === 'failed') {
-            renderFailedState(order);
-          }
+          populateOrderDetails(snap.docs[0].data());
         },
         (err) => {
           console.error('[Success Page Order Listener Error]:', err);
