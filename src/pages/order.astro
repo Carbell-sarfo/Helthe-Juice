@@ -4,8 +4,9 @@ export const prerender = false;
 
 import MainLayout from "../layouts/MainLayout.astro";
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 
-// Import full flavor images
+// Import bottle flavor images
 import mango from '../assets/products/mango.png';
 import pineappleMango from '../assets/products/pineapple-mango.png';
 import watermelonRed from '../assets/products/watermelon-red.png';
@@ -30,6 +31,30 @@ import pineappleBeetroot from '../assets/products/pineapple-beetroot.png';
 import orange from '../assets/products/orange.png';
 import orangeCarrot from '../assets/products/orange-carrot.png';
 import orangeBitterleafGinger from '../assets/products/orange-bitterleaf-ginger.png';
+
+// Import Pouche Flavor Images
+import pineapplePouch from '../assets/products/pineapple-pouch.png';
+import watermelonRedPouch from '../assets/products/watermelon-red-pouch.png';
+
+// Optional dedicated pouch/gallon image imports:
+// Once you save pouch/gallon assets in src/assets/products/, import them here and attach
+// them to `pouches` or `gallons` in `FORMAT_IMAGE_OVERRIDES` below.
+// Example:
+// import mangoPouch from '../assets/products/mango-pouch.png';
+// import mangoGallon from '../assets/products/mango-gallon.png';
+
+type FormatImages = {
+  bottles: ImageMetadata;
+  pouches?: ImageMetadata;
+  gallons?: ImageMetadata;
+};
+
+const FORMAT_IMAGE_OVERRIDES: Partial<
+  Record<string, { pouches?: ImageMetadata; gallons?: ImageMetadata }>
+> = {
+  'pineapple': { pouches: pineapplePouch },
+  'watermelon-red': { pouches: watermelonRedPouch },
+};
 
 const CUSTOM_FLAVOUR_SLUGS = new Set([
   'apple',
@@ -67,10 +92,21 @@ const baseJuiceCatalog = [
   { id: 'watermelon-yellow', name: 'Yellow Watermelon', frenchName: 'Pastèque Jaune', fruits: ['watermelon'], image: watermelonYellow },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
-const juiceCatalog = baseJuiceCatalog.map(item => ({
-  ...item,
-  isCustom: CUSTOM_FLAVOUR_SLUGS.has(item.id),
-}));
+const juiceCatalog = baseJuiceCatalog.map(item => {
+  const override = FORMAT_IMAGE_OVERRIDES[item.id] || {};
+  const formatImages: FormatImages = {
+    bottles: item.image,
+    pouches: override.pouches,
+    gallons: override.gallons,
+  };
+  return {
+    ...item,
+    isCustom: CUSTOM_FLAVOUR_SLUGS.has(item.id),
+    formatImages,
+    hasPouchImage: Boolean(override.pouches),
+    hasGallonImage: Boolean(override.gallons),
+  };
+});
 
 const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort();
 ---
@@ -278,13 +314,55 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
               data-french={item.frenchName.toLowerCase()}
               data-fruits={JSON.stringify(item.fruits)}
               data-custom={item.isCustom ? 'true' : 'false'}
+              data-has-pouch={item.hasPouchImage ? 'true' : 'false'}
+              data-has-gallon={item.hasGallonImage ? 'true' : 'false'}
             >
               <div class="space-y-3">
                 <div class="w-full aspect-[4/5] rounded-2xl bg-white border border-stone-200/80 overflow-hidden relative flex items-center justify-center p-3 shadow-xs">
                   <span class="format-badge absolute top-2 left-2 bg-stone-950/75 text-white text-[9px] font-black px-2.5 py-1 rounded-lg z-10">
                     350ml Bottle
                   </span>
-                  <Image src={item.image} alt={item.name} width={300} height={400} class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105" />
+
+                  <!-- Bottles image (shown by default or fallback) -->
+                  <div class="variant-img-bottles w-full h-full flex items-center justify-center">
+                    <Image
+                      src={item.formatImages.bottles}
+                      alt={`${item.name} 350ml Bottle`}
+                      width={300}
+                      height={400}
+                      class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                    />
+                  </div>
+
+                  <!-- Pouches image (shown when mode === 'pouches' and dedicated pouch asset exists) -->
+                  {item.formatImages.pouches && (
+                    <div class="variant-img-pouches hidden w-full h-full flex items-center justify-center">
+                      <Image
+                        src={item.formatImages.pouches}
+                        alt={`${item.name} 1.5L Pouch`}
+                        width={300}
+                        height={400}
+                        class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
+                  )}
+
+                  <!-- Gallons image (shown when mode === 'gallons' and dedicated gallon asset exists) -->
+                  {item.formatImages.gallons && (
+                    <div class="variant-img-gallons hidden w-full h-full flex items-center justify-center">
+                      <Image
+                        src={item.formatImages.gallons}
+                        alt={`${item.name} 5L Gallon`}
+                        width={300}
+                        height={400}
+                        class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
+                  )}
+
+                  <span class="fallback-format-tag hidden absolute top-2 right-2 bg-amber-100 text-amber-950 border border-amber-300 text-[8px] font-black px-2 py-0.5 rounded-md z-10">
+                    Bottle Photo
+                  </span>
 
                   {item.isCustom && (
                     <div class="custom-foot-badge absolute bottom-2 inset-x-2 z-10 flex justify-center pointer-events-none">
@@ -487,10 +565,38 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     function syncCardBadgesAndLabelsForMode() {
       document.querySelectorAll('.flavor-card').forEach(card => {
         const formatBadge = card.querySelector('.format-badge');
-        if (formatBadge) {
-          if (currentMode === 'pouches') formatBadge.textContent = '1.5L Pouch';
-          else if (currentMode === 'gallons') formatBadge.textContent = '5L Gallon';
-          else formatBadge.textContent = '350ml Bottle';
+        const bottleWrap = card.querySelector('.variant-img-bottles');
+        const pouchWrap = card.querySelector('.variant-img-pouches');
+        const gallonWrap = card.querySelector('.variant-img-gallons');
+        const fallbackTag = card.querySelector('.fallback-format-tag');
+
+        const hasPouch = card.getAttribute('data-has-pouch') === 'true' && Boolean(pouchWrap);
+        const hasGallon = card.getAttribute('data-has-gallon') === 'true' && Boolean(gallonWrap);
+
+        bottleWrap?.classList.add('hidden');
+        pouchWrap?.classList.add('hidden');
+        gallonWrap?.classList.add('hidden');
+        fallbackTag?.classList.add('hidden');
+
+        if (currentMode === 'pouches') {
+          if (formatBadge) formatBadge.textContent = '1.5L Pouch';
+          if (hasPouch) {
+            pouchWrap?.classList.remove('hidden');
+          } else {
+            bottleWrap?.classList.remove('hidden');
+            fallbackTag?.classList.remove('hidden');
+          }
+        } else if (currentMode === 'gallons') {
+          if (formatBadge) formatBadge.textContent = '5L Gallon';
+          if (hasGallon) {
+            gallonWrap?.classList.remove('hidden');
+          } else {
+            bottleWrap?.classList.remove('hidden');
+            fallbackTag?.classList.remove('hidden');
+          }
+        } else {
+          if (formatBadge) formatBadge.textContent = '350ml Bottle';
+          bottleWrap?.classList.remove('hidden');
         }
       });
 
@@ -851,6 +957,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       window.location.href = '/checkout';
     });
 
+    syncCardBadgesAndLabelsForMode();
     updateAllUI();
   </script>
 </MainLayout>
