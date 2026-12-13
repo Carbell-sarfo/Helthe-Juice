@@ -55,18 +55,14 @@ const isProd = import.meta.env.PROD;
 
 		{isProd && (
 			<>
-			<script
-				is:inline
-				async
-				src="https://googletagmanager.com"
-			></script>
-			<script is:inline>
+			<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLHC4C42"></script>
+				<script>
 				window.dataLayer = window.dataLayer || [];
 				function gtag() {
-				dataLayer.push(arguments);
+					dataLayer.push(arguments);
 				}
 				gtag('js', new Date());
-			</script>
+				</script>
 			</>
 		)}
 
@@ -151,7 +147,7 @@ const isProd = import.meta.env.PROD;
 		<script src="../js/main.js"></script>
 
 		<!-- Google Analytics and Clarity -->
-		 <script src="https://googletagmanager.com">
+		 <script src="https://www.googletagmanager.com/gtm.js?id=GTM-WLHC4C42">
 			import Clarity from '@microsoft/clarity';
 
 			if (import.meta.env.PROD) {
