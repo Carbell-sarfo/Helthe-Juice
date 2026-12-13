@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import "aos/dist/aos.css";
+import Clarity from '@microsoft/clarity';
 import Footer from "../components/Footer.astro";
 
 interface Props {
@@ -14,6 +15,8 @@ const {
 	description = "Vibrant cold-pressed fruit & vegetable juices crafted fresh in small batches. Build your 350ml juice bottle box today.",
 	image = "/images/logo.png"
 } = Astro.props;
+
+const isProd = import.meta.env.PROD;
 ---
 
 <!doctype html>
@@ -48,6 +51,24 @@ const {
 
 		<!-- Fontawesome cdn -->
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+		{isProd && (
+			<>
+			<script
+				is:inline
+				async
+				src="https://googletagmanager.com"
+			></script>
+			<script is:inline>
+				window.dataLayer = window.dataLayer || [];
+				function gtag() {
+				dataLayer.push(arguments);
+				}
+				gtag('js', new Date());
+			</script>
+			</>
+		)}
 
 		<!-- Paystack -->
 		<!-- <script src="https://js.paystack.co/v1/inline.js"></script> -->
@@ -129,6 +150,32 @@ const {
 
 		<script src="../js/main.js"></script>
 
+		<!-- Google Analytics and Clarity -->
+		 <script src="https://googletagmanager.com">
+			import Clarity from '@microsoft/clarity';
+
+			if (import.meta.env.PROD) {
+				Clarity.init('zsgg0vfg3u');
+			}
+
+			document.addEventListener('click', (event) => {
+				const target = event.target as HTMLElement | null;
+				const link = target?.closest('a[href*="wa.me"]') as HTMLAnchorElement | null;
+				if (!link) return;
+
+				if (typeof window.gtag === 'function') {
+				window.gtag('event', 'whatsapp_order_click', {
+					link_url: link.href,
+					page_path: window.location.pathname,
+				});
+				}
+
+				if (import.meta.env.PROD) {
+				Clarity.event('whatsapp_order_click');
+				}
+			});
+		</script>
+
 		<script>
 			import AOS from "aos";
 
@@ -182,7 +229,12 @@ const {
 					}
 				}, { passive: true });
 			});
+
+
+			
 		</script>
+
+		
 
 		<style is:global>
 			html {
