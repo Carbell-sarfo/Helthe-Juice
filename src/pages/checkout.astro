@@ -14,7 +14,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
           <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation, and pay securely via PayAngel.</p>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation arrangement, and pay securely via PayAngel.</p>
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
@@ -50,8 +50,8 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <span id="summary-single-box-cost" class="font-bold text-stone-900">GHS 0.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Transportation (Fixed within Accra)</span>
-                <span id="summary-transport-cost" class="font-bold text-stone-900">GHS 65.00</span>
+                <span>Transportation</span>
+                <span id="summary-transport-cost" class="font-bold text-stone-900">Varies (When ready)</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Detected Origin</span>
@@ -66,8 +66,8 @@ import MainLayout from "../layouts/MainLayout.astro";
             <!-- GHS 1.00 Test Order Toggle -->
             <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5">
-                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00 + GHS 0 Transport)</p>
-                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — using your selected items and GHS 65.00 transport.</p>
+                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
+                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — billing your selected items today; transport is arranged once juices are ready.</p>
               </div>
               <button
                 type="button"
@@ -81,7 +81,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
               <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Final order confirmation is verified via webhook.
+                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Transportation varies and is settled once your juices are ready.
               </p>
             </div>
 
@@ -141,6 +141,23 @@ import MainLayout from "../layouts/MainLayout.astro";
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Email Address (For receipt) *</label>
                 <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+              </div>
+
+              <!-- Gift & Self-Handled Transport Options -->
+              <div class="pt-2 border-t border-stone-100 space-y-2">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="checkout-is-gift" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <span class="text-xs font-bold text-stone-800">This order is a gift</span>
+                </label>
+
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="checkout-self-transport" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <span class="text-xs font-bold text-stone-800">I will take care of the transport myself</span>
+                </label>
+
+                <p id="checkout-transport-note" class="text-[11px] text-stone-500 font-medium">
+                  Transport varies and is arranged once your juices are ready.
+                </p>
               </div>
 
               <!-- Recipient Checkbox -->
@@ -251,7 +268,8 @@ import MainLayout from "../layouts/MainLayout.astro";
     import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
-    const DEFAULT_TRANSPORTATION_FEE_GHS = 65;
+    // Transportation varies and is paid when juices are ready (switch to flat rider fee here in future)
+    const DEFAULT_TRANSPORTATION_FEE_GHS = 0;
 
     let activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
     let isTestOrderMode = false;
@@ -275,6 +293,10 @@ import MainLayout from "../layouts/MainLayout.astro";
     const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
     const testModeStatusEl = document.getElementById('test-mode-status');
 
+    const checkoutIsGiftEl = document.getElementById('checkout-is-gift') as HTMLInputElement | null;
+    const checkoutSelfTransportEl = document.getElementById('checkout-self-transport') as HTMLInputElement | null;
+    const checkoutTransportNoteEl = document.getElementById('checkout-transport-note');
+
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
     const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
@@ -283,6 +305,35 @@ import MainLayout from "../layouts/MainLayout.astro";
     const allergiesInput = document.getElementById('checkout-allergies') as HTMLInputElement;
     const allergyWarningBox = document.getElementById('allergy-warning-box')!;
     const allergyWarningText = document.getElementById('allergy-warning-text')!;
+
+    function syncTransportNote() {
+      const isGift = Boolean(checkoutIsGiftEl?.checked);
+      const selfTransport = Boolean(checkoutSelfTransportEl?.checked);
+      if (checkoutTransportNoteEl) {
+        if (selfTransport) {
+          checkoutTransportNoteEl.textContent = isGift
+            ? 'Gift order: you will take care of the transport yourself.'
+            : 'You will take care of the transport yourself once the juices are ready.';
+        } else {
+          checkoutTransportNoteEl.textContent = 'Transport varies and is arranged once your juices are ready.';
+        }
+      }
+      if (summaryTransportCostEl && !isTestOrderMode) {
+        summaryTransportCostEl.textContent = selfTransport ? 'Self-Arranged' : 'Varies (When ready)';
+      }
+    }
+
+    checkoutIsGiftEl?.addEventListener('change', () => {
+      if (checkoutIsGiftEl.checked && checkoutSelfTransportEl && !checkoutSelfTransportEl.dataset.manual) {
+        checkoutSelfTransportEl.checked = true;
+      }
+      syncTransportNote();
+    });
+
+    checkoutSelfTransportEl?.addEventListener('change', () => {
+      if (checkoutSelfTransportEl) checkoutSelfTransportEl.dataset.manual = 'true';
+      syncTransportNote();
+    });
 
     function parseSelectedPrefix() {
       const [dialCode = '+233', countryCode = 'GH'] = (dialCodeSelect.value || '+233|GH').split('|');
@@ -374,7 +425,11 @@ import MainLayout from "../layouts/MainLayout.astro";
       const grandTotal = Number((itemsSubtotal + activeTransportFeeGhs).toFixed(2));
 
       summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
-      summaryTransportCostEl.textContent = `GHS ${activeTransportFeeGhs.toFixed(2)}`;
+      summaryTransportCostEl.textContent = isTestOrderMode
+        ? 'GHS 0.00 (Test)'
+        : checkoutSelfTransportEl?.checked
+          ? 'Self-Arranged'
+          : 'Varies (When ready)';
       summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
       summaryBoxBadge.textContent = isTestOrderMode
         ? 'GHS 1.00 Test'
@@ -402,7 +457,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         } else {
           applyTestBtn.textContent = 'Use GHS 1.00 Test Juice';
           applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Off — using your selected items and GHS 65.00 transport.';
+          testModeStatusEl.textContent = 'Off — billing your selected items today; transport is arranged once juices are ready.';
         }
       }
 
@@ -420,7 +475,7 @@ import MainLayout from "../layouts/MainLayout.astro";
           cart: [
             {
               title: 'Test Juice (GHS 1.00)',
-              subtitle: 'Low-Balance Payment Test — No Transport',
+              subtitle: 'Low-Balance Payment Test — Transport When Ready',
               price: 1,
               unitCount: 1,
             },
@@ -489,6 +544,16 @@ import MainLayout from "../layouts/MainLayout.astro";
       }
     });
 
+    try {
+      const rawTransport = sessionStorage.getItem('helthe_transport_config');
+      if (rawTransport) {
+        const parsedTransport = JSON.parse(rawTransport);
+        if (checkoutIsGiftEl) checkoutIsGiftEl.checked = Boolean(parsedTransport.isGift);
+        if (checkoutSelfTransportEl) checkoutSelfTransportEl.checked = Boolean(parsedTransport.gifterHandlesTransport);
+      }
+    } catch {}
+    syncTransportNote();
+
     const rawCart = sessionStorage.getItem('helthe_cart');
     const rawConfig = sessionStorage.getItem('helthe_box_config');
 
@@ -519,7 +584,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     }
 
     if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-      // Allow jumping straight into the GHS 1.00 test even if arriving without a cart in sessionStorage
       currentConfig = {
         category: 'empty',
         subtotal: 0,
@@ -581,6 +645,9 @@ import MainLayout from "../layouts/MainLayout.astro";
       const allergies = allergiesInput.value.trim();
       const scheduledDate = deliveryDateInput.value;
 
+      const isGift = Boolean(checkoutIsGiftEl?.checked);
+      const gifterHandlesTransport = Boolean(checkoutSelfTransportEl?.checked);
+
       const isDifferent = differentRecipientCheckbox.checked;
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
       const recipientPhoneRaw = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.trim() : rawPhone;
@@ -615,7 +682,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             productOrServiceNamePayingFor: isTestOrderMode
               ? `Helthe Juice GHS 1.00 Test #${customOrderCode} (${countryCode})`
               : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
-            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${activeTransportFeeGhs} Transportation`,
+            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport settled when ready)`,
           }),
         });
 
@@ -645,6 +712,13 @@ import MainLayout from "../layouts/MainLayout.astro";
           category: currentConfig.category || 'multi',
           countryCode,
           transportationFeeGhs: activeTransportFeeGhs,
+          transport: {
+            pricingModel: 'variable_on_ready',
+            feeBilledTodayGhs: activeTransportFeeGhs,
+            isGift,
+            gifterHandlesTransport,
+            note: checkoutTransportNoteEl?.textContent || '',
+          },
           subtotalGhs: itemsSubtotalGhs,
           cart: currentConfig.cart,
           isSubscription: false,
@@ -668,6 +742,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 
         sessionStorage.removeItem('helthe_cart');
         sessionStorage.removeItem('helthe_box_config');
+        sessionStorage.removeItem('helthe_transport_config');
         window.location.href = data.paymentUrl;
       } catch (err: any) {
         console.error('[Checkout PayAngel Error]:', err);
