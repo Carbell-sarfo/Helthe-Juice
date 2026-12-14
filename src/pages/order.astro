@@ -244,7 +244,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
           </span>
           <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Build Your Helthe Juice Order</h1>
           <p class="text-xs sm:text-sm text-white/95 font-medium max-w-xl leading-relaxed">
-            Mix multiple 350ml bottle boxes, 1.5L pouches (multiples of 4), and 5L gallons (multiples of 4) in one order.
+            Mix multiple 350ml bottle boxes, 1.5L pouches (min 4, +1 step, max 4 flavors), and 5L gallons (min 8, +2 step, max 4 flavors) in one order.
           </p>
         </div>
         <div class="bg-white text-stone-950 px-5 py-4 rounded-2xl flex items-center gap-4 text-center shadow-md shrink-0">
@@ -290,7 +290,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
             >
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD21E] text-stone-950 text-[9px] font-black uppercase tracking-wider mb-1.5">
-                  1.5L · Multiples of 4
+                  1.5L · Min 4 · +1 · Max 4 Flavors
                 </span>
                 <span class="block font-black text-base text-stone-950">Juice Pouches</span>
                 <span class="block text-xs text-stone-600 font-medium mt-0.5">
@@ -307,7 +307,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
             >
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
-                  5 Litres · Multiples of 4
+                  5L · Min 8 · +2 · Max 4 Flavors
                 </span>
                 <span class="block font-black text-base text-stone-950">Big Bottles / Gallons</span>
                 <span class="block text-xs text-stone-600 font-medium mt-0.5">
@@ -353,25 +353,30 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
           </div>
         </div>
 
-        <!-- STEP 1B: MULTIPLES OF 4 INFO (POUCHES & GALLONS) -->
+        <!-- STEP 1B: POUCHES & GALLONS RULES INFO -->
         <div id="multiples-info-section" class="hidden pt-4 border-t border-stone-100">
           <div class="rounded-2xl bg-amber-50/80 border border-amber-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <span id="multiples-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD21E] text-stone-950 text-[10px] font-black uppercase tracking-wider">
-                1.5 Litres · Pouches
-              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="multiples-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD21E] text-stone-950 text-[10px] font-black uppercase tracking-wider">
+                  1.5 Litres · Pouches
+                </span>
+                <span id="format-flavor-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-amber-300 text-stone-900 text-[10px] font-black">
+                  <strong id="format-flavors-used">0</strong> / 4 Flavors
+                </span>
+              </div>
               <h2 id="multiples-heading" class="text-base sm:text-lg font-black text-stone-950">
-                Ordered in Multiples of 4 (±4 per tap)
+                Minimum 4 Pouches · Step +1 · Max 4 Flavors
               </h2>
               <p id="multiples-subtext" class="text-xs text-stone-600 font-medium">
-                Each tap adds/removes 4 pouches. Standard: GHS 150/pouch · Custom: GHS 260/pouch.
+                Order at least 4 pouches in steps of 1, up to 4 flavors. Standard: GHS 150/pouch · Custom: GHS 260/pouch.
               </p>
             </div>
 
             <div class="bg-white rounded-2xl px-4 py-3 border border-amber-200 text-right shrink-0">
-              <span class="text-[10px] font-bold uppercase text-stone-500 block">Total Selected</span>
+              <span class="text-[10px] font-bold uppercase text-stone-500 block">Selected / Minimum</span>
               <span class="text-base font-black text-[#1849D6]">
-                <strong id="multiples-allocated-count">0</strong> <span id="multiples-unit-label">Pouches</span>
+                <strong id="multiples-allocated-count">0</strong> / <strong id="multiples-min-label">4</strong> <span id="multiples-unit-label">Pouches</span>
               </span>
             </div>
           </div>
@@ -682,10 +687,15 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 
   <!-- Script Logic -->
   <script>
-    const MULTIPLE_OF = 4;
+    const POUCH_MIN_QTY = 4;
+    const POUCH_STEP = 1;
+    const POUCH_MAX_FLAVORS = 4;
     const POUCH_STANDARD_PRICE = 150;
     const POUCH_CUSTOM_PRICE = 260;
 
+    const GALLON_MIN_QTY = 8;
+    const GALLON_STEP = 2;
+    const GALLON_MAX_FLAVORS = 4;
     const GALLON_STANDARD_PRICE = 500;
     const GALLON_CUSTOM_PRICE = 860;
 
@@ -717,7 +727,9 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     const multiplesHeading = document.getElementById('multiples-heading')!;
     const multiplesSubtext = document.getElementById('multiples-subtext')!;
     const multiplesAllocatedCountEl = document.getElementById('multiples-allocated-count')!;
+    const multiplesMinLabelEl = document.getElementById('multiples-min-label')!;
     const multiplesUnitLabelEl = document.getElementById('multiples-unit-label')!;
+    const formatFlavorsUsedEl = document.getElementById('format-flavors-used')!;
     const allocatedUnitLabelEl = document.getElementById('allocated-unit-label')!;
 
     const sizeBtns = document.querySelectorAll('.bundle-size-btn');
@@ -813,8 +825,39 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       persistTransportConfig();
     });
 
+    function getFormatRules(mode: OfferingMode) {
+      if (mode === 'pouches') {
+        return {
+          minQty: POUCH_MIN_QTY,
+          step: POUCH_STEP,
+          maxFlavors: POUCH_MAX_FLAVORS,
+          unitLabel: 'Pouches',
+          unitNoun: 'pouches',
+          singular: 'Pouch',
+        };
+      }
+      if (mode === 'gallons') {
+        return {
+          minQty: GALLON_MIN_QTY,
+          step: GALLON_STEP,
+          maxFlavors: GALLON_MAX_FLAVORS,
+          unitLabel: 'Gallons',
+          unitNoun: 'gallons',
+          singular: 'Gallon',
+        };
+      }
+      return {
+        minQty: stepSize,
+        step: stepSize,
+        maxFlavors: maxFlavorsAllowed,
+        unitLabel: 'Bottles',
+        unitNoun: 'bottles',
+        singular: 'Bottle',
+      };
+    }
+
     function getCurrentStepSize() {
-      return currentMode === 'bottles' ? stepSize : MULTIPLE_OF;
+      return getFormatRules(currentMode).step;
     }
 
     function syncCardBadgesAndLabelsForMode() {
@@ -834,7 +877,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
         fallbackTag?.classList.add('hidden');
 
         if (currentMode === 'pouches') {
-          if (formatBadge) formatBadge.textContent = '1.5L Pouch';
+          if (formatBadge) formatBadge.textContent = '1.5L Pouch (+1 · Min 4)';
           if (hasPouch) {
             pouchWrap?.classList.remove('hidden');
           } else {
@@ -842,7 +885,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
             fallbackTag?.classList.remove('hidden');
           }
         } else if (currentMode === 'gallons') {
-          if (formatBadge) formatBadge.textContent = '5L Gallon';
+          if (formatBadge) formatBadge.textContent = '5L Gallon (+2 · Min 8)';
           if (hasGallon) {
             gallonWrap?.classList.remove('hidden');
           } else {
@@ -857,15 +900,17 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 
       if (currentMode === 'pouches') {
         multiplesPill.textContent = '1.5 Litres · Pouches';
-        multiplesHeading.textContent = 'Ordered in Multiples of 4 (±4 per tap)';
-        multiplesSubtext.textContent = `Each tap adds/removes 4 pouches. Standard: GHS ${POUCH_STANDARD_PRICE}/pouch · Custom: GHS ${POUCH_CUSTOM_PRICE}/pouch.`;
+        multiplesHeading.textContent = 'Min 4 Pouches · Increments of 1 · Max 4 Flavors';
+        multiplesSubtext.textContent = `Order at least 4 pouches in steps of 1, up to 4 flavors. Standard: GHS ${POUCH_STANDARD_PRICE}/pouch · Custom: GHS ${POUCH_CUSTOM_PRICE}/pouch.`;
         multiplesUnitLabelEl.textContent = 'Pouches';
+        multiplesMinLabelEl.textContent = String(POUCH_MIN_QTY);
         allocatedUnitLabelEl.textContent = 'Pouches';
       } else if (currentMode === 'gallons') {
         multiplesPill.textContent = '5 Litres · Big Bottles / Gallons';
-        multiplesHeading.textContent = 'Ordered in Multiples of 4 (±4 per tap)';
-        multiplesSubtext.textContent = `Each tap adds/removes 4 gallons. Standard: GHS ${GALLON_STANDARD_PRICE}/gallon · Custom: GHS ${GALLON_CUSTOM_PRICE}/gallon.`;
+        multiplesHeading.textContent = 'Min 8 Gallons · Increments of 2 · Max 4 Flavors';
+        multiplesSubtext.textContent = `Order at least 8 gallons in steps of 2, up to 4 flavors. Standard: GHS ${GALLON_STANDARD_PRICE}/gallon · Custom: GHS ${GALLON_CUSTOM_PRICE}/gallon.`;
         multiplesUnitLabelEl.textContent = 'Gallons';
+        multiplesMinLabelEl.textContent = String(GALLON_MIN_QTY);
         allocatedUnitLabelEl.textContent = 'Gallons';
       } else {
         allocatedUnitLabelEl.textContent = 'Bottles';
@@ -991,8 +1036,10 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       });
 
       addBtn.addEventListener('click', () => {
-        const activeStep = getCurrentStepSize();
+        const rules = getFormatRules(currentMode);
+        const activeStep = rules.step;
         const val = parseInt(input.value) || 0;
+        const usedFlavors = getUsedFlavorsCount();
 
         if (currentMode === 'bottles') {
           const currentTotal = getActiveGridTotal();
@@ -1000,9 +1047,13 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
             alert(`Adding ${activeStep} bottles exceeds your ${targetBundleSize}-bottle box limit.`);
             return;
           }
-          const usedFlavors = getUsedFlavorsCount();
           if (val === 0 && usedFlavors >= maxFlavorsAllowed) {
             alert(`Maximum flavour limit reached (${maxFlavorsAllowed} flavours for this box size).`);
+            return;
+          }
+        } else {
+          if (val === 0 && usedFlavors >= rules.maxFlavors) {
+            alert(`Maximum of ${rules.maxFlavors} flavors allowed for ${rules.unitNoun}.`);
             return;
           }
         }
@@ -1073,10 +1124,28 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 
     function isCurrentSelectionValid() {
       const totalUnits = getActiveGridTotal();
+      const usedFlavors = getUsedFlavorsCount();
+
       if (currentMode === 'bottles') {
-        return totalUnits === targetBundleSize && getUsedFlavorsCount() <= maxFlavorsAllowed;
+        return totalUnits === targetBundleSize && usedFlavors <= maxFlavorsAllowed;
       }
-      return totalUnits > 0 && totalUnits % MULTIPLE_OF === 0;
+
+      if (currentMode === 'pouches') {
+        return (
+          totalUnits >= POUCH_MIN_QTY &&
+          totalUnits % POUCH_STEP === 0 &&
+          usedFlavors >= 1 &&
+          usedFlavors <= POUCH_MAX_FLAVORS
+        );
+      }
+
+      // gallons: min 8, step 2, max 4 flavors
+      return (
+        totalUnits >= GALLON_MIN_QTY &&
+        totalUnits % GALLON_STEP === 0 &&
+        usedFlavors >= 1 &&
+        usedFlavors <= GALLON_MAX_FLAVORS
+      );
     }
 
     addBundleToCartBtn.addEventListener('click', () => {
@@ -1084,6 +1153,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       const items = getSelectedFlavoursList();
       const totalUnits = getActiveGridTotal();
       const price = calculateCurrentSelectionPrice();
+      const rules = getFormatRules(currentMode);
 
       const category: 'juices' | 'pouches' | 'gallons' = currentMode;
       const title = currentMode === 'pouches'
@@ -1092,7 +1162,7 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
           ? `5L Gallons (${totalUnits} pcs)`
           : `Juice Bottles Box (${targetBundleSize} pcs)`;
 
-      const subtitle = items.map(i => `${i.qty}× ${i.name}`).join(', ');
+      const subtitle = items.map(i => `${i.qty}× ${i.name} (${rules.singular})`).join(', ');
 
       cart.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1114,19 +1184,21 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 
     function updateAllUI() {
       const totalUnits = getActiveGridTotal();
+      const usedFlavors = getUsedFlavorsCount();
       const selectionPrice = calculateCurrentSelectionPrice();
       const validSelection = isCurrentSelectionValid();
       const selectedItems = getSelectedFlavoursList();
+      const rules = getFormatRules(currentMode);
 
       allocatedCountEl.textContent = String(totalUnits);
-      flavorsUsedCountEl.textContent = String(getUsedFlavorsCount());
+      flavorsUsedCountEl.textContent = String(usedFlavors);
       multiplesAllocatedCountEl.textContent = String(totalUnits);
+      formatFlavorsUsedEl.textContent = String(usedFlavors);
 
       if (currentMode === 'bottles') {
         floatingSelectionBadge.textContent = `${totalUnits} / ${targetBundleSize} selected`;
       } else {
-        const unitNoun = currentMode === 'pouches' ? 'pouches' : 'gallons';
-        floatingSelectionBadge.textContent = `${totalUnits} ${unitNoun} (×4)`;
+        floatingSelectionBadge.textContent = `${totalUnits}/${rules.minQty}+ ${rules.unitNoun} · ${usedFlavors}/4 flav (+${rules.step})`;
       }
 
       liveSelectionSubtotal.textContent = `GHS ${selectionPrice.toFixed(2)}`;
