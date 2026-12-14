@@ -43,8 +43,39 @@ import orangeCarrot from '../assets/products/orange-carrot.png';
 import orangeBitterleafGinger from '../assets/products/orange-bitterleaf-ginger.png';
 
 // Import Pouche Flavor Images
+import applePouch from '../assets/products/apple-pouch.png';
+import appleBeetrootCarrotPouch from '../assets/products/apple-beetroot-carrot-pouch.png';
+import coconutCarrotPineappleGingerPouch from '../assets/products/coconut-pineapple-carrot-ginger-pouch.png';
+import cucumberAppleLimePouch from '../assets/products/cucumber-apple-lime-pouch.png';
+import cucumberPineappleMintPouch from '../assets/products/cucumber-pineapple-mint-pouch.png';
+import cucumberBeetrootPouch from '../assets/products/cucumber-beetroot-pouch.png';
+import cucumberAppleSpinachPouch from '../assets/products/cucumber-apple-spinach-pouch.png';
+import cucumberAppleKalePouch from '../assets/products/cucumber-apple-kale-pouch.png';
+import cucumberBittermelonPouch from '../assets/products/cucumber-bittermelon-pouch.png';
+import carrotPouch from '../assets/products/carrot-pouch.png';
+import gingerPouch from '../assets/products/ginger-pouch.png';
+import limePouch from '../assets/products/lime-pouch.png';
+import mangoPouch from '../assets/products/mango-pouch.png';
+import orangePouch from '../assets/products/orange-pouch.png';
+import orangePineappleTumericGingerBlackpepperPouch from '../assets/products/orange-pineapple-tumeric-ginger-blackpepper-pouch.png';
+import orangeCarrotPouch from '../assets/products/orange-carrot-pouch.png';
+import orangeBitterleafGingerPouch from '../assets/products/orange-bitterleaf-ginger-pouch.png';
+import pawpawPineapplePouch from '../assets/products/pawpaw-pineapple-pouch.png';
+import pearPouch from '../assets/products/pear-pouch.png';
 import pineapplePouch from '../assets/products/pineapple-pouch.png';
+import pineapplePassionfruitPouch from '../assets/products/pineapple-passionfruit-pouch.png';
+import pineappleBeetrootPouch from '../assets/products/pineapple-beetroot-pouch.png';
+import pineappleCarrotPouch from '../assets/products/pineapple-carrot-pouch.png';
+import pineappleMoringaGingerPouch from '../assets/products/pineapple-moringa-ginger-pouch.png';
+import pineappleGingerPouch from '../assets/products/pineapple-ginger-pouch.png';
+import pineappleCucumberMintPouch from '../assets/products/pineapple-cucumber-mint-pouch.png';
+import pineappleCucumberSpinachPouch from '../assets/products/pineapple-cucumber-spinach-pouch.png';
+import pineappleDandelionPouch from '../assets/products/pineapple-dandelion-pouch.png';
+import pineappleMangoPouch from '../assets/products/pineapple-mango-pouch.png';
+import pineappleSpinachGingerPouch from '../assets/products/pineapple-spinach-ginger-pouch.png';
 import watermelonRedPouch from '../assets/products/watermelon-red-pouch.png';
+import watermelonMangoPouch from '../assets/products/watermelon-mango-pouch.png';
+import watermelonBeetrootPouch from '../assets/products/watermelon-beetroot-pouch.png';
 
 // Optional dedicated pouch/gallon image imports:
 // Once you save pouch/gallon assets in src/assets/products/, import them here and attach
@@ -62,8 +93,40 @@ type FormatImages = {
 const FORMAT_IMAGE_OVERRIDES: Partial<
   Record<string, { pouches?: ImageMetadata; gallons?: ImageMetadata }>
 > = {
+  'apple': { pouches: applePouch },
+  'apple-beetroot-carrot': { pouches: appleBeetrootCarrotPouch },
+  'carrot': { pouches: carrotPouch },
+  'coconut-carrot-pineapple-ginger': { pouches: coconutCarrotPineappleGingerPouch },
+  'cucumber-beetroot': { pouches: cucumberBeetrootPouch },
+  'cucumber-bitter': { pouches: cucumberBittermelonPouch },
+  'cucumber-apple-kale': { pouches: cucumberAppleKalePouch },
+  'cucumber-apple-lime': { pouches: cucumberAppleLimePouch },
+  'cucumber-bittermelon': { pouches: cucumberBittermelonPouch },
+  'cucumber-pineapple-mint': { pouches: cucumberPineappleMintPouch },
+  'cucumber-apple-spinach': { pouches: cucumberAppleSpinachPouch },
+  'ginger': { pouches: gingerPouch },
+  'lime': { pouches: limePouch },
+  'mango': { pouches: mangoPouch },
+  'orange': { pouches: orangePouch },
+  'orange-pineapple-tumeric-ginger-blackpepper': { pouches: orangePineappleTumericGingerBlackpepperPouch },
+  'orange-bitterleaf-ginger': { pouches: orangeBitterleafGingerPouch },
+  'orange-carrot': { pouches: orangeCarrotPouch },
+  'pear': { pouches: pearPouch },
+  'pawpaw-pineapple': { pouches: pawpawPineapplePouch },
   'pineapple': { pouches: pineapplePouch },
+  'pineapple-passionfruit': { pouches: pineapplePassionfruitPouch },
+  'pineapple-moringa-ginger': { pouches: pineappleMoringaGingerPouch },
+  'pineapple-carrot': { pouches: pineappleCarrotPouch },
+  'pineapple-beetroot': { pouches: pineappleBeetrootPouch },
+  'pineapple-cucumber-spinach': { pouches: pineappleCucumberSpinachPouch },
+  'pineapple-cucumber-mint': { pouches: pineappleCucumberMintPouch },
+  'pineapple-dandelion': { pouches: pineappleDandelionPouch },
+  'pineapple-ginger': { pouches: pineappleGingerPouch },
+  'pineapple-mango': { pouches: pineappleMangoPouch },
+  'pineapple-spinach-ginger': { pouches: pineappleSpinachGingerPouch },
   'watermelon-red': { pouches: watermelonRedPouch },
+  'watermelon-mango': { pouches: watermelonMangoPouch },
+  'watermelon-beetroot': { pouches: watermelonBeetrootPouch },
 };
 
 const CUSTOM_FLAVOUR_SLUGS = new Set([
@@ -107,7 +170,7 @@ const baseJuiceCatalog = [
   { id: 'pineapple-passionfruit', name: 'Pineapple Passionfruit', frenchName: 'Ananas & Fruit de la Passion', fruits: ['pineapple', 'passionfruit'], image: pineapplePassionfruit },
   { id: 'pineapple-spinach-ginger', name: 'Pineapple Spinach Ginger', frenchName: 'Ananas, Épinard & Gingembre', fruits: ['pineapple', 'spinach', 'ginger'], image: pineappleSpinachGinger },
   { id: 'watermelon-beetroot', name: 'Watermelon Beetroot', frenchName: 'Pastèque & Betterave', fruits: ['watermelon', 'beetroot'], image: watermelonBeetroot },
-  { id: 'watermelon-mango', name: 'Mango Watermelon', frenchName: 'Pastèque & Mangue', fruits: ['watermelon', 'mango'], image: watermelonMango },
+  { id: 'watermelon-mango', name: 'Watermelon Mango', frenchName: 'Pastèque & Mangue', fruits: ['watermelon', 'mango'], image: watermelonMango },
   // { id: 'watermelon-orange', name: 'Orange Watermelon', frenchName: 'Pastèque Orange', fruits: ['watermelon'], image: watermelonOrange },
   { id: 'watermelon-red', name: 'Red Watermelon', frenchName: 'Pastèque Rouge', fruits: ['watermelon'], image: watermelonRed },
   // { id: 'watermelon-yellow', name: 'Yellow Watermelon', frenchName: 'Pastèque Jaune', fruits: ['watermelon'], image: watermelonYellow },
