@@ -14,7 +14,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
           <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation arrangement, and pay securely via PayAngel.</p>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation option, and pay securely via PayAngel.</p>
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
@@ -51,7 +51,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Transportation</span>
-                <span id="summary-transport-cost" class="font-bold text-stone-900">Varies (When ready)</span>
+                <span id="summary-transport-cost" class="font-bold text-stone-900">Opt-Out (After Production)</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Detected Origin</span>
@@ -67,7 +67,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5">
                 <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
-                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — billing your selected items today; transport is arranged once juices are ready.</p>
+                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — billing your selected items + transport choice today.</p>
               </div>
               <button
                 type="button"
@@ -81,7 +81,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
               <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Transportation varies and is settled once your juices are ready.
+                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Opting in adds a flat GHS 85.00 transport fee today; opting out marks the order to be charged after production.
               </p>
             </div>
 
@@ -109,9 +109,9 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </div>
               </div>
 
-              <!-- Country Code integrated directly into WhatsApp / Phone -->
+              <!-- Country Code integrated directly into WhatsApp / Phone (Min 10 digits) -->
               <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number *</label>
+                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number (Min 10 digits) *</label>
                 <div class="flex items-stretch gap-2">
                   <select
                     id="whatsapp-dial-code"
@@ -130,22 +130,44 @@ import MainLayout from "../layouts/MainLayout.astro";
                     type="tel"
                     inputmode="numeric"
                     required
-                    minlength="7"
+                    minlength="10"
                     maxlength="12"
-                    placeholder="024XXXXXXX"
+                    pattern="[0-9]{10,12}"
+                    placeholder="0241234567"
                     class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                   />
                 </div>
+                <p id="phone-validation-hint" class="mt-1 text-[10px] text-stone-400 font-medium">
+                  Enter at least 10 digits (digits only).
+                </p>
               </div>
 
-              <div>
+              <div class="pb-2">
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Email Address (For receipt) *</label>
                 <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
               </div>
 
-              <!-- Gift & Self-Handled Transport Options -->
-              <div class="pt-2 border-t border-stone-100 space-y-2">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
+              <!-- Transport Opt-In (GHS 85) vs Opt-Out (After Production) -->
+              <div class="pt-3 border-t border-stone-100 space-y-2.5">
+                <span class="block text-[10px] font-black text-stone-700 uppercase tracking-wider">Transportation Option</span>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
+                  <input type="radio" name="transport-choice" id="transport-opt-in" value="flat_85" class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <div class="text-xs">
+                    <span class="font-black text-stone-900 block">Opt In — Flat GHS 85.00 Transport Today</span>
+                    <span class="text-[11px] text-stone-500 font-medium">Adds GHS 85.00 to your bill today and marks transport as paid/opt-in for admin.</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
+                  <input type="radio" name="transport-choice" id="transport-opt-out" value="post_production" checked class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <div class="text-xs">
+                    <span class="font-black text-stone-900 block">Opt Out — GHS 0.00 Today (Charge After Production)</span>
+                    <span class="text-[11px] text-stone-500 font-medium">Flags your order in admin so transport is calculated and charged after production.</span>
+                  </div>
+                </label>
+
+                <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
                   <input type="checkbox" id="checkout-is-gift" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
                   <span class="text-xs font-bold text-stone-800">This order is a gift</span>
                 </label>
@@ -156,7 +178,7 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </label>
 
                 <p id="checkout-transport-note" class="text-[11px] text-stone-500 font-medium">
-                  Transport varies and is arranged once your juices are ready.
+                  Transport opted out today — will be charged after production.
                 </p>
               </div>
 
@@ -176,24 +198,27 @@ import MainLayout from "../layouts/MainLayout.astro";
                   <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone *</label>
-                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone (Min 10 digits) *</label>
+                  <input id="recipient-phone" type="tel" inputmode="numeric" minlength="10" maxlength="12" pattern="[0-9]{10,12}" placeholder="0271234567" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
               </div>
 
-              <!-- Delivery Schedule & Calendar -->
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date *</label>
-                  <span class="text-[9px] text-stone-400 font-medium">Defaults to next batch cycle</span>
-                </div>
-                <input
-                  id="checkout-delivery-date"
-                  type="date"
-                  required
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
-                />
+              <!-- Delivery Schedule: Thursday, Friday & Saturday Slot Picker (Non-allowed days not selectable) -->
+              <div class="space-y-1.5 pt-2 border-t border-stone-100">
+              <div class="flex items-center justify-between">
+                <label for="checkout-delivery-date" class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date (Thu, Fri &amp; Sat Only) *</label>
+                <span class="text-[9px] text-stone-400 font-medium">Thu, Fri &amp; Sat only</span>
               </div>
+              <input
+                id="checkout-delivery-date"
+                type="date"
+                required
+                class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
+              />
+              <p id="delivery-day-notice" class="text-[11px] text-stone-500 font-medium">
+                Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.
+              </p>
+            </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
@@ -222,7 +247,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
 
               <!-- ALLERGIES & DIETARY SENSITIVITIES -->
-              <div class="space-y-2 pt-2 border-t border-stone-100">
+              <div class="space-y-2 pt-3 border-t border-stone-100">
                 <label class="block text-[10px] font-bold text-stone-600 uppercase">Allergies &amp; Dietary Sensitivities</label>
 
                 <div class="flex flex-wrap gap-2">
@@ -236,7 +261,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 
                 <input
                   id="checkout-allergies"
-                  placeholder="Or type other notes (e.g. ginger sensitivity)..."
+                  placeholder="Or type other sensitivities (e.g. ginger sensitivity)..."
                   class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                 />
 
@@ -244,6 +269,21 @@ import MainLayout from "../layouts/MainLayout.astro";
                   <span>⚠️</span>
                   <span id="allergy-warning-text">Heads up! Your selection includes ingredients matching your sensitivity.</span>
                 </div>
+              </div>
+
+              <!-- COMMENTS / SPECIAL REQUESTS -->
+              <div class="space-y-1.5 pt-3 border-t border-stone-100">
+                <div class="flex items-center justify-between">
+                  <label for="checkout-comments" class="block text-[10px] font-bold text-stone-600 uppercase">Comments &amp; Delivery Requests</label>
+                  <span class="text-[10px] text-stone-400 font-medium">Other-day requests or notes</span>
+                </div>
+                <textarea
+                  id="checkout-comments"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Need delivery on a day other than Thu–Sat? Share your preferred day, gate/security instructions, gift note, or event comments here so we can reach out..."
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] resize-none transition-all"
+                ></textarea>
               </div>
 
               <div class="pt-4">
@@ -265,13 +305,12 @@ import MainLayout from "../layouts/MainLayout.astro";
   <!-- Client Script -->
   <script>
     import { auth, db } from '../lib/firebase';
-    import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+    import { collection, addDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
-    // Transportation varies and is paid when juices are ready (switch to flat rider fee here in future)
-    const DEFAULT_TRANSPORTATION_FEE_GHS = 0;
+    const FLAT_TRANSPORT_FEE_GHS = 85;
+    const ALLOWED_DELIVERY_DAYS = new Set([4, 5, 6]); // Thursday = 4, Friday = 5, Saturday = 6
 
-    let activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
     let isTestOrderMode = false;
     let currentConfig: any = null;
     let savedConfigSnapshot: any = null;
@@ -290,50 +329,91 @@ import MainLayout from "../layouts/MainLayout.astro";
     const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
     const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
     const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
+    const phoneValidationHintEl = document.getElementById('phone-validation-hint');
     const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
     const testModeStatusEl = document.getElementById('test-mode-status');
 
+    const transportOptInEl = document.getElementById('transport-opt-in') as HTMLInputElement | null;
+    const transportOptOutEl = document.getElementById('transport-opt-out') as HTMLInputElement | null;
     const checkoutIsGiftEl = document.getElementById('checkout-is-gift') as HTMLInputElement | null;
     const checkoutSelfTransportEl = document.getElementById('checkout-self-transport') as HTMLInputElement | null;
     const checkoutTransportNoteEl = document.getElementById('checkout-transport-note');
 
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
-    const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
+    const recipientPhoneInputEl = document.getElementById('recipient-phone') as HTMLInputElement;
+    const deliveryDateSelect = document.getElementById('checkout-delivery-date') as HTMLSelectElement;
 
     const allergyChips = document.querySelectorAll('.allergy-chip');
     const allergiesInput = document.getElementById('checkout-allergies') as HTMLInputElement;
+    const commentsInput = document.getElementById('checkout-comments') as HTMLTextAreaElement;
     const allergyWarningBox = document.getElementById('allergy-warning-box')!;
     const allergyWarningText = document.getElementById('allergy-warning-text')!;
 
-    function syncTransportNote() {
+    function isTransportOptedIn(): boolean {
+      return Boolean(transportOptInEl?.checked);
+    }
+
+    function getActiveTransportFeeGhs(): number {
+      if (isTestOrderMode) return 0;
+      return isTransportOptedIn() ? FLAT_TRANSPORT_FEE_GHS : 0;
+    }
+
+    function syncTransportState() {
+      const optedIn = isTransportOptedIn();
       const isGift = Boolean(checkoutIsGiftEl?.checked);
       const selfTransport = Boolean(checkoutSelfTransportEl?.checked);
+
       if (checkoutTransportNoteEl) {
-        if (selfTransport) {
+        if (optedIn) {
+          checkoutTransportNoteEl.textContent = 'Opted in: GHS 85.00 flat transport added to today’s total.';
+        } else if (selfTransport) {
           checkoutTransportNoteEl.textContent = isGift
-            ? 'Gift order: you will take care of the transport yourself.'
-            : 'You will take care of the transport yourself once the juices are ready.';
+            ? 'Opted out today (GHS 0.00): gift order with self-arranged transport; charge after production if applicable.'
+            : 'Opted out today (GHS 0.00): self-arranged transport; charge after production if applicable.';
         } else {
-          checkoutTransportNoteEl.textContent = 'Transport varies and is arranged once your juices are ready.';
+          checkoutTransportNoteEl.textContent = 'Opted out today (GHS 0.00): flagged in admin to charge after production.';
         }
       }
-      if (summaryTransportCostEl && !isTestOrderMode) {
-        summaryTransportCostEl.textContent = selfTransport ? 'Self-Arranged' : 'Varies (When ready)';
-      }
+
+      renderOrderSummary();
     }
+
+    transportOptInEl?.addEventListener('change', syncTransportState);
+    transportOptOutEl?.addEventListener('change', syncTransportState);
 
     checkoutIsGiftEl?.addEventListener('change', () => {
       if (checkoutIsGiftEl.checked && checkoutSelfTransportEl && !checkoutSelfTransportEl.dataset.manual) {
         checkoutSelfTransportEl.checked = true;
       }
-      syncTransportNote();
+      syncTransportState();
     });
 
     checkoutSelfTransportEl?.addEventListener('change', () => {
       if (checkoutSelfTransportEl) checkoutSelfTransportEl.dataset.manual = 'true';
-      syncTransportNote();
+      syncTransportState();
     });
+
+    function sanitizeDigitsOnly(input: HTMLInputElement | null, maxLen = 12) {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const cleaned = input.value.replace(/\D/g, '').slice(0, maxLen);
+        if (input.value !== cleaned) input.value = cleaned;
+
+        if (input === phoneInputEl && phoneValidationHintEl) {
+          if (cleaned.length > 0 && cleaned.length < 10) {
+            phoneValidationHintEl.textContent = `${cleaned.length}/10 digits — enter at least 10 digits.`;
+            phoneValidationHintEl.className = 'mt-1 text-[10px] text-rose-600 font-bold';
+          } else {
+            phoneValidationHintEl.textContent = 'Enter at least 10 digits (digits only).';
+            phoneValidationHintEl.className = 'mt-1 text-[10px] text-stone-400 font-medium';
+          }
+        }
+      });
+    }
+
+    sanitizeDigitsOnly(phoneInputEl, 12);
+    sanitizeDigitsOnly(recipientPhoneInputEl, 12);
 
     function parseSelectedPrefix() {
       const [dialCode = '+233', countryCode = 'GH'] = (dialCodeSelect.value || '+233|GH').split('|');
@@ -342,16 +422,17 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     function buildFullPhoneAndCountry(rawPhone: string) {
       const { dialCode, countryCode } = parseSelectedPrefix();
-      let digits = rawPhone.replace(/\D/g, '');
+      const digits = rawPhone.replace(/\D/g, '');
+      let normalizedSubscriber = digits;
       if (dialCode === '+233' && digits.startsWith('0') && digits.length === 10) {
-        digits = digits.slice(1);
+        normalizedSubscriber = digits.slice(1);
       } else if (digits.startsWith('0')) {
-        digits = digits.replace(/^0+/, '');
+        normalizedSubscriber = digits.replace(/^0+/, '');
       }
       return {
-        fullPhone: `${dialCode}${digits}`,
+        fullPhone: `${dialCode}${normalizedSubscriber}`,
         countryCode,
-        localDigits: digits,
+        digitCount: digits.length,
       };
     }
 
@@ -360,12 +441,74 @@ import MainLayout from "../layouts/MainLayout.astro";
       summaryCountryEl.textContent = `${countryCode} (${dialCode})`;
     });
 
-    // Set Calendar Min Date (Next Week)
-    const today = new Date();
-    const nextWeekDate = new Date(today);
-    nextWeekDate.setDate(today.getDate() + 7);
-    deliveryDateInput.min = nextWeekDate.toISOString().split('T')[0];
-    deliveryDateInput.value = nextWeekDate.toISOString().split('T')[0];
+    // Populate Delivery Date dropdown strictly with Thursday, Friday & Saturday dates
+    const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
+    const deliveryDayNoticeEl = document.getElementById('delivery-day-notice');
+
+    function toIsoDateLocal(date: Date): string {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIsoDateLocal(iso: string): Date | null {
+      const parts = iso.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    }
+
+    function nextAllowedDeliveryDate(fromDate: Date): Date {
+      const candidate = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 12, 0, 0);
+      while (!ALLOWED_DELIVERY_DAYS.has(candidate.getDay())) {
+        candidate.setDate(candidate.getDate() + 1);
+      }
+      return candidate;
+    }
+
+    const minBatchDate = new Date();
+    minBatchDate.setDate(minBatchDate.getDate() + 7);
+    const earliestAllowedIso = toIsoDateLocal(nextAllowedDeliveryDate(minBatchDate));
+
+    deliveryDateInput.min = earliestAllowedIso;
+    deliveryDateInput.value = earliestAllowedIso;
+
+    function enforceAllowedDeliveryDate(showBlockedWarning = false): string {
+      const chosen = parseIsoDateLocal(deliveryDateInput.value);
+      if (!chosen) {
+        deliveryDateInput.value = earliestAllowedIso;
+        return earliestAllowedIso;
+      }
+
+      const chosenIso = toIsoDateLocal(chosen);
+      const isBeforeMin = chosenIso < earliestAllowedIso;
+      const isAllowedDay = ALLOWED_DELIVERY_DAYS.has(chosen.getDay());
+
+      if (isBeforeMin || !isAllowedDay) {
+        const correctedIso = isBeforeMin ? earliestAllowedIso : toIsoDateLocal(nextAllowedDeliveryDate(chosen));
+        deliveryDateInput.value = correctedIso;
+
+        if (showBlockedWarning && deliveryDayNoticeEl) {
+          deliveryDayNoticeEl.className = 'text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-bold';
+          deliveryDayNoticeEl.innerHTML =
+            'Only <strong>Thursday, Friday, and Saturday</strong> can be selected (moved to the next valid date). Need another day? Add it in <strong>Comments &amp; Delivery Requests</strong> below so we can reach out.';
+        }
+        return correctedIso;
+      }
+
+      if (deliveryDayNoticeEl) {
+        deliveryDayNoticeEl.className = 'text-[11px] text-stone-500 font-medium';
+        deliveryDayNoticeEl.innerHTML =
+          'Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.';
+      }
+      return chosenIso;
+    }
+
+    deliveryDateInput.addEventListener('change', () => enforceAllowedDeliveryDate(true));
+    deliveryDateInput.addEventListener('input', () => enforceAllowedDeliveryDate(true));
+
+
+
 
     allergyChips.forEach(chip => {
       chip.addEventListener('click', () => {
@@ -392,7 +535,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     function checkAllergyConflicts() {
       if (!currentConfig || !currentConfig.items) return;
-      const notes = allergiesInput.value.toLowerCase();
+      const notes = `${allergiesInput.value} ${commentsInput?.value || ''}`.toLowerCase();
       const hasLemon = notes.includes('lemon');
       const hasPineapple = notes.includes('pineapple');
 
@@ -422,14 +565,15 @@ import MainLayout from "../layouts/MainLayout.astro";
     function renderOrderSummary() {
       if (!currentConfig) return;
       const itemsSubtotal = Number(currentConfig.subtotal) || 0;
-      const grandTotal = Number((itemsSubtotal + activeTransportFeeGhs).toFixed(2));
+      const transportFee = getActiveTransportFeeGhs();
+      const grandTotal = Number((itemsSubtotal + transportFee).toFixed(2));
 
       summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
       summaryTransportCostEl.textContent = isTestOrderMode
         ? 'GHS 0.00 (Test)'
-        : checkoutSelfTransportEl?.checked
-          ? 'Self-Arranged'
-          : 'Varies (When ready)';
+        : isTransportOptedIn()
+          ? `Opt-In (+GHS ${FLAT_TRANSPORT_FEE_GHS.toFixed(2)})`
+          : 'Opt-Out (After Production)';
       summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
       summaryBoxBadge.textContent = isTestOrderMode
         ? 'GHS 1.00 Test'
@@ -457,7 +601,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         } else {
           applyTestBtn.textContent = 'Use GHS 1.00 Test Juice';
           applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Off — billing your selected items today; transport is arranged once juices are ready.';
+          testModeStatusEl.textContent = 'Off — billing your selected items + transport choice today.';
         }
       }
 
@@ -468,14 +612,13 @@ import MainLayout from "../layouts/MainLayout.astro";
       if (!isTestOrderMode) {
         savedConfigSnapshot = currentConfig;
         isTestOrderMode = true;
-        activeTransportFeeGhs = 0;
         currentConfig = {
           category: 'test',
           subtotal: 1,
           cart: [
             {
               title: 'Test Juice (GHS 1.00)',
-              subtitle: 'Low-Balance Payment Test — Transport When Ready',
+              subtitle: 'Low-Balance Payment Test',
               price: 1,
               unitCount: 1,
             },
@@ -484,7 +627,6 @@ import MainLayout from "../layouts/MainLayout.astro";
         };
       } else {
         isTestOrderMode = false;
-        activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
         if (savedConfigSnapshot) {
           currentConfig = savedConfigSnapshot;
         }
@@ -496,11 +638,11 @@ import MainLayout from "../layouts/MainLayout.astro";
       if (differentRecipientCheckbox.checked) {
         recipientSection.classList.remove('hidden');
         (document.getElementById('recipient-name') as HTMLInputElement).required = true;
-        (document.getElementById('recipient-phone') as HTMLInputElement).required = true;
+        recipientPhoneInputEl.required = true;
       } else {
         recipientSection.classList.add('hidden');
         (document.getElementById('recipient-name') as HTMLInputElement).required = false;
-        (document.getElementById('recipient-phone') as HTMLInputElement).required = false;
+        recipientPhoneInputEl.required = false;
       }
     });
 
@@ -529,12 +671,12 @@ import MainLayout from "../layouts/MainLayout.astro";
             if (lastNameInput && !lastNameInput.value) lastNameInput.value = parts.slice(1).join(' ') || parts[0] || '';
           }
           if (profile.phone && !phoneInputEl.value) {
-            const cleaned = String(profile.phone).replace(/^\+233/, '0');
+            const cleaned = String(profile.phone).replace(/^\+233/, '0').replace(/\D/g, '').slice(0, 12);
             phoneInputEl.value = cleaned;
           }
           if (addressInput && !addressInput.value) addressInput.value = profile.address || '';
           if (pinInput && !pinInput.value) pinInput.value = profile.locationPin || '';
-          if (profile.allergies) {
+          if (profile.allergies && !allergiesInput.value) {
             allergiesInput.value = profile.allergies;
             checkAllergyConflicts();
           }
@@ -550,9 +692,11 @@ import MainLayout from "../layouts/MainLayout.astro";
         const parsedTransport = JSON.parse(rawTransport);
         if (checkoutIsGiftEl) checkoutIsGiftEl.checked = Boolean(parsedTransport.isGift);
         if (checkoutSelfTransportEl) checkoutSelfTransportEl.checked = Boolean(parsedTransport.gifterHandlesTransport);
+        if (parsedTransport.option === 'flat_85' && transportOptInEl) {
+          transportOptInEl.checked = true;
+        }
       }
     } catch {}
-    syncTransportNote();
 
     const rawCart = sessionStorage.getItem('helthe_cart');
     const rawConfig = sessionStorage.getItem('helthe_box_config');
@@ -567,6 +711,10 @@ import MainLayout from "../layouts/MainLayout.astro";
           subtotal,
           items: parsedCart.flatMap((c: any) => c.items || []),
         };
+        const eventComment = parsedCart.find((c: any) => typeof c.comments === 'string' && c.comments.trim())?.comments;
+        if (eventComment && commentsInput && !commentsInput.value.trim()) {
+          commentsInput.value = eventComment.trim();
+        }
       }
     } else if (rawConfig) {
       const legacy = JSON.parse(rawConfig);
@@ -581,6 +729,9 @@ import MainLayout from "../layouts/MainLayout.astro";
           items: legacy.items || [],
         }],
       };
+      if (typeof legacy.comments === 'string' && legacy.comments.trim() && commentsInput && !commentsInput.value.trim()) {
+        commentsInput.value = legacy.comments.trim();
+      }
     }
 
     if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
@@ -600,6 +751,8 @@ import MainLayout from "../layouts/MainLayout.astro";
       renderOrderSummary();
     }
 
+    syncTransportState();
+
     if (geoBtn && locationPinInput) {
       geoBtn.addEventListener('click', () => {
         if (!navigator.geolocation) return alert('Geolocation unsupported');
@@ -618,8 +771,25 @@ import MainLayout from "../layouts/MainLayout.astro";
       });
     }
 
-    function generateOrderCode() {
-      return `W${Math.floor(1000 + Math.random() * 9000)}`;
+    async function getNextOrderCode() {
+      const counterRef = doc(db, 'counters', 'orders');
+      const nextNumber = await runTransaction(db, async (tx) => {
+        const counterSnap = await tx.get(counterRef);
+        const current = counterSnap.exists() ? Number(counterSnap.data()?.lastNumber || 0) : 0;
+        const updated = current + 1;
+        tx.set(
+          counterRef,
+          {
+            lastNumber: updated,
+            prefix: 'W',
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        return updated;
+      });
+
+      return `W${String(nextNumber).padStart(5, '0')}`;
     }
 
     checkoutForm.addEventListener('submit', async (e) => {
@@ -632,31 +802,52 @@ import MainLayout from "../layouts/MainLayout.astro";
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
       const buyerName = `${firstName} ${lastName}`.trim();
-      const rawPhone = phoneInputEl.value.trim();
+      const rawPhone = phoneInputEl.value.replace(/\D/g, '');
+      phoneInputEl.value = rawPhone;
 
       if (!firstName || !lastName) return alert('Please enter both your first and last name.');
-      const { fullPhone, countryCode, localDigits } = buildFullPhoneAndCountry(rawPhone);
-      if (localDigits.length < 7) return alert('Enter a valid WhatsApp / phone number.');
+      if (rawPhone.length < 10) {
+        return alert('Please enter a valid WhatsApp / phone number with at least 10 digits.');
+      }
+
+      const { fullPhone, countryCode } = buildFullPhoneAndCountry(rawPhone);
 
       const email = (document.getElementById('checkout-email') as HTMLInputElement).value.trim();
       const city = cityInput.value.trim() || 'Accra';
       const address = (document.getElementById('checkout-address') as HTMLTextAreaElement).value.trim();
       const locationPin = locationPinInput.value.trim();
       const allergies = allergiesInput.value.trim();
-      const scheduledDate = deliveryDateInput.value;
+      const comments = (commentsInput?.value || '').trim();
+      const combinedNotes = [allergies, comments ? `Comments: ${comments}` : ''].filter(Boolean).join(' | ');
+
+      const validScheduledDate = getVerifiedDeliveryDate();
+
+      const optedInTransport = !isTestOrderMode && isTransportOptedIn();
+      const transportFeeGhs = getActiveTransportFeeGhs();
+      const transportOption = isTestOrderMode
+        ? 'test_zero'
+        : optedInTransport
+          ? 'flat_85'
+          : 'post_production';
 
       const isGift = Boolean(checkoutIsGiftEl?.checked);
       const gifterHandlesTransport = Boolean(checkoutSelfTransportEl?.checked);
 
       const isDifferent = differentRecipientCheckbox.checked;
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
-      const recipientPhoneRaw = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.trim() : rawPhone;
+      const recipientPhoneRaw = isDifferent ? recipientPhoneInputEl.value.replace(/\D/g, '') : rawPhone;
+      if (isDifferent) recipientPhoneInputEl.value = recipientPhoneRaw;
+
+      if (isDifferent && recipientPhoneRaw.length < 10) {
+        return alert('Please enter a valid recipient phone number with at least 10 digits.');
+      }
+
       const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
 
       const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
-      const grandTotalGhs = Number((itemsSubtotalGhs + activeTransportFeeGhs).toFixed(2));
+      const grandTotalGhs = Number((itemsSubtotalGhs + transportFeeGhs).toFixed(2));
       const amountInPesewas = Math.round(grandTotalGhs * 100);
-      const customOrderCode = generateOrderCode();
+      const customOrderCode = await getNextOrderCode();
       const transactionId = `${customOrderCode}-${Date.now()}`;
 
       submitBtn.disabled = true;
@@ -682,7 +873,9 @@ import MainLayout from "../layouts/MainLayout.astro";
             productOrServiceNamePayingFor: isTestOrderMode
               ? `Helthe Juice GHS 1.00 Test #${customOrderCode} (${countryCode})`
               : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
-            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport settled when ready)`,
+            purposeOfTransaction: optedInTransport
+              ? `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS 85.00 Transport`
+              : `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport charged after production)`,
           }),
         });
 
@@ -711,10 +904,12 @@ import MainLayout from "../layouts/MainLayout.astro";
               : 'Multi-Item Order',
           category: currentConfig.category || 'multi',
           countryCode,
-          transportationFeeGhs: activeTransportFeeGhs,
+          transportationFeeGhs: transportFeeGhs,
           transport: {
-            pricingModel: 'variable_on_ready',
-            feeBilledTodayGhs: activeTransportFeeGhs,
+            option: transportOption,
+            optedInFlat85: optedInTransport,
+            chargeAfterProduction: !isTestOrderMode && !optedInTransport,
+            feeBilledTodayGhs: transportFeeGhs,
             isGift,
             gifterHandlesTransport,
             note: checkoutTransportNoteEl?.textContent || '',
@@ -727,7 +922,15 @@ import MainLayout from "../layouts/MainLayout.astro";
           userId: currentUser?.uid || null,
           buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
           recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
-          delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
+          delivery: {
+            scheduledDate: validScheduledDate,
+            city,
+            countryCode,
+            address,
+            locationPin,
+            notes: combinedNotes,
+            comments,
+          },
           items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
           total: amountInPesewas,
           paymentStatus: 'pending',
