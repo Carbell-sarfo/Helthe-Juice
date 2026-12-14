@@ -42,14 +42,18 @@ import '../../styles/global.css';
       <!-- Top Bar -->
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm">
         <div class="space-y-0.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-black tracking-tight text-stone-950">Helthe Juice Management</h1>
             <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-black uppercase tracking-wider">Live</span>
+            <span id="active-batch-badge" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 rounded-full text-[10px] font-black uppercase tracking-wider">Batch: Loading...</span>
           </div>
-          <p class="text-xs text-stone-500 font-medium">Make-to-Order Pre-Order Dashboard & Batch Production System</p>
+          <p class="text-xs text-stone-500 font-medium">Make-to-Order Pre-Order Dashboard &amp; Weekly Batch Production System</p>
         </div>
         
-        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+          <button type="button" id="reset-weekly-batch-btn" class="px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-2xl text-xs font-black transition-all cursor-pointer">
+            ↻ Reset Weekly Batch
+          </button>
           <a href="/admin/kitchen" class="flex-1 sm:flex-none text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black transition-all shadow-md shadow-emerald-600/20 cursor-pointer">
             🍳 Open Kitchen Display
           </a>
@@ -65,8 +69,9 @@ import '../../styles/global.css';
           <div class="space-y-1">
             <span class="px-3 py-1 bg-amber-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Weekly Batching</span>
             <h2 class="text-base sm:text-lg font-black text-stone-950 mt-1">Upcoming Juicing Production List</h2>
-            <p class="text-xs text-stone-600 font-medium">Total bottles required based on all active customer pre-orders:</p>
+            <p class="text-xs text-stone-600 font-medium">Total units required for the current weekly batch across active orders:</p>
           </div>
+          <span id="batch-reset-meta" class="text-[11px] font-bold text-amber-900/80"></span>
         </div>
         <div id="batch-prep-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-2">
           <p class="text-xs text-stone-400 font-medium col-span-full">Loading batch requirements...</p>
@@ -153,13 +158,14 @@ import '../../styles/global.css';
               <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">Customer Pre-Orders Ledger</h2>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs min-w-[650px]">
+              <table class="w-full text-left text-xs min-w-[780px]">
                 <thead>
                   <tr class="border-b border-stone-100 text-stone-400 uppercase font-black tracking-wider text-[10px]">
-                    <th class="pb-3">Order Code & Date</th>
-                    <th class="pb-3">Customer</th>
-                    <th class="pb-3">Items</th>
-                    <th class="pb-3">Total</th>
+                    <th class="pb-3">Order &amp; Date</th>
+                    <th class="pb-3">Customer (WhatsApp)</th>
+                    <th class="pb-3">Items &amp; Notes</th>
+                    <th class="pb-3">Transport</th>
+                    <th class="pb-3">Total &amp; SMS</th>
                     <th class="pb-3">Status</th>
                     <th class="pb-3 text-right">Actions</th>
                   </tr>
@@ -181,7 +187,7 @@ import '../../styles/global.css';
       import { auth, db, storage } from '../../lib/firebase';
       import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
       import {
-        collection, doc, addDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where,
+        collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs,
       } from 'firebase/firestore';
       import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
@@ -189,6 +195,21 @@ import '../../styles/global.css';
       const form = $('product-form') as HTMLFormElement;
       let products: Record<string, any> = {};
       let unsubscribers: Array<() => void> = [];
+      let latestOrdersDocs: any[] = [];
+      let currentActiveBatchId = '';
+
+      function normalizeDigits(raw: unknown): string {
+        return String(raw || '').replace(/\D/g, '');
+      }
+
+      function computeDefaultWeekId(date = new Date()): string {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+        return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      }
 
       // Login handler
       $('login-form').addEventListener('submit', async (e) => {
@@ -224,9 +245,67 @@ import '../../styles/global.css';
 
         $('login').hidden = true;
         $('panel').hidden = false;
+        listenToBatchConfig();
         listenToProducts();
         listenToOrders();
-        listenToBatchSummary();
+      });
+
+      function listenToBatchConfig() {
+        const batchRef = doc(db, 'config', 'batch');
+        unsubscribers.push(onSnapshot(batchRef, async (snap) => {
+          const autoWeek = computeDefaultWeekId();
+          if (!snap.exists()) {
+            currentActiveBatchId = autoWeek;
+            await setDoc(batchRef, {
+              activeBatchId: autoWeek,
+              updatedAt: serverTimestamp(),
+            }, { merge: true });
+          } else {
+            const data = snap.data();
+            currentActiveBatchId = String(data.activeBatchId || autoWeek);
+            const resetTime = data.resetAt?.toDate ? data.resetAt.toDate().toLocaleString() : '';
+            $('batch-reset-meta').textContent = resetTime ? `Last reset: ${resetTime}` : '';
+          }
+          $('active-batch-badge').textContent = `Batch: ${currentActiveBatchId}`;
+          renderBatchSummary();
+        }));
+      }
+
+      $('reset-weekly-batch-btn').addEventListener('click', async () => {
+        const closeOpenOrders = confirm(
+          'Start a new weekly batch for the upcoming week?\n\nClick OK to start a new batch cycle (and close/mark previous active batch orders as fulfilled), or Cancel to abort.'
+        );
+        if (!closeOpenOrders) return;
+
+        try {
+          const batchRef = doc(db, 'config', 'batch');
+          const newBatchId = `${computeDefaultWeekId()}-${Date.now().toString().slice(-4)}`;
+
+          const activeSnap = await getDocs(
+            query(collection(db, 'orders'), where('status', 'in', ['paid', 'processing', 'pending', 'confirmed']))
+          );
+
+          await Promise.all(
+            activeSnap.docs.map((orderDoc) =>
+              updateDoc(orderDoc.ref, {
+                status: 'fulfilled',
+                fulfilledAt: serverTimestamp(),
+                batchClosedByReset: newBatchId,
+              })
+            )
+          );
+
+          await setDoc(batchRef, {
+            activeBatchId: newBatchId,
+            resetAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+
+          alert(`Weekly batch reset! New active batch: ${newBatchId}`);
+        } catch (err) {
+          console.error('Error resetting weekly batch:', err);
+          alert('Failed to reset weekly batch.');
+        }
       });
 
       // Products real-time listener
@@ -264,31 +343,32 @@ import '../../styles/global.css';
         }));
       }
 
-      // Batch Production Aggregator Listener
-      function listenToBatchSummary() {
-        const q = query(collection(db, 'orders'), where('status', 'in', ['paid', 'processing', 'pending']));
-        unsubscribers.push(onSnapshot(q, (snap) => {
-          const batchTotals: Record<string, number> = {};
-          snap.forEach(d => {
-            const order = d.data();
-            (order.items || []).forEach((item: any) => {
-              batchTotals[item.name] = (batchTotals[item.name] || 0) + item.qty;
-            });
+      function renderBatchSummary() {
+        const batchTotals: Record<string, number> = {};
+        latestOrdersDocs.forEach((docSnap) => {
+          const order = docSnap.data();
+          const st = String(order.status || '').toLowerCase();
+          if (!['paid', 'processing', 'pending', 'confirmed'].includes(st)) return;
+          if (currentActiveBatchId && order.batchWeekId && order.batchWeekId !== currentActiveBatchId) return;
+
+          (order.items || []).forEach((item: any) => {
+            const qty = Number(item.qty || 1);
+            batchTotals[item.name] = (batchTotals[item.name] || 0) + qty;
           });
+        });
 
-          const prepListEl = $('batch-prep-list');
-          if (Object.keys(batchTotals).length === 0) {
-            prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No pending pre-orders for the upcoming batch right now.</p>`;
-            return;
-          }
+        const prepListEl = $('batch-prep-list');
+        if (Object.keys(batchTotals).length === 0) {
+          prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No active pre-orders in batch ${currentActiveBatchId || 'current'} right now.</p>`;
+          return;
+        }
 
-          prepListEl.innerHTML = Object.entries(batchTotals).map(([name, qty]) => `
-            <div class="bg-white/90 border border-amber-200/80 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
-              <span class="font-bold text-stone-900 text-xs line-clamp-1">${name}</span>
-              <span class="px-2.5 py-1 bg-amber-600 text-white rounded-xl font-black text-xs w-fit">${qty} bottles</span>
-            </div>
-          `).join('');
-        }));
+        prepListEl.innerHTML = Object.entries(batchTotals).map(([name, qty]) => `
+          <div class="bg-white/90 border border-amber-200/80 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
+            <span class="font-bold text-stone-900 text-xs line-clamp-1">${name}</span>
+            <span class="px-2.5 py-1 bg-amber-600 text-white rounded-xl font-black text-xs w-fit">${qty} units</span>
+          </div>
+        `).join('');
       }
 
       function startEdit(id: string) {
@@ -318,7 +398,7 @@ import '../../styles/global.css';
         try {
           const f = new FormData(form);
           const id = String(f.get('id') || '');
-          const data = {
+          const data: Record<string, any> = {
             name: String(f.get('name')).trim(),
             fruits: String(f.get('fruits')).split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
             price: Math.round(Number(f.get('price')) * 100),
@@ -346,51 +426,368 @@ import '../../styles/global.css';
         }
       });
 
-      // Orders real-time listener (WhatsApp button completely removed)
+      function getTransportInfo(o: any) {
+        const optedIn = Boolean(o.transport?.optedInFlat85 || o.transport?.option === 'flat_85' || Number(o.transportationFeeGhs || 0) >= 85);
+        const postCharged = Boolean(o.transport?.postProductionChargedAt);
+        if (optedIn) {
+          return {
+            label: 'Opt-In: +GHS 85 Paid',
+            classes: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            needsPostCharge: false,
+          };
+        }
+        if (postCharged) {
+          return {
+            label: `Opt-Out: Charged GHS ${Number(o.transport?.postProductionFeeGhs || 0).toFixed(2)}`,
+            classes: 'bg-blue-50 text-blue-800 border-blue-200',
+            needsPostCharge: false,
+          };
+        }
+        return {
+          label: 'Opt-Out: Charge After Production',
+          classes: 'bg-amber-50 text-amber-900 border-amber-300',
+          needsPostCharge: true,
+        };
+      }
+
+      function getSmsBadge(o: any) {
+        const sms = String(o.smsStatus || '').toLowerCase();
+        if (sms === 'sent') return `<span class="text-[10px] font-black text-emerald-700 block mt-0.5">SMS: Sent ✓</span>`;
+        if (sms === 'failed') return `<span class="text-[10px] font-black text-rose-600 block mt-0.5">SMS: Failed</span>`;
+        return `<span class="text-[10px] font-bold text-stone-400 block mt-0.5">SMS: Pending</span>`;
+      }
+
+      // Orders real-time listener
       function listenToOrders() {
-        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(50));
+        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(60));
         unsubscribers.push(onSnapshot(q, (snap) => {
+          latestOrdersDocs = snap.docs;
+          renderBatchSummary();
+
           const list = $('order-list');
           list.innerHTML = '';
+
           snap.forEach((d) => {
             const o = d.data();
             const tr = document.createElement('tr');
-            const itemsSummary = (o.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', ');
+            const itemsSummary = (o.items || []).map((i: any) => `${i.qty || 1}× ${i.name}`).join(', ');
+            const notesSummary = [o.delivery?.comments, o.delivery?.notes].filter(Boolean).join(' · ');
             const dateStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString() : 'Just now';
             const displayOrderCode = o.orderCode || `#${d.id.slice(-6).toUpperCase()}`;
-            const totalGhs = (o.total / 100).toFixed(2);
+            const totalGhs = typeof o.total === 'number' ? (o.total / 100).toFixed(2) : Number(o.subtotalGhs || 0).toFixed(2);
 
-            tr.className = 'hover:bg-stone-50/60 transition-colors';
+            const rawCustomerName = o.buyer?.name || o.customer?.name || 'Customer';
+            const rawPhone = o.buyer?.phone || o.customer?.phone || '';
+            const digitsOnly = normalizeDigits(rawPhone);
+            const phoneDisplay = digitsOnly.length >= 10 ? rawPhone : (rawPhone ? `${rawPhone} (check <10 digits)` : 'No phone');
+
+            const transportInfo = getTransportInfo(o);
+
+            tr.className = 'hover:bg-stone-50/60 transition-colors align-top';
             tr.innerHTML = `
-              <td class="py-3.5">
+              <td class="py-3.5 pr-3">
                 <span class="font-black text-stone-900 block">${displayOrderCode}</span>
                 <span class="text-[10px] text-stone-400 font-semibold">${dateStr}</span>
+                ${o.delivery?.scheduledDate ? `<span class="text-[10px] text-stone-600 font-bold block">Del: ${o.delivery.scheduledDate}</span>` : ''}
               </td>
-              <td class="py-3.5">
-                <span class="font-bold text-stone-900 block">${o.customer?.name || 'Customer'}</span>
-                <span class="text-[10px] text-stone-500 font-medium">${o.customer?.phone || ''}</span>
+              <td class="py-3.5 pr-3">
+                <span class="font-bold text-stone-900 block">${rawCustomerName}</span>
+                <span class="text-[10px] text-stone-600 font-mono block">${phoneDisplay}</span>
               </td>
-              <td class="py-3.5 text-stone-600 max-w-xs truncate font-medium">${itemsSummary}</td>
-              <td class="py-3.5 font-black text-stone-900">GHS ${totalGhs}</td>
-              <td class="py-3.5">
+              <td class="py-3.5 pr-3 text-stone-700 max-w-xs font-medium">
+                <span class="block">${itemsSummary || 'Juice Order'}</span>
+                ${notesSummary ? `<span class="text-[10px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 font-bold">${notesSummary}</span>` : ''}
+              </td>
+              <td class="py-3.5 pr-3">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black border inline-block ${transportInfo.classes}">
+                  ${transportInfo.label}
+                </span>
+                ${transportInfo.needsPostCharge ? `
+                  <button type="button" class="post-transport-btn mt-1.5 block text-[10px] font-black text-[#1849D6] hover:underline cursor-pointer" data-id="${d.id}">
+                    + Log Post-Prod Transport
+                  </button>
+                ` : ''}
+              </td>
+              <td class="py-3.5 pr-3">
+                <span class="font-black text-stone-900 block">GHS ${totalGhs}</span>
+                ${getSmsBadge(o)}
+              </td>
+              <td class="py-3.5 pr-3">
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${
-                  o.status === 'processing' || o.status === 'paid' ? 'bg-emerald-100 text-emerald-800' :
+                  o.status === 'processing' || o.status === 'paid' || o.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' :
                   o.status === 'fulfilled' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
                 }">
                   ${o.status || 'processing'}
                 </span>
               </td>
-              <td class="py-3.5 text-right">
-                ${o.status !== 'fulfilled' ? `<button class="fulfill-btn px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-black text-xs transition-all shadow-xs cursor-pointer" data-id="${d.id}">Mark Fulfilled</button>` : '<span class="text-emerald-700 font-bold text-[10px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Fulfilled ✓</span>'}
+              <td class="py-3.5 text-right whitespace-nowrap">
+                ${o.status !== 'fulfilled'
+                  ? `<button type="button" class="fulfill-btn px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-black text-xs transition-all shadow-xs cursor-pointer" data-id="${d.id}">Mark Fulfilled</button>`
+                  : '<span class="text-emerald-700 font-bold text-[10px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Fulfilled ✓</span>'}
               </td>
             `;
+
             const fulfillBtn = tr.querySelector('.fulfill-btn');
             if (fulfillBtn) {
-              fulfillBtn.addEventListener('click', () => updateDoc(doc(db, 'orders', d.id), { status: 'fulfilled' }));
+              fulfillBtn.addEventListener('click', async () => {
+                await updateDoc(doc(db, 'orders', d.id), {
+                  status: 'fulfilled',
+                  fulfilledAt: serverTimestamp(),
+                });
+              });
             }
+
+            const postTransportBtn = tr.querySelector('.post-transport-btn');
+            if (postTransportBtn) {
+              postTransportBtn.addEventListener('click', async () => {
+                const input = prompt('Enter post-production transport fee charged (GHS), e.g. 85:', '85');
+                if (input === null) return;
+                const parsed = Number(input);
+                if (!Number.isFinite(parsed) || parsed < 0) {
+                  return alert('Please enter a valid transport amount in GHS.');
+                }
+                await updateDoc(doc(db, 'orders', d.id), {
+                  'transport.postProductionFeeGhs': parsed,
+                  'transport.postProductionChargedAt': serverTimestamp(),
+                });
+              });
+            }
+
             list.append(tr);
           });
         }));
+      }
+    </script>
+  </body>
+</html>
+```[cite: 13]
+
+---
+
+### 2. Updated `src/pages/admin/kitchen.astro`
+
+```astro
+---
+// src/pages/admin/kitchen.astro
+export const prerender = false;
+import '../../styles/global.css';
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kitchen Display & Batch Production | Helthe Juice</title>
+  </head>
+  <body class="bg-stone-950 font-sans min-h-screen text-stone-100 selection:bg-emerald-500 selection:text-white pb-20">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-stone-900 border-b border-stone-800 sticky top-0 z-30 px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="px-3 py-1 bg-emerald-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Kitchen &amp; Production</span>
+        <h1 class="text-lg font-black tracking-tight text-white">Helthe Juice Batch Station</h1>
+        <span id="kitchen-batch-badge" class="px-2.5 py-0.5 bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-black uppercase">Batch: Current</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="live-clock" class="text-xs font-mono font-bold text-stone-400"></span>
+        <a href="/admin" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded-xl text-xs font-bold transition-all">
+          ← Back to Admin Panel
+        </a>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      
+      <!-- Batch Summary Checklist Header -->
+      <section class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white tracking-tight">Current Batch Production Totals</h2>
+            <p class="text-xs text-stone-400">Total units required across active orders in the current weekly batch:</p>
+          </div>
+          <span id="total-units-badge" class="px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-full text-xs font-black w-fit">0 Units Total</span>
+        </div>
+        <div id="kitchen-batch-totals" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-2">
+          <p class="text-xs text-stone-500 italic col-span-full">Calculating batch requirements...</p>
+        </div>
+      </section>
+
+      <!-- Active Kitchen Tickets Section -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-stone-400 uppercase tracking-wider">Active Kitchen Tickets (<span id="ticket-count" class="text-emerald-400">0</span>)</h2>
+        </div>
+
+        <div id="kitchen-tickets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="text-center py-20 text-stone-600 text-xs font-bold col-span-full">
+            Loading active kitchen tickets...
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Kitchen Client Script -->
+    <script>
+      import { db } from '../../lib/firebase';
+      import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+
+      // Live Clock
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('live-clock')!.textContent = now.toLocaleTimeString();
+      }, 1000);
+
+      const batchTotalsEl = document.getElementById('kitchen-batch-totals')!;
+      const ticketsGrid = document.getElementById('kitchen-tickets-grid')!;
+      const ticketCountEl = document.getElementById('ticket-count')!;
+      const totalUnitsBadge = document.getElementById('total-units-badge')!;
+      const kitchenBatchBadge = document.getElementById('kitchen-batch-badge')!;
+
+      let activeBatchId = '';
+      let latestDocs: any[] = [];
+
+      onSnapshot(doc(db, 'config', 'batch'), (snap) => {
+        if (snap.exists()) {
+          activeBatchId = String(snap.data()?.activeBatchId || '');
+          kitchenBatchBadge.textContent = activeBatchId ? `Batch: ${activeBatchId}` : 'Batch: Current';
+        }
+        renderKitchenView();
+      });
+
+      const q = query(
+        collection(db, 'orders'),
+        where('status', 'in', ['paid', 'processing', 'pending', 'confirmed']),
+        orderBy('createdAt', 'desc')
+      );
+
+      onSnapshot(q, (snap) => {
+        latestDocs = snap.docs.filter((d) => {
+          const order = d.data();
+          if (!activeBatchId || !order.batchWeekId) return true;
+          return order.batchWeekId === activeBatchId;
+        });
+        renderKitchenView();
+      });
+
+      function renderKitchenView() {
+        ticketCountEl.textContent = String(latestDocs.length);
+
+        if (latestDocs.length === 0) {
+          ticketsGrid.innerHTML = `
+            <div class="col-span-full text-center py-20 bg-stone-900/50 rounded-3xl border border-stone-800 space-y-2">
+              <p class="text-xs text-stone-400 font-bold">No active orders in the kitchen queue right now.</p>
+              <p class="text-[10px] text-stone-600">New paid orders will appear here automatically.</p>
+            </div>
+          `;
+          batchTotalsEl.innerHTML = `<p class="text-xs text-stone-500 italic col-span-full">No active production items.</p>`;
+          totalUnitsBadge.textContent = '0 Units Total';
+          return;
+        }
+
+        const batchTotals: Record<string, number> = {};
+        let totalUnitsCount = 0;
+        let ticketsHTML = '';
+
+        latestDocs.forEach((d) => {
+          const order = d.data();
+          const orderId = order.orderCode || d.id.slice(-6).toUpperCase();
+          const customerName = order.buyer?.name || order.customer?.name || 'Valued Customer';
+          const customerPhone = order.buyer?.phone || order.customer?.phone || '';
+          const scheduledDate = order.delivery?.scheduledDate || 'Next Batch';
+          const deliveryAddress = order.delivery?.address || 'Accra';
+          const notes = [order.delivery?.comments, order.delivery?.notes].filter(Boolean).join(' · ');
+
+          const optedInTransport = Boolean(order.transport?.optedInFlat85 || order.transport?.option === 'flat_85' || Number(order.transportationFeeGhs || 0) >= 85);
+          const transportLabel = optedInTransport ? 'Transport: GHS 85 Paid' : 'Transport: Charge After Production';
+
+          const hasAllergyWarning = notes.length > 0;
+
+          let itemsListHTML = '';
+          (order.items || []).forEach((item: any) => {
+            const qty = Number(item.qty || 1);
+            batchTotals[item.name] = (batchTotals[item.name] || 0) + qty;
+            totalUnitsCount += qty;
+            itemsListHTML += `
+              <li class="flex justify-between items-center py-1.5 border-b border-stone-800/60 text-xs">
+                <span class="font-bold text-stone-200">${item.name}</span>
+                <span class="px-2.5 py-0.5 bg-emerald-950 text-emerald-300 rounded-lg font-black">${qty}×</span>
+              </li>
+            `;
+          });
+
+          ticketsHTML += `
+            <div class="bg-stone-900 border ${hasAllergyWarning ? 'border-amber-500/80 shadow-amber-950/30' : 'border-stone-800'} rounded-3xl p-6 space-y-4 shadow-xl flex flex-col justify-between">
+              
+              <div class="space-y-3">
+                <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+                  <div>
+                    <span class="font-mono font-black text-sm text-emerald-400">#${orderId}</span>
+                    <span class="text-[10px] text-stone-400 font-bold block">Scheduled: ${scheduledDate}</span>
+                  </div>
+                  <span class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full text-[10px] font-black uppercase">
+                    ${order.status || 'Processing'}
+                  </span>
+                </div>
+
+                <div class="space-y-1 text-xs">
+                  <p class="font-black text-white">${customerName} <span class="text-stone-400 font-normal">(${customerPhone})</span></p>
+                  <p class="text-stone-400 text-[11px] truncate">📍 ${deliveryAddress}</p>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${optedInTransport ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-amber-950 text-amber-300 border border-amber-700'}">
+                    ${transportLabel}
+                  </span>
+                </div>
+
+                ${hasAllergyWarning ? `
+                  <div class="p-3 bg-amber-950/60 border border-amber-600/60 rounded-2xl text-amber-200 text-xs space-y-1">
+                    <span class="font-black flex items-center gap-1.5">⚠️ ALLERGY / COMMENTS ALERT</span>
+                    <p class="text-[11px] font-medium leading-relaxed">${notes}</p>
+                  </div>
+                ` : ''}
+
+                <div class="space-y-1 pt-1">
+                  <span class="text-[10px] font-black uppercase tracking-wider text-stone-500 block">Box / Items Breakdown:</span>
+                  <ul class="divide-y divide-stone-800/40">
+                    ${itemsListHTML}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-stone-800 flex items-center gap-2">
+                <button type="button" class="fulfill-order-btn flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl text-xs transition-all shadow-md cursor-pointer" data-id="${d.id}">
+                  ✓ Mark Packed &amp; Fulfilled
+                </button>
+              </div>
+
+            </div>
+          `;
+        });
+
+        ticketsGrid.innerHTML = ticketsHTML;
+        totalUnitsBadge.textContent = `${totalUnitsCount} Units Total`;
+
+        batchTotalsEl.innerHTML = Object.entries(batchTotals).map(([name, qty]) => `
+          <div class="bg-stone-950 border border-stone-800 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
+            <span class="font-bold text-stone-200 text-xs line-clamp-1">${name}</span>
+            <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-xl font-black text-xs w-fit">${qty} units</span>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.fulfill-order-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const docId = (e.currentTarget as HTMLElement).getAttribute('data-id');
+            if (!docId) return;
+            try {
+              await updateDoc(doc(db, 'orders', docId), {
+                status: 'fulfilled',
+                fulfilledAt: serverTimestamp(),
+              });
+            } catch (err) {
+              console.error('Error updating order status:', err);
+              alert('Failed to update order status.');
+            }
+          });
+        });
       }
     </script>
   </body>
