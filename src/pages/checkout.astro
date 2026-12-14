@@ -14,7 +14,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
           <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation option, and pay securely via PayAngel.</p>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation choice, and pay securely via PayAngel.</p>
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
@@ -29,7 +29,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       <!-- Two-Column Split Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        <!-- LEFT COLUMN: Order Summary -->
+        <!-- LEFT COLUMN: Order Summary & Transport Selection -->
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
 
@@ -51,7 +51,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Transportation</span>
-                <span id="summary-transport-cost" class="font-bold text-stone-900">Opt-Out (After Production)</span>
+                <span id="summary-transport-cost" class="font-bold text-stone-900">Charged on Delivery</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Detected Origin</span>
@@ -63,8 +63,45 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
             </div>
 
+            <!-- Transport Opt-In (GHS 85) vs Opt-Out (Charged on Delivery) under Order Summary -->
+            <div class="pt-2 border-t border-stone-100 space-y-2.5">
+              <span class="block text-[10px] font-black text-stone-700 uppercase tracking-wider">Transportation Option</span>
+
+              <label class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
+                <input type="radio" name="transport-choice" id="transport-opt-in" value="flat_85" class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                <div class="text-xs">
+                  <span class="font-black text-stone-900 block">Opt In — Flat GHS 85.00 Transport</span>
+                  <span class="text-[11px] text-stone-500 font-medium">Includes a flat GHS 85.00 transport fee in today’s payment.</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
+                <input type="radio" name="transport-choice" id="transport-opt-out" value="post_production" checked class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                <div class="text-xs">
+                  <span class="font-black text-stone-900 block">Opt Out — GHS 0.00 Today</span>
+                  <span class="text-[11px] text-stone-500 font-medium">Transport will be charged on delivery to customer.</span>
+                </div>
+              </label>
+
+              <div class="flex flex-wrap gap-x-6 gap-y-2 pt-1">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="checkout-is-gift" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <span class="text-xs font-bold text-stone-800">This order is a gift</span>
+                </label>
+
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="checkout-self-transport" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <span class="text-xs font-bold text-stone-800">I will take care of the transport myself</span>
+                </label>
+              </div>
+
+              <p id="checkout-transport-note" class="text-[11px] text-stone-500 font-medium">
+                Transport will be charged on delivery to customer.
+              </p>
+            </div>
+
             <!-- GHS 1.00 Test Order Toggle -->
-            <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+            <!-- <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5">
                 <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
                 <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — billing your selected items + transport choice today.</p>
@@ -76,12 +113,12 @@ import MainLayout from "../layouts/MainLayout.astro";
               >
                 Use GHS 1.00 Test Juice
               </button>
-            </div>
+            </div> -->
 
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
               <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. Opting in adds a flat GHS 85.00 transport fee today; opting out marks the order to be charged after production.
+                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. If you opt out of the GHS 85.00 flat transport fee today, transport will be charged on delivery to customer.
               </p>
             </div>
 
@@ -147,41 +184,6 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
               </div>
 
-              <!-- Transport Opt-In (GHS 85) vs Opt-Out (After Production) -->
-              <div class="pt-3 border-t border-stone-100 space-y-2.5">
-                <span class="block text-[10px] font-black text-stone-700 uppercase tracking-wider">Transportation Option</span>
-
-                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
-                  <input type="radio" name="transport-choice" id="transport-opt-in" value="flat_85" class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <div class="text-xs">
-                    <span class="font-black text-stone-900 block">Opt In — Flat GHS 85.00 Transport Today</span>
-                    <span class="text-[11px] text-stone-500 font-medium">Adds GHS 85.00 to your bill today and marks transport as paid/opt-in for admin.</span>
-                  </div>
-                </label>
-
-                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
-                  <input type="radio" name="transport-choice" id="transport-opt-out" value="post_production" checked class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <div class="text-xs">
-                    <span class="font-black text-stone-900 block">Opt Out — GHS 0.00 Today (Charge After Production)</span>
-                    <span class="text-[11px] text-stone-500 font-medium">Flags your order in admin so transport is calculated and charged after production.</span>
-                  </div>
-                </label>
-
-                <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
-                  <input type="checkbox" id="checkout-is-gift" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <span class="text-xs font-bold text-stone-800">This order is a gift</span>
-                </label>
-
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="checkout-self-transport" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <span class="text-xs font-bold text-stone-800">I will take care of the transport myself</span>
-                </label>
-
-                <p id="checkout-transport-note" class="text-[11px] text-stone-500 font-medium">
-                  Transport opted out today — will be charged after production.
-                </p>
-              </div>
-
               <!-- Recipient Checkbox -->
               <div class="pt-2 border-t border-stone-100">
                 <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -203,22 +205,22 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </div>
               </div>
 
-              <!-- Delivery Schedule: Thursday, Friday & Saturday Slot Picker (Non-allowed days not selectable) -->
+              <!-- Delivery Schedule & Calendar (Thu, Fri, Sat only) -->
               <div class="space-y-1.5 pt-2 border-t border-stone-100">
-              <div class="flex items-center justify-between">
-                <label for="checkout-delivery-date" class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date (Thu, Fri &amp; Sat Only) *</label>
-                <span class="text-[9px] text-stone-400 font-medium">Thu, Fri &amp; Sat only</span>
+                <div class="flex items-center justify-between">
+                  <label for="checkout-delivery-date" class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date (Thu, Fri &amp; Sat Only) *</label>
+                  <span class="text-[9px] text-stone-400 font-medium">Thu, Fri &amp; Sat only</span>
+                </div>
+                <input
+                  id="checkout-delivery-date"
+                  type="date"
+                  required
+                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
+                />
+                <p id="delivery-day-notice" class="text-[11px] text-stone-500 font-medium">
+                  Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.
+                </p>
               </div>
-              <input
-                id="checkout-delivery-date"
-                type="date"
-                required
-                class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
-              />
-              <p id="delivery-day-notice" class="text-[11px] text-stone-500 font-medium">
-                Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.
-              </p>
-            </div>
 
               <div>
                 <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
@@ -342,7 +344,8 @@ import MainLayout from "../layouts/MainLayout.astro";
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
     const recipientPhoneInputEl = document.getElementById('recipient-phone') as HTMLInputElement;
-    const deliveryDateSelect = document.getElementById('checkout-delivery-date') as HTMLSelectElement;
+    const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
+    const deliveryDayNoticeEl = document.getElementById('delivery-day-notice');
 
     const allergyChips = document.querySelectorAll('.allergy-chip');
     const allergiesInput = document.getElementById('checkout-allergies') as HTMLInputElement;
@@ -366,13 +369,13 @@ import MainLayout from "../layouts/MainLayout.astro";
 
       if (checkoutTransportNoteEl) {
         if (optedIn) {
-          checkoutTransportNoteEl.textContent = 'Opted in: GHS 85.00 flat transport added to today’s total.';
+          checkoutTransportNoteEl.textContent = 'Flat GHS 85.00 transport included in today’s payment.';
         } else if (selfTransport) {
           checkoutTransportNoteEl.textContent = isGift
-            ? 'Opted out today (GHS 0.00): gift order with self-arranged transport; charge after production if applicable.'
-            : 'Opted out today (GHS 0.00): self-arranged transport; charge after production if applicable.';
+            ? 'Gift order with self-arranged transport; any delivery charge will be charged on delivery to customer.'
+            : 'Self-arranged transport; any delivery charge will be charged on delivery to customer.';
         } else {
-          checkoutTransportNoteEl.textContent = 'Opted out today (GHS 0.00): flagged in admin to charge after production.';
+          checkoutTransportNoteEl.textContent = 'Transport will be charged on delivery to customer.';
         }
       }
 
@@ -441,10 +444,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       summaryCountryEl.textContent = `${countryCode} (${dialCode})`;
     });
 
-    // Populate Delivery Date dropdown strictly with Thursday, Friday & Saturday dates
-    const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
-    const deliveryDayNoticeEl = document.getElementById('delivery-day-notice');
-
+    // Delivery Date: Thursday (4), Friday (5), Saturday (6) only across any future date
     function toIsoDateLocal(date: Date): string {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -506,9 +506,6 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     deliveryDateInput.addEventListener('change', () => enforceAllowedDeliveryDate(true));
     deliveryDateInput.addEventListener('input', () => enforceAllowedDeliveryDate(true));
-
-
-
 
     allergyChips.forEach(chip => {
       chip.addEventListener('click', () => {
@@ -573,7 +570,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         ? 'GHS 0.00 (Test)'
         : isTransportOptedIn()
           ? `Opt-In (+GHS ${FLAT_TRANSPORT_FEE_GHS.toFixed(2)})`
-          : 'Opt-Out (After Production)';
+          : 'Charged on Delivery';
       summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
       summaryBoxBadge.textContent = isTestOrderMode
         ? 'GHS 1.00 Test'
@@ -608,31 +605,31 @@ import MainLayout from "../layouts/MainLayout.astro";
       checkAllergyConflicts();
     }
 
-    applyTestBtn?.addEventListener('click', () => {
-      if (!isTestOrderMode) {
-        savedConfigSnapshot = currentConfig;
-        isTestOrderMode = true;
-        currentConfig = {
-          category: 'test',
-          subtotal: 1,
-          cart: [
-            {
-              title: 'Test Juice (GHS 1.00)',
-              subtitle: 'Low-Balance Payment Test',
-              price: 1,
-              unitCount: 1,
-            },
-          ],
-          items: [],
-        };
-      } else {
-        isTestOrderMode = false;
-        if (savedConfigSnapshot) {
-          currentConfig = savedConfigSnapshot;
-        }
-      }
-      renderOrderSummary();
-    });
+    // applyTestBtn?.addEventListener('click', () => {
+    //   if (!isTestOrderMode) {
+    //     savedConfigSnapshot = currentConfig;
+    //     isTestOrderMode = true;
+    //     currentConfig = {
+    //       category: 'test',
+    //       subtotal: 1,
+    //       cart: [
+    //         {
+    //           title: 'Test Juice (GHS 1.00)',
+    //           subtitle: 'Low-Balance Payment Test',
+    //           price: 1,
+    //           unitCount: 1,
+    //         },
+    //       ],
+    //       items: [],
+    //     };
+    //   } else {
+    //     isTestOrderMode = false;
+    //     if (savedConfigSnapshot) {
+    //       currentConfig = savedConfigSnapshot;
+    //     }
+    //   }
+    //   renderOrderSummary();
+    // });
 
     differentRecipientCheckbox.addEventListener('change', () => {
       if (differentRecipientCheckbox.checked) {
@@ -820,7 +817,11 @@ import MainLayout from "../layouts/MainLayout.astro";
       const comments = (commentsInput?.value || '').trim();
       const combinedNotes = [allergies, comments ? `Comments: ${comments}` : ''].filter(Boolean).join(' | ');
 
-      const validScheduledDate = getVerifiedDeliveryDate();
+      const validScheduledDate = enforceAllowedDeliveryDate(true);
+      const parsedScheduled = parseIsoDateLocal(validScheduledDate);
+      if (!parsedScheduled || !ALLOWED_DELIVERY_DAYS.has(parsedScheduled.getDay())) {
+        return alert('Deliveries are only available on Thursday, Friday, and Saturday. Mention other days in your comments/notes so we can reach out.');
+      }
 
       const optedInTransport = !isTestOrderMode && isTransportOptedIn();
       const transportFeeGhs = getActiveTransportFeeGhs();
@@ -875,7 +876,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
             purposeOfTransaction: optedInTransport
               ? `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS 85.00 Transport`
-              : `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport charged after production)`,
+              : `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport charged on delivery)`,
           }),
         });
 
@@ -908,7 +909,7 @@ import MainLayout from "../layouts/MainLayout.astro";
           transport: {
             option: transportOption,
             optedInFlat85: optedInTransport,
-            chargeAfterProduction: !isTestOrderMode && !optedInTransport,
+            chargeOnDelivery: !isTestOrderMode && !optedInTransport,
             feeBilledTodayGhs: transportFeeGhs,
             isGift,
             gifterHandlesTransport,
@@ -956,3 +957,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     });
   </script>
 </MainLayout>
+```[cite: 12]
+
+Would you like any other adjustments to checkout, dashboard, success, admin, or kitchen?
