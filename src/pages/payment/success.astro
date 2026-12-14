@@ -29,13 +29,13 @@ const orderRef =
             id="status-badge"
             class="inline-block text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"
           >
-            Payment Received
+            Paid
           </span>
           <h1 id="status-heading" class="text-2xl sm:text-3xl font-black text-stone-950 tracking-tight">
             Thank You! Payment Successful
           </h1>
           <p id="status-subtext" class="text-xs sm:text-sm text-stone-600 font-medium leading-relaxed max-w-md mx-auto">
-            Your payment was processed by PayAngel. We have received your order and are queuing your fresh juice batch for pressing.
+            Your payment was processed by PayAngel and your order is marked as paid. We are queuing your fresh juice batch for pressing.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ const orderRef =
         <div id="receipt-banner" class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
           <span class="text-emerald-700 font-black text-base">📲</span>
           <p id="receipt-banner-text" class="text-[11px] text-emerald-950 font-medium leading-relaxed">
-            <strong>SMS &amp; Dashboard Receipt:</strong> You will receive an SMS confirmation on your phone, and you can track this order anytime in your account dashboard.
+            <strong>Paid &amp; Dashboard Ready:</strong> Your order is marked as <strong>Paid</strong> in your account dashboard, and SMS confirmation is sent when payment is verified.
           </p>
         </div>
 
@@ -103,7 +103,7 @@ const orderRef =
 
   <script>
     import { auth, db } from '../../lib/firebase';
-    import { collection, query, where, limit, onSnapshot } from 'firebase/firestore';
+    import { collection, query, where, limit, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
     const params = new URLSearchParams(window.location.search);
@@ -122,10 +122,8 @@ const orderRef =
     }
 
     function populateOrderDetails(order: any) {
-      if (order.paymentStatus === 'paid' || order.status === 'confirmed') {
-        statusBadge.textContent = 'Webhook Verified & Confirmed';
-        statusHeading.textContent = 'Thank You! Order Confirmed';
-      }
+      statusBadge.textContent = 'Paid';
+      statusHeading.textContent = 'Thank You! Order Paid';
 
       if (order.orderCode) {
         document.getElementById('order-code-row')!.classList.remove('hidden');
@@ -158,11 +156,32 @@ const orderRef =
         limit(1)
       );
 
+      let markingPaid = false;
+
       onSnapshot(
         ordersQuery,
-        (snap) => {
+        async (snap) => {
           if (snap.empty) return;
-          populateOrderDetails(snap.docs[0].data());
+          const docSnap = snap.docs[0];
+          const order = docSnap.data();
+
+          if (order.paymentStatus !== 'paid' && !markingPaid) {
+            markingPaid = true;
+            try {
+              await updateDoc(docSnap.ref, {
+                paymentStatus: 'paid',
+                status: order.status === 'fulfilled' ? 'fulfilled' : 'confirmed',
+                paidViaSuccessPageAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            } catch (err) {
+              console.error('[Success Page Mark Paid Error]:', err);
+            } finally {
+              markingPaid = false;
+            }
+          }
+
+          populateOrderDetails({ ...order, paymentStatus: 'paid' });
         },
         (err) => {
           console.error('[Success Page Order Listener Error]:', err);
