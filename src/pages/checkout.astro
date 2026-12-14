@@ -1,962 +1,1409 @@
 ---
-// src/pages/checkout.astro
+// src/pages/order.astro
 export const prerender = false;
 
 import MainLayout from "../layouts/MainLayout.astro";
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// Import bottle flavor images
+import apple from '../assets/products/apple.png';
+import appleBeetrootCarrot from '../assets/products/apple-beetroot-carrot.png';
+import carrot from '../assets/products/carrot.png';
+import coconutCarrotPineappleGinger from '../assets/products/coconut-carrot-pineapple-ginger.png';
+import cucumberBeetroot from '../assets/products/cucumber-beetroot.png';
+import cucumberAppleLime from '../assets/products/cucumber-apple-lime.png';
+import mango from '../assets/products/mango.png';
+import watermelonRed from '../assets/products/watermelon-red.png';
+import watermelonOrange from '../assets/products/watermelon-orange.png';
+import watermelonYellow from '../assets/products/watermelon-yellow.png';
+import watermelonBeetroot from '../assets/products/watermelon-beetroot.png';
+import watermelonMango from '../assets/products/watermelon-mango.png';
+import cucumberAppleKale from '../assets/products/cucumber-apple-kale.png';
+import cucumberAppleSpinach from '../assets/products/cucumber-apple-spinach.png';
+import cucumberBittermelon from '../assets/products/cucumber-bittermelon.png';
+import ginger from '../assets/products/ginger.png';
+import lime from '../assets/products/lime.png';
+import pawpawPineapple from '../assets/products/pawpaw-pineapple.png';
+import pear from '../assets/products/pear.png';
+import pineapple from '../assets/products/pineapple.png';
+import pineappleCucumberSpinach from '../assets/products/pineapple-cucumber-spinach.png';
+import pineappleCarrot from '../assets/products/pineapple-carrot.png';
+import pineappleCucumberMint from '../assets/products/pineapple-cucumber-mint.png';
+import pineappleDandelion from '../assets/products/pineapple-dandelion.png';
+import pineappleMango from '../assets/products/pineapple-mango.png';
+import pineappleGinger from '../assets/products/pineapple-ginger.png';
+import pineappleMoringaGinger from '../assets/products/pineapple-moringa-ginger.png';
+import pineappleSpinachGinger from '../assets/products/pineapple-spinach-ginger.png';
+import pineapplePassionfruit from '../assets/products/pineapple-passionfruit.png';
+import pineappleBeetroot from '../assets/products/pineapple-beetroot.png';
+import orange from '../assets/products/orange.png';
+import orangePineappleTumericGingerBlackpepper from '../assets/products/orange-pineapple-tumeric-ginger-blackpepper.png';
+import orangeCarrot from '../assets/products/orange-carrot.png';
+import orangeBitterleafGinger from '../assets/products/orange-bitterleaf-ginger.png';
+
+// Import Pouche Flavor Images
+import applePouch from '../assets/products/apple-pouch.png';
+import appleBeetrootCarrotPouch from '../assets/products/apple-beetroot-carrot-pouch.png';
+import coconutCarrotPineappleGingerPouch from '../assets/products/coconut-pineapple-carrot-ginger-pouch.png';
+import cucumberAppleLimePouch from '../assets/products/cucumber-apple-lime-pouch.png';
+import cucumberPineappleMintPouch from '../assets/products/cucumber-pineapple-mint-pouch.png';
+import cucumberBeetrootPouch from '../assets/products/cucumber-beetroot-pouch.png';
+import cucumberAppleSpinachPouch from '../assets/products/cucumber-apple-spinach-pouch.png';
+import cucumberAppleKalePouch from '../assets/products/cucumber-apple-kale-pouch.png';
+import cucumberBittermelonPouch from '../assets/products/cucumber-bittermelon-pouch.png';
+import carrotPouch from '../assets/products/carrot-pouch.png';
+import gingerPouch from '../assets/products/ginger-pouch.png';
+import limePouch from '../assets/products/lime-pouch.png';
+import mangoPouch from '../assets/products/mango-pouch.png';
+import orangePouch from '../assets/products/orange-pouch.png';
+import orangePineappleTumericGingerBlackpepperPouch from '../assets/products/orange-pineapple-tumeric-ginger-blackpepper-pouch.png';
+import orangeCarrotPouch from '../assets/products/orange-carrot-pouch.png';
+import orangeBitterleafGingerPouch from '../assets/products/orange-bitterleaf-ginger-pouch.png';
+import pawpawPineapplePouch from '../assets/products/pawpaw-pineapple-pouch.png';
+import pearPouch from '../assets/products/pear-pouch.png';
+import pineapplePouch from '../assets/products/pineapple-pouch.png';
+import pineapplePassionfruitPouch from '../assets/products/pineapple-passionfruit-pouch.png';
+import pineappleBeetrootPouch from '../assets/products/pineapple-beetroot-pouch.png';
+import pineappleCarrotPouch from '../assets/products/pineapple-carrot-pouch.png';
+import pineappleMoringaGingerPouch from '../assets/products/pineapple-moringa-ginger-pouch.png';
+import pineappleGingerPouch from '../assets/products/pineapple-ginger-pouch.png';
+import pineappleCucumberMintPouch from '../assets/products/pineapple-cucumber-mint-pouch.png';
+import pineappleCucumberSpinachPouch from '../assets/products/pineapple-cucumber-spinach-pouch.png';
+import pineappleDandelionPouch from '../assets/products/pineapple-dandelion-pouch.png';
+import pineappleMangoPouch from '../assets/products/pineapple-mango-pouch.png';
+import pineappleSpinachGingerPouch from '../assets/products/pineapple-spinach-ginger-pouch.png';
+import watermelonRedPouch from '../assets/products/watermelon-red-pouch.png';
+import watermelonMangoPouch from '../assets/products/watermelon-mango-pouch.png';
+import watermelonBeetrootPouch from '../assets/products/watermelon-beetroot-pouch.png';
+
+type FormatImages = {
+  bottles: ImageMetadata;
+  pouches?: ImageMetadata;
+  gallons?: ImageMetadata;
+};
+
+const FORMAT_IMAGE_OVERRIDES: Partial<
+  Record<string, { pouches?: ImageMetadata; gallons?: ImageMetadata }>
+> = {
+  'apple': { pouches: applePouch },
+  'apple-beetroot-carrot': { pouches: appleBeetrootCarrotPouch },
+  'carrot': { pouches: carrotPouch },
+  'coconut-carrot-pineapple-ginger': { pouches: coconutCarrotPineappleGingerPouch },
+  'cucumber-beetroot': { pouches: cucumberBeetrootPouch },
+  'cucumber-bitter': { pouches: cucumberBittermelonPouch },
+  'cucumber-apple-kale': { pouches: cucumberAppleKalePouch },
+  'cucumber-apple-lime': { pouches: cucumberAppleLimePouch },
+  'cucumber-bittermelon': { pouches: cucumberBittermelonPouch },
+  'cucumber-pineapple-mint': { pouches: cucumberPineappleMintPouch },
+  'cucumber-apple-spinach': { pouches: cucumberAppleSpinachPouch },
+  'ginger': { pouches: gingerPouch },
+  'lime': { pouches: limePouch },
+  'mango': { pouches: mangoPouch },
+  'orange': { pouches: orangePouch },
+  'orange-pineapple-tumeric-ginger-blackpepper': { pouches: orangePineappleTumericGingerBlackpepperPouch },
+  'orange-bitterleaf-ginger': { pouches: orangeBitterleafGingerPouch },
+  'orange-carrot': { pouches: orangeCarrotPouch },
+  'pear': { pouches: pearPouch },
+  'pawpaw-pineapple': { pouches: pawpawPineapplePouch },
+  'pineapple': { pouches: pineapplePouch },
+  'pineapple-passionfruit': { pouches: pineapplePassionfruitPouch },
+  'pineapple-moringa-ginger': { pouches: pineappleMoringaGingerPouch },
+  'pineapple-carrot': { pouches: pineappleCarrotPouch },
+  'pineapple-beetroot': { pouches: pineappleBeetrootPouch },
+  'pineapple-cucumber-spinach': { pouches: pineappleCucumberSpinachPouch },
+  'pineapple-cucumber-mint': { pouches: pineappleCucumberMintPouch },
+  'pineapple-dandelion': { pouches: pineappleDandelionPouch },
+  'pineapple-ginger': { pouches: pineappleGingerPouch },
+  'pineapple-mango': { pouches: pineappleMangoPouch },
+  'pineapple-spinach-ginger': { pouches: pineappleSpinachGingerPouch },
+  'watermelon-red': { pouches: watermelonRedPouch },
+  'watermelon-mango': { pouches: watermelonMangoPouch },
+  'watermelon-beetroot': { pouches: watermelonBeetrootPouch },
+};
+
+const CUSTOM_FLAVOUR_SLUGS = new Set([
+  'apple',
+  'carrot',
+  'orange-bitterleaf-ginger',
+  'apple-beetroot-carrot',
+  'pear',
+  'coconut-carrot-pineapple-ginger',
+  'orange-pineapple-tumeric-ginger-blackpepper',
+  'ginger',
+]);
+
+const baseJuiceCatalog = [
+  { id: 'apple-beetroot-carrot', name: 'Apple Beetroot Carrot (ABC)', frenchName: 'Pomme, Betterave & Carotte', fruits: ['apple', 'beetroot', 'carrot'], image: appleBeetrootCarrot },
+  { id: 'apple', name: 'Apple', frenchName: 'Pomme du Verger', fruits: ['apple'], image: apple },
+  { id: 'carrot', name: 'Carrot', frenchName: 'Carotte Signature', fruits: ['carrot'], image: carrot },
+  { id: 'coconut-carrot-pineapple-ginger', name: 'Coconut Carrot Pineapple Ginger', frenchName: 'Noix de Coco, Carotte, Ananas & Gingembre', fruits: ['coconut', 'carrot', 'pineapple', 'ginger'], image: coconutCarrotPineappleGinger },
+  { id: 'cucumber-beetroot', name: 'Cucumber Beetroot', frenchName: 'Concombre & Betterave', fruits: ['cucumber', 'beetroot'], image: cucumberBeetroot },
+  { id: 'cucumber-apple-lime', name: 'Cucumber Apple Lime', frenchName: 'Concombre, Pomme &  Citron', fruits: ['cucumber', 'apple', 'lime'], image: cucumberAppleLime },
+  { id: 'cucumber-bittermelon', name: 'Cucumber Bittermelon', frenchName: 'Concombre & Margose', fruits: ['cucumber', 'bittermelon'], image: cucumberBittermelon },
+  { id: 'cucumber-apple-kale', name: 'Cucumber Apple Kale', frenchName: 'Concombre, Pomme & Chou Frisé', fruits: ['cucumber', 'apple', 'kale'], image: cucumberAppleKale },
+  { id: 'cucumber-apple-spinach', name: 'Cucumber Apple Spinach', frenchName: 'Concombre, Pomme & Épinard', fruits: ['cucumber', 'apple', 'spinach'], image: cucumberAppleSpinach },
+  { id: 'cucumber-pineapple-mint', name: 'Cucumber Pineapple Mint', frenchName: 'Concombre, Ananas & Menthe', fruits: ['cucumber', 'pineapple', 'mint'], image: pineappleCucumberMint },
+  { id: 'ginger', name: 'Ginger', frenchName: 'Gingembre', fruits: ['ginger'], image: ginger },
+  { id: 'lime', name: 'Lime', frenchName: 'Citron Vert', fruits: ['lime'], image: lime },
+  { id: 'mango', name: 'Mango', frenchName: 'Mangue Douce', fruits: ['mango'], image: mango },
+  { id: 'orange', name: 'Orange', frenchName: 'Jus d’Orange Frais', fruits: ['orange'], image: orange },
+  { id: 'orange-pineapple-tumeric-ginger-blackpepper', name: 'Orange Pineapple Tumeric Ginger Blackpepper', frenchName: 'Orange, Ananas, Curcuma, Gingembre & Poivre Noir', fruits: ['orange', 'pineapple', 'tumeric', 'ginger', 'blackpepper'], image: orangePineappleTumericGingerBlackpepper },
+  { id: 'orange-bitterleaf-ginger', name: 'Orange Bitterleaf Ginger', frenchName: 'Orange, Feuille Amère & Gingembre', fruits: ['orange', 'bitterleaf', 'ginger'], image: orangeBitterleafGinger },
+  { id: 'orange-carrot', name: 'Orange Carrot', frenchName: 'Orange & Carotte', fruits: ['orange', 'carrot'], image: orangeCarrot },
+  { id: 'pear', name: 'Pear', frenchName: 'Poire du Verger', fruits: ['pear'], image: pear },
+  { id: 'pawpaw-pineapple', name: 'Pawpaw Pineapple', frenchName: 'Pawpaw & Ananas', fruits: ['pawpaw', 'pineapple'], image: pawpawPineapple },
+  { id: 'pineapple', name: 'Pineapple', frenchName: 'Jus d’Ananas Pur', fruits: ['pineapple'], image: pineapple },
+  { id: 'pineapple-beetroot', name: 'Pineapple Beetroot', frenchName: 'Ananas & Betterave', fruits: ['pineapple', 'beetroot'], image: pineappleBeetroot },
+  { id: 'pineapple-carrot', name: 'Pineapple Carrot', frenchName: 'Ananas & Carotte', fruits: ['pineapple', 'carrot'], image: pineappleCarrot },
+  { id: 'pineapple-cucumber-spinach', name: 'Pineapple Cucumber Spinach', frenchName: 'Ananas, Concombre & Épinard', fruits: ['pineapple', 'cucumber', 'spinach'], image: pineappleCucumberSpinach },
+  { id: 'pineapple-dandelion', name: 'Pineapple Dandelion', frenchName: 'Ananas & Pissenlit', fruits: ['pineapple', 'dandelion'], image: pineappleDandelion },
+  { id: 'pineapple-ginger', name: 'Pineapple Ginger', frenchName: 'Ananas & Gingembre', fruits: ['pineapple', 'ginger'], image: pineappleGinger },
+  { id: 'pineapple-mango', name: 'Pineapple Mango', frenchName: 'Ananas & Mangue', fruits: ['mango', 'pineapple'], image: pineappleMango },
+  { id: 'pineapple-moringa-ginger', name: 'Pineapple Moringa Ginger', frenchName: 'Ananas, Moringa & Gingembre', fruits: ['pineapple', 'moringa', 'ginger'], image: pineappleMoringaGinger },
+  { id: 'pineapple-passionfruit', name: 'Pineapple Passionfruit', frenchName: 'Ananas & Fruit de la Passion', fruits: ['pineapple', 'passionfruit'], image: pineapplePassionfruit },
+  { id: 'pineapple-spinach-ginger', name: 'Pineapple Spinach Ginger', frenchName: 'Ananas, Épinard & Gingembre', fruits: ['pineapple', 'spinach', 'ginger'], image: pineappleSpinachGinger },
+  { id: 'watermelon-beetroot', name: 'Watermelon Beetroot', frenchName: 'Pastèque & Betterave', fruits: ['watermelon', 'beetroot'], image: watermelonBeetroot },
+  { id: 'watermelon-mango', name: 'Watermelon Mango', frenchName: 'Pastèque & Mangue', fruits: ['watermelon', 'mango'], image: watermelonMango },
+  // { id: 'watermelon-orange', name: 'Orange Watermelon', frenchName: 'Pastèque Orange', fruits: ['watermelon'], image: watermelonOrange },
+  { id: 'watermelon-red', name: 'Red Watermelon', frenchName: 'Pastèque Rouge', fruits: ['watermelon'], image: watermelonRed },
+  // { id: 'watermelon-yellow', name: 'Yellow Watermelon', frenchName: 'Pastèque Jaune', fruits: ['watermelon'], image: watermelonYellow },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+const juiceCatalog = baseJuiceCatalog.map(item => {
+  const override = FORMAT_IMAGE_OVERRIDES[item.id] || {};
+  const formatImages: FormatImages = {
+    bottles: item.image,
+    pouches: override.pouches,
+    gallons: override.gallons,
+  };
+  return {
+    ...item,
+    isCustom: CUSTOM_FLAVOUR_SLUGS.has(item.id),
+    formatImages,
+    hasPouchImage: Boolean(override.pouches),
+    hasGallonImage: Boolean(override.gallons),
+  };
+});
+
+const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort();
 ---
 
-<MainLayout title="Checkout & Secure Payment — Helthe Juice">
-  <div class="min-h-screen bg-[#FFFDF9] py-10 px-4 sm:px-6 pt-28 pb-40 font-sans">
-    <div class="max-w-6xl mx-auto space-y-8">
+<MainLayout title="Build Your Order — Helthe Juice">
+  <div class="min-h-screen bg-[#FFFDF9] py-10 px-3 sm:px-6 pt-28 pb-60 font-sans">
+    <div class="max-w-6xl mx-auto space-y-6">
 
-      <!-- Page Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
-          <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation choice, and pay securely via PayAngel.</p>
+      <!-- TOP OVERVIEW STRIP -->
+      <div id="top-order-overview" class="bg-white rounded-3xl border border-stone-200 shadow-md p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1849D6] text-white text-[10px] font-black uppercase tracking-wider">
+              Order Overview
+            </span>
+            <span class="text-xs font-black text-stone-900">
+              <span id="overview-cart-count">0</span> item(s) added to order
+            </span>
+            <span class="text-stone-300">•</span>
+            <span class="text-xs font-bold text-stone-600">
+              Transportation: <strong class="text-stone-900">Varies (Paid when ready)</strong>
+            </span>
+          </div>
+          <p id="overview-cart-summary" class="text-xs text-stone-500 font-medium">
+            Pick flavours below, add your bundle from the floating bar at the bottom, then proceed to checkout.
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+            <label class="inline-flex items-center gap-2 font-bold text-stone-800 cursor-pointer select-none">
+              <input type="checkbox" id="is-gift-order-checkbox" class="w-4 h-4 rounded border-stone-300 text-[#1849D6] focus:ring-[#1849D6]" />
+              <span>This order is a gift</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-bold text-stone-800 cursor-pointer select-none">
+              <input type="checkbox" id="self-transport-checkbox" class="w-4 h-4 rounded border-stone-300 text-[#1849D6] focus:ring-[#1849D6]" />
+              <span>I will take care of the transport myself</span>
+            </label>
+            <span class="text-[11px] text-stone-500 font-medium">
+              Transport varies &amp; is settled once juices are ready.
+            </span>
+          </div>
         </div>
-        <div class="flex items-center gap-4">
-          <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
+
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+          <div class="text-left lg:text-right">
+            <span class="text-[10px] font-bold uppercase text-stone-400 block">Order Subtotal</span>
+            <span id="overview-cart-total" class="text-base font-black text-[#1849D6]">GHS 0.00</span>
+          </div>
+          <a href="/events" class="px-4 py-2.5 rounded-2xl bg-[#FFD21E] hover:bg-[#f2c40c] text-stone-950 text-xs font-black transition-all shadow-xs">
             Event Bottles (100–300+) →
-          </a>
-          <a href="/order" class="text-xs font-bold text-stone-600 hover:text-[#1849D6] transition-colors cursor-pointer">
-            ← Edit Selections
           </a>
         </div>
       </div>
 
-      <!-- Two-Column Split Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Banner -->
+      <div data-aos="fade-up" class="bg-gradient-to-r from-[#FF5E1A] via-[#FF7426] to-[#FF962E] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="px-3.5 py-1 bg-white text-[#1849D6] rounded-full text-[10px] font-black uppercase tracking-wider shadow-2xs">
+            100% Natural · 100% Natural Fresh
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Build Your Helthe Juice Order</h1>
+          <p class="text-xs sm:text-sm text-white/95 font-medium max-w-xl leading-relaxed">
+            Mix multiple 350ml bottle boxes, 1.5L pouches (min 4, +1 step, max 4 flavors), and 5L gallons (min 8, +2 step, max 4 flavors) in one order.
+          </p>
+        </div>
+        <div class="bg-white text-stone-950 px-5 py-4 rounded-2xl flex items-center gap-4 text-center shadow-md shrink-0">
+          <div>
+            <span class="text-[10px] font-bold text-stone-500 uppercase block">Current Selection</span>
+            <span class="text-lg font-black text-[#1849D6]">
+              <strong id="allocated-count">0</strong> <span id="allocated-unit-label">Bottles</span>
+            </span>
+          </div>
+        </div>
+      </div>
 
-        <!-- LEFT COLUMN: Order Summary & Transport Selection -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+      <!-- Main Builder Card -->
+      <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-4 sm:p-10 space-y-8">
 
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-              <h2 class="text-sm font-black text-stone-900 uppercase tracking-wider">Your Order Summary</h2>
-              <span id="summary-box-badge" class="px-3 py-1 bg-blue-100 text-[#1849D6] rounded-full text-[10px] font-black uppercase">Multi-Item Order</span>
+        <!-- STEP 1: OFFERING FORMAT -->
+        <div class="space-y-3" data-aos="fade-up">
+          <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider">
+            Step 1 · Choose Offering Format
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            <button
+              type="button"
+              data-mode="bottles"
+              class="offering-mode-btn border-2 rounded-2xl p-4 text-left transition-all border-[#1849D6] bg-blue-50/70 cursor-pointer flex items-center justify-between gap-3 shadow-xs"
+            >
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#1849D6] text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
+                  350ml Bottles
+                </span>
+                <span class="block font-black text-base text-stone-950">Juice Bottles</span>
+                <span class="block text-xs text-stone-600 font-medium mt-0.5">
+                  6, 15, 20, or 30 pcs boxes
+                </span>
+              </div>
+              <i class="fa-solid fa-bottle-water text-xl text-[#1849D6]"></i>
+            </button>
+
+            <button
+              type="button"
+              data-mode="pouches"
+              class="offering-mode-btn border-2 rounded-2xl p-4 text-left transition-all border-stone-200 bg-stone-50/60 hover:border-stone-300 cursor-pointer flex items-center justify-between gap-3 shadow-xs"
+            >
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD21E] text-stone-950 text-[9px] font-black uppercase tracking-wider mb-1.5">
+                  1.5L · Min 4 · +1 · Max 4 Flavors
+                </span>
+                <span class="block font-black text-base text-stone-950">Juice Pouches</span>
+                <span class="block text-xs text-stone-600 font-medium mt-0.5">
+                  GHS 150 std · GHS 260 custom
+                </span>
+              </div>
+              <i class="fa-solid fa-bag-shopping text-xl text-[#FF5E1A]"></i>
+            </button>
+
+            <button
+              type="button"
+              data-mode="gallons"
+              class="offering-mode-btn border-2 rounded-2xl p-4 text-left transition-all border-stone-200 bg-stone-50/60 hover:border-stone-300 cursor-pointer flex items-center justify-between gap-3 shadow-xs"
+            >
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
+                  5L · Min 8 · +2 · Max 4 Flavors
+                </span>
+                <span class="block font-black text-base text-stone-950">Big Bottles / Gallons</span>
+                <span class="block text-xs text-stone-600 font-medium mt-0.5">
+                  GHS 500 std · GHS 860 custom
+                </span>
+              </div>
+              <i class="fa-solid fa-jug-detergent text-xl text-emerald-700"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 1A: BOTTLE BUNDLE SIZE -->
+        <div id="bundle-selector-section" class="space-y-4 pt-4 border-t border-stone-100">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider">
+              Select Bottle Box Size
+            </label>
+            <div class="bg-stone-100 px-3 py-1 rounded-xl text-[10px] font-bold text-stone-700">
+              Variety limit: <strong id="flavors-used-count">0</strong> / <span id="max-flavors-allowed">2</span> max
             </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" class="bundle-size-btn border-2 rounded-2xl p-4 text-center transition-all border-[#1849D6] bg-blue-50/50 cursor-pointer shadow-xs" data-size="6" data-price="240" data-step="3" data-maxflavors="2">
+              <span class="block font-black text-base text-stone-950">6 Pcs</span>
+              <span class="block text-xs text-[#1849D6] font-bold mt-0.5">GHS 240</span>
+              <span class="block text-[9px] text-stone-500 font-semibold">Max 2 flavours (±3) · Custom GHS 65/pc</span>
+            </button>
+            <button type="button" class="bundle-size-btn border-2 rounded-2xl p-4 text-center transition-all border-stone-200 bg-stone-50/50 hover:border-stone-300 cursor-pointer shadow-xs" data-size="15" data-price="525" data-step="5" data-maxflavors="3">
+              <span class="block font-black text-base text-stone-950">15 Pcs</span>
+              <span class="block text-xs text-[#1849D6] font-bold mt-0.5">GHS 525</span>
+              <span class="block text-[9px] text-stone-500 font-semibold">Max 3 flavours (±5)</span>
+            </button>
+            <button type="button" class="bundle-size-btn border-2 rounded-2xl p-4 text-center transition-all border-stone-200 bg-stone-50/50 hover:border-stone-300 cursor-pointer shadow-xs" data-size="20" data-price="700" data-step="5" data-maxflavors="4">
+              <span class="block font-black text-base text-stone-950">20 Pcs</span>
+              <span class="block text-xs text-[#1849D6] font-bold mt-0.5">GHS 700</span>
+              <span class="block text-[9px] text-stone-500 font-semibold">Max 4 flavours (±5)</span>
+            </button>
+            <button type="button" class="bundle-size-btn border-2 rounded-2xl p-4 text-center transition-all border-stone-200 bg-stone-50/50 hover:border-stone-300 cursor-pointer shadow-xs" data-size="30" data-price="1050" data-step="5" data-maxflavors="6">
+              <span class="block font-black text-base text-stone-950">30 Pcs</span>
+              <span class="block text-xs text-[#1849D6] font-bold mt-0.5">GHS 1050</span>
+              <span class="block text-[9px] text-stone-500 font-semibold">Max 6 flavours (±5)</span>
+            </button>
+          </div>
+        </div>
 
-            <!-- Itemized List -->
-            <ul id="summary-items-list" class="divide-y divide-stone-100 text-xs text-stone-700 font-bold space-y-3 pt-2">
-              <!-- Injected via JavaScript -->
-            </ul>
-
-            <!-- Pricing Calculation Box -->
-            <div class="bg-stone-50 rounded-2xl p-4 space-y-2 border border-stone-200/60">
-              <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Items Subtotal</span>
-                <span id="summary-single-box-cost" class="font-bold text-stone-900">GHS 0.00</span>
+        <!-- STEP 1B: POUCHES & GALLONS RULES INFO -->
+        <div id="multiples-info-section" class="hidden pt-4 border-t border-stone-100">
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="multiples-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-[#FFD21E] text-stone-950 text-[10px] font-black uppercase tracking-wider">
+                  1.5 Litres · Pouches
+                </span>
+                <span id="format-flavor-pill" class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-amber-300 text-stone-900 text-[10px] font-black">
+                  <strong id="format-flavors-used">0</strong> / 4 Flavors
+                </span>
               </div>
-              <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Transportation</span>
-                <span id="summary-transport-cost" class="font-bold text-stone-900">Charged on Delivery</span>
-              </div>
-              <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Detected Origin</span>
-                <span id="summary-country-code" class="font-black text-stone-900">GH (+233)</span>
-              </div>
-              <div class="border-t border-stone-200 pt-2 flex justify-between items-center text-sm">
-                <span class="font-black text-stone-950">Total Billed Today</span>
-                <span id="summary-total-price" class="text-lg font-black text-[#1849D6]">GHS 0.00</span>
-              </div>
-            </div>
-
-            <!-- Transport Opt-In (GHS 85) vs Opt-Out (Charged on Delivery) under Order Summary -->
-            <div class="pt-2 border-t border-stone-100 space-y-2.5">
-              <span class="block text-[10px] font-black text-stone-700 uppercase tracking-wider">Transportation Option</span>
-
-              <label class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
-                <input type="radio" name="transport-choice" id="transport-opt-in" value="flat_85" class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                <div class="text-xs">
-                  <span class="font-black text-stone-900 block">Opt In — Flat GHS 85.00 Transport</span>
-                  <span class="text-[11px] text-stone-500 font-medium">Includes a flat GHS 85.00 transport fee in today’s payment.</span>
-                </div>
-              </label>
-
-              <label class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 cursor-pointer select-none">
-                <input type="radio" name="transport-choice" id="transport-opt-out" value="post_production" checked class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                <div class="text-xs">
-                  <span class="font-black text-stone-900 block">Opt Out — GHS 0.00 Today</span>
-                  <span class="text-[11px] text-stone-500 font-medium">Transport will be charged on delivery to customer.</span>
-                </div>
-              </label>
-
-              <div class="flex flex-wrap gap-x-6 gap-y-2 pt-1">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="checkout-is-gift" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <span class="text-xs font-bold text-stone-800">This order is a gift</span>
-                </label>
-
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="checkout-self-transport" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <span class="text-xs font-bold text-stone-800">I will take care of the transport myself</span>
-                </label>
-              </div>
-
-              <p id="checkout-transport-note" class="text-[11px] text-stone-500 font-medium">
-                Transport will be charged on delivery to customer.
+              <h2 id="multiples-heading" class="text-base sm:text-lg font-black text-stone-950">
+                Minimum 4 Pouches · Step +1 · Max 4 Flavors
+              </h2>
+              <p id="multiples-subtext" class="text-xs text-stone-600 font-medium">
+                Order at least 4 pouches in steps of 1, up to 4 flavors. Standard: GHS 150/pouch · Custom: GHS 260/pouch.
               </p>
             </div>
 
-            <!-- GHS 1.00 Test Order Toggle -->
-            <!-- <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
-                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — billing your selected items + transport choice today.</p>
-              </div>
-              <button
-                type="button"
-                id="apply-1ghs-test-btn"
-                class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0"
-              >
-                Use GHS 1.00 Test Juice
+            <div class="bg-white rounded-2xl px-4 py-3 border border-amber-200 text-right shrink-0">
+              <span class="text-[10px] font-bold uppercase text-stone-500 block">Selected / Minimum</span>
+              <span class="text-base font-black text-[#1849D6]">
+                <strong id="multiples-allocated-count">0</strong> / <strong id="multiples-min-label">4</strong> <span id="multiples-unit-label">Pouches</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH & FRUIT FILTER BAR -->
+        <div id="filter-bar-section" class="space-y-3 pt-2 border-t border-stone-100">
+          <input
+            type="text"
+            id="boxSearchInput"
+            placeholder="Search juice flavours in English or French..."
+            class="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-xs font-bold focus:outline-none focus:border-[#1849D6] shadow-xs"
+          />
+          <div id="fruit-chips-container" class="flex flex-wrap gap-1.5 pt-1">
+            {allFruits.map(fruit => (
+              <button type="button" class="box-fruit-filter px-3 py-1 rounded-xl text-[10px] font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition-all cursor-pointer" data-fruit={fruit}>
+                {fruit}
               </button>
-            </div> -->
-
-            <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
-              <span class="text-[#1849D6] font-black text-base">🛡️</span>
-              <p class="text-[11px] text-blue-950 font-medium leading-relaxed">
-                <strong>Secure Transaction:</strong> You will be redirected to PayAngel's hosted checkout page to complete payment. If you opt out of the GHS 85.00 flat transport fee today, transport will be charged on delivery to customer.
-              </p>
-            </div>
-
+            ))}
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: Customer Details & Payment Form -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+        <!-- JUICES GRID -->
+        <div id="grid-juices" class="product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 pt-2">
+          {juiceCatalog.map(item => (
+            <div
+              data-aos="fade-up"
+              class={`flavor-card bg-[#FFFDF9] border rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-lg ${item.isCustom ? 'border-amber-400/90 hover:border-amber-500' : 'border-stone-200/90 hover:border-[#FF5E1A]'}`}
+              data-name={item.name.toLowerCase()}
+              data-french={item.frenchName.toLowerCase()}
+              data-fruits={JSON.stringify(item.fruits)}
+              data-custom={item.isCustom ? 'true' : 'false'}
+              data-has-pouch={item.hasPouchImage ? 'true' : 'false'}
+              data-has-gallon={item.hasGallonImage ? 'true' : 'false'}
+            >
+              <div class="space-y-3">
+                <div class="w-full aspect-[4/5] rounded-2xl bg-white border border-stone-200/80 overflow-hidden relative flex items-center justify-center p-3 shadow-xs">
+                  <span class="format-badge absolute top-2 left-2 bg-stone-950/75 text-white text-[9px] font-black px-2.5 py-1 rounded-lg z-10">
+                    350ml Bottle
+                  </span>
 
-            <h2 class="text-sm font-black text-stone-900 uppercase tracking-wider border-b border-stone-100 pb-4">
-              Delivery &amp; Contact Details
-            </h2>
+                  <div class="variant-img-bottles w-full h-full flex items-center justify-center">
+                    <Image
+                      src={item.formatImages.bottles}
+                      alt={`${item.name} 350ml Bottle`}
+                      width={300}
+                      height={400}
+                      class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                    />
+                  </div>
 
-            <form id="checkout-form" class="space-y-4">
+                  {item.formatImages.pouches && (
+                    <div class="variant-img-pouches hidden w-full h-full flex items-center justify-center">
+                      <Image
+                        src={item.formatImages.pouches}
+                        alt={`${item.name} 1.5L Pouch`}
+                        width={300}
+                        height={400}
+                        class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
+                  )}
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">First Name *</label>
-                  <input id="checkout-first-name" required placeholder="e.g. Kofi" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                  {item.formatImages.gallons && (
+                    <div class="variant-img-gallons hidden w-full h-full flex items-center justify-center">
+                      <Image
+                        src={item.formatImages.gallons}
+                        alt={`${item.name} 5L Gallon`}
+                        width={300}
+                        height={400}
+                        class="w-full h-full object-contain object-center rounded-xl transition-transform duration-300 hover:scale-105"
+                      />
+                    </div>
+                  )}
+
+                  <span class="fallback-format-tag hidden absolute top-2 right-2 bg-amber-100 text-amber-950 border border-amber-300 text-[8px] font-black px-2 py-0.5 rounded-md z-10">
+                    Bottle Photo
+                  </span>
+
+                  {item.isCustom && (
+                    <div class="custom-foot-badge absolute bottom-2 inset-x-2 z-10 flex justify-center pointer-events-none">
+                      <span class="bg-[#FFD21E] text-stone-950 text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs border border-amber-300">
+                        Custom Juice
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Last Name *</label>
-                  <input id="checkout-last-name" required placeholder="e.g. Mensah" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                <div class="space-y-0.5">
+                  <h3 class="font-black text-xs sm:text-sm text-stone-950 line-clamp-1">{item.name}</h3>
+                  <p class="text-[11px] font-medium italic text-stone-500 line-clamp-1">{item.frenchName}</p>
+                  <div class="flex flex-wrap gap-1 pt-1.5">
+                    {item.fruits.map(f => <span class="text-[8px] bg-orange-100 text-stone-800 px-2 py-0.5 rounded font-bold uppercase tracking-wider">{f}</span>)}
+                  </div>
                 </div>
               </div>
 
-              <!-- Country Code integrated directly into WhatsApp / Phone (Min 10 digits) -->
-              <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number (Min 10 digits) *</label>
-                <div class="flex items-stretch gap-2">
-                  <select
-                    id="whatsapp-dial-code"
-                    aria-label="WhatsApp country code"
-                    class="px-3 py-2.5 bg-stone-100 border border-stone-200 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-[#1849D6] shrink-0"
-                  >
-                    <option value="+233|GH" selected>+233 (GH)</option>
-                    <option value="+1|US">+1 (US)</option>
-                    <option value="+44|GB">+44 (GB)</option>
-                    <option value="+234|NG">+234 (NG)</option>
-                    <option value="+1|CA">+1 (CA)</option>
-                    <option value="+49|DE">+49 (DE)</option>
-                  </select>
+              <div class="bg-white border border-stone-200 rounded-2xl p-2 flex items-center justify-between shadow-xs">
+                <span class="text-[9px] font-black uppercase text-stone-400 pl-1 hidden sm:inline">Qty</span>
+                <div class="flex items-center gap-1.5 w-full justify-between sm:w-auto">
+                  <button type="button" class="qty-sub w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 font-black text-xs hover:bg-stone-200 transition-all cursor-pointer flex items-center justify-center">-</button>
                   <input
-                    id="checkout-phone"
-                    type="tel"
-                    inputmode="numeric"
-                    required
-                    minlength="10"
-                    maxlength="12"
-                    pattern="[0-9]{10,12}"
-                    placeholder="0241234567"
-                    class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
+                    type="number"
+                    value="0"
+                    readonly
+                    data-flavor={item.name}
+                    data-french={item.frenchName}
+                    data-custom={item.isCustom ? 'true' : 'false'}
+                    class="box-qty-input w-8 text-center bg-transparent text-xs font-black text-stone-950 focus:outline-none"
                   />
-                </div>
-                <p id="phone-validation-hint" class="mt-1 text-[10px] text-stone-400 font-medium">
-                  Enter at least 10 digits (digits only).
-                </p>
-              </div>
-
-              <div class="pb-2">
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Email Address (For receipt) *</label>
-                <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
-              </div>
-
-              <!-- Recipient Checkbox -->
-              <div class="pt-2 border-t border-stone-100">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="different-recipient-checkbox" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
-                  <span class="text-xs font-bold text-stone-800">Someone else is receiving this delivery</span>
-                </label>
-              </div>
-
-              <!-- Recipient Drawer -->
-              <div id="recipient-section" class="space-y-4 p-4 bg-stone-50 rounded-2xl border border-stone-200/60 hidden">
-                <span class="text-[10px] font-black text-[#1849D6] uppercase tracking-wider block">Recipient Contact Details</span>
-                <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Full Name *</label>
-                  <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone (Min 10 digits) *</label>
-                  <input id="recipient-phone" type="tel" inputmode="numeric" minlength="10" maxlength="12" pattern="[0-9]{10,12}" placeholder="0271234567" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                  <button type="button" class="qty-add w-8 h-8 rounded-xl bg-[#1849D6] text-white font-black text-xs hover:bg-[#1238A8] transition-all cursor-pointer flex items-center justify-center shadow-xs">+</button>
                 </div>
               </div>
+            </div>
+          ))}
+        </div>
 
-              <!-- Delivery Schedule & Calendar (Thu, Fri, Sat only) -->
-              <div class="space-y-1.5 pt-2 border-t border-stone-100">
-                <div class="flex items-center justify-between">
-                  <label for="checkout-delivery-date" class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date (Thu, Fri &amp; Sat Only) *</label>
-                  <span class="text-[9px] text-stone-400 font-medium">Thu, Fri &amp; Sat only</span>
-                </div>
-                <input
-                  id="checkout-delivery-date"
-                  type="date"
-                  required
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
-                />
-                <p id="delivery-day-notice" class="text-[11px] text-stone-500 font-medium">
-                  Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.
-                </p>
-              </div>
+      </div>
+    </div>
+  </div>
 
-              <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">City / Town *</label>
-                <input id="checkout-city" required value="Accra" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6]" />
-              </div>
+  <!-- FLOATING BOTTOM DOCK: CURRENT SELECTION + ADD TO ORDER + CART + CHECKOUT -->
+  <div id="sticky-checkout-bar" class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-[#1849D6]/20 shadow-2xl p-3.5 sm:p-5 z-40 transition-all transform translate-y-full">
+    <div class="max-w-6xl mx-auto space-y-2.5">
 
-              <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Delivery Address / Landmark *</label>
-                <textarea id="checkout-address" required rows="2" placeholder="e.g. East Legon, near ANC Mall..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] resize-none transition-all"></textarea>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase">Google Maps Pin Link *</label>
-                  <button type="button" id="geo-location-btn" class="text-[10px] font-bold text-[#1849D6] hover:underline cursor-pointer">
-                    📍 Use My GPS Location
-                  </button>
-                </div>
-                <input
-                  id="checkout-location-pin"
-                  type="url"
-                  required
-                  placeholder="https://maps.app.goo.gl/... (or tap 'Use My GPS' above)"
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
-                />
-              </div>
-
-              <!-- ALLERGIES & DIETARY SENSITIVITIES -->
-              <div class="space-y-2 pt-3 border-t border-stone-100">
-                <label class="block text-[10px] font-bold text-stone-600 uppercase">Allergies &amp; Dietary Sensitivities</label>
-
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" class="allergy-chip px-3 py-1.5 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-all cursor-pointer" data-allergy="Lemon sensitive">
-                    🍋 Lemon Sensitive
-                  </button>
-                  <button type="button" class="allergy-chip px-3 py-1.5 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-all cursor-pointer" data-allergy="Pineapple allergy">
-                    🍍 Pineapple Allergy
-                  </button>
-                </div>
-
-                <input
-                  id="checkout-allergies"
-                  placeholder="Or type other sensitivities (e.g. ginger sensitivity)..."
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
-                />
-
-                <div id="allergy-warning-box" class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 hidden flex items-start gap-2">
-                  <span>⚠️</span>
-                  <span id="allergy-warning-text">Heads up! Your selection includes ingredients matching your sensitivity.</span>
-                </div>
-              </div>
-
-              <!-- COMMENTS / SPECIAL REQUESTS -->
-              <div class="space-y-1.5 pt-3 border-t border-stone-100">
-                <div class="flex items-center justify-between">
-                  <label for="checkout-comments" class="block text-[10px] font-bold text-stone-600 uppercase">Comments &amp; Delivery Requests</label>
-                  <span class="text-[10px] text-stone-400 font-medium">Other-day requests or notes</span>
-                </div>
-                <textarea
-                  id="checkout-comments"
-                  rows="3"
-                  maxlength="600"
-                  placeholder="Need delivery on a day other than Thu–Sat? Share your preferred day, gate/security instructions, gift note, or event comments here so we can reach out..."
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] resize-none transition-all"
-                ></textarea>
-              </div>
-
-              <div class="pt-4">
-                <button type="submit" id="submit-checkout-btn" class="w-full py-4 bg-[#1849D6] hover:bg-[#1238A8] disabled:bg-stone-300 text-white font-black rounded-2xl text-xs transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer">
-                  <span>Pay Now Securely (PayAngel) →</span>
-                </button>
-              </div>
-
-            </form>
-
+      <!-- Row 1: Current Selection Chips + Clear / Add to Order -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-stone-50 border border-stone-200/80 rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
+          <span id="floating-selection-badge" class="px-2.5 py-1 rounded-full bg-blue-100 text-[#1849D6] text-[10px] font-black whitespace-nowrap shrink-0">
+            0 / 6 selected
+          </span>
+          <div id="live-selection-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+            <span class="text-stone-400 italic text-xs whitespace-nowrap">Pick flavours to build your bundle.</span>
           </div>
         </div>
 
+        <div class="flex items-center justify-between md:justify-end gap-2.5 shrink-0">
+          <span id="live-selection-subtotal" class="text-xs font-black text-stone-900 whitespace-nowrap">
+            GHS 0.00
+          </span>
+          <button
+            type="button"
+            id="clear-current-selection-btn"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Clear
+          </button>
+          <button
+            type="button"
+            id="add-bundle-to-cart-btn"
+            disabled
+            class="px-4 py-2 rounded-xl bg-[#FF5E1A] hover:bg-[#e54e0e] disabled:bg-stone-300 disabled:cursor-not-allowed text-white text-[11px] font-black transition-all shadow-xs cursor-pointer whitespace-nowrap"
+          >
+            + Add to Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Added Order Items + Subtotal + Proceed to Checkout -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] shrink-0">
+          Order Cart:
+        </span>
+        <div id="sticky-items-preview" class="flex items-center gap-2 overflow-x-auto pb-0.5 text-xs font-bold text-stone-700 no-scrollbar flex-1">
+          <span class="text-stone-400 italic text-xs">Nothing added yet — tap "+ Add to Order" above.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-100 pt-2">
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6 w-full sm:w-auto">
+          <div>
+            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Added Items</span>
+            <span id="drawer-bundle-count" class="text-sm font-black text-stone-950">0 Items</span>
+          </div>
+          <div class="h-7 w-px bg-stone-200 hidden sm:block"></div>
+          <div>
+            <span class="text-[10px] font-black text-stone-400 uppercase tracking-wider block">Subtotal (Transport when ready)</span>
+            <span id="drawer-total-price" class="text-lg font-black text-[#1849D6]">GHS 0.00</span>
+          </div>
+          <div class="hidden md:block">
+            <span id="drawer-status-text" class="text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+              Add at least 1 item to checkout
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="proceed-to-checkout-btn"
+          disabled
+          class="w-full sm:w-auto px-7 py-3.5 bg-[#1849D6] hover:bg-[#1238A8] disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-black rounded-2xl text-xs transition-all shadow-lg cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>Proceed to Checkout →</span>
+        </button>
       </div>
 
     </div>
   </div>
 
-  <!-- Client Script -->
+  <!-- 1. CHECKOUT UPSELL MODAL -->
+  <div
+    id="checkout-upsell-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 font-sans"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upsell-modal-title"
+  >
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[10px] font-black uppercase tracking-wider">
+          Before You Check Out
+        </span>
+        <h2 id="upsell-modal-title" class="text-xl font-black text-stone-950 tracking-tight">
+          Want to add another box or pouch?
+        </h2>
+        <p class="text-xs text-stone-600 font-medium leading-relaxed">
+          Transportation varies and is settled once your juices are ready—adding another 350ml bottle box, 1.5L pouch pack, or 5L gallon makes the most of your batch.
+        </p>
+      </div>
+
+      <div id="upsell-cart-snapshot" class="bg-stone-50 border border-stone-200/80 rounded-2xl p-3.5 text-xs space-y-1">
+        <span class="text-[10px] font-bold uppercase text-stone-400 block">Current Order Subtotal</span>
+        <div id="upsell-subtotal-text" class="text-base font-black text-[#1849D6]">GHS 0.00</div>
+        <div id="upsell-items-list" class="text-[11px] text-stone-600 font-medium"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-upsell-mode="bottles"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1849D6] text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + Bottle Box
+        </button>
+        <button
+          type="button"
+          data-upsell-mode="pouches"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-stone-950 text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + 1.5L Pouches
+        </button>
+        <button
+          type="button"
+          data-upsell-mode="gallons"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + 5L Gallons
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          type="button"
+          id="upsell-close-btn"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-black transition-colors cursor-pointer"
+        >
+          Keep Browsing
+        </button>
+        <button
+          type="button"
+          id="upsell-continue-checkout-btn"
+          class="flex-1 py-3 px-5 rounded-2xl bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs font-black transition-colors shadow-md cursor-pointer"
+        >
+          Continue to Checkout →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EXIT / LEAVE WITHOUT CHECKOUT MODAL -->
+  <div
+    id="exit-order-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 font-sans"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="exit-modal-title"
+  >
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-[#FF5E1A] text-[10px] font-black uppercase tracking-wider">
+          Don’t Miss Your Fresh Batch
+        </span>
+        <h2 id="exit-modal-title" class="text-xl font-black text-stone-950 tracking-tight">
+          Ready to place your order before you go?
+        </h2>
+        <p id="exit-modal-body" class="text-xs text-stone-600 font-medium leading-relaxed">
+          You have items in your Helthe Juice order. Complete checkout now to lock in your fresh-pressed batch and delivery slot.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          type="button"
+          id="exit-stay-btn"
+          class="flex-1 py-3 px-4 rounded-2xl bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs font-black transition-colors shadow-md cursor-pointer"
+        >
+          Stay &amp; Place Order
+        </button>
+        <button
+          type="button"
+          id="exit-confirm-leave-btn"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
+        >
+          Leave Page
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Logic -->
   <script>
-    import { auth, db } from '../lib/firebase';
-    import { collection, addDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
-    import { onAuthStateChanged } from 'firebase/auth';
+    const POUCH_MIN_QTY = 4;
+    const POUCH_STEP = 1;
+    const POUCH_MAX_FLAVORS = 4;
+    const POUCH_STANDARD_PRICE = 150;
+    const POUCH_CUSTOM_PRICE = 260;
 
-    const FLAT_TRANSPORT_FEE_GHS = 85;
-    const ALLOWED_DELIVERY_DAYS = new Set([4, 5, 6]); // Thursday = 4, Friday = 5, Saturday = 6
+    const GALLON_MIN_QTY = 8;
+    const GALLON_STEP = 2;
+    const GALLON_MAX_FLAVORS = 4;
+    const GALLON_STANDARD_PRICE = 500;
+    const GALLON_CUSTOM_PRICE = 860;
 
-    let isTestOrderMode = false;
-    let currentConfig: any = null;
-    let savedConfigSnapshot: any = null;
-    let currentUser: any = null;
+    // 6-piece box custom bottle price includes +GHS 5 packaging/cooling on top of GHS 60 (6-piece box only)
+    const SIX_PACK_CUSTOM_BOTTLE_PRICE = 65;
 
-    const summaryBoxBadge = document.getElementById('summary-box-badge')!;
-    const summarySingleCostEl = document.getElementById('summary-single-box-cost')!;
-    const summaryTransportCostEl = document.getElementById('summary-transport-cost')!;
-    const summaryCountryEl = document.getElementById('summary-country-code')!;
-    const summaryPriceEl = document.getElementById('summary-total-price')!;
-    const summaryListEl = document.getElementById('summary-items-list')!;
-    const checkoutForm = document.getElementById('checkout-form') as HTMLFormElement;
-    const submitBtn = document.getElementById('submit-checkout-btn') as HTMLButtonElement;
-    const geoBtn = document.getElementById('geo-location-btn');
-    const locationPinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
-    const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
-    const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
-    const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
-    const phoneValidationHintEl = document.getElementById('phone-validation-hint');
-    const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
-    const testModeStatusEl = document.getElementById('test-mode-status');
-
-    const transportOptInEl = document.getElementById('transport-opt-in') as HTMLInputElement | null;
-    const transportOptOutEl = document.getElementById('transport-opt-out') as HTMLInputElement | null;
-    const checkoutIsGiftEl = document.getElementById('checkout-is-gift') as HTMLInputElement | null;
-    const checkoutSelfTransportEl = document.getElementById('checkout-self-transport') as HTMLInputElement | null;
-    const checkoutTransportNoteEl = document.getElementById('checkout-transport-note');
-
-    const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
-    const recipientSection = document.getElementById('recipient-section') as HTMLElement;
-    const recipientPhoneInputEl = document.getElementById('recipient-phone') as HTMLInputElement;
-    const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
-    const deliveryDayNoticeEl = document.getElementById('delivery-day-notice');
-
-    const allergyChips = document.querySelectorAll('.allergy-chip');
-    const allergiesInput = document.getElementById('checkout-allergies') as HTMLInputElement;
-    const commentsInput = document.getElementById('checkout-comments') as HTMLTextAreaElement;
-    const allergyWarningBox = document.getElementById('allergy-warning-box')!;
-    const allergyWarningText = document.getElementById('allergy-warning-text')!;
-
-    function isTransportOptedIn(): boolean {
-      return Boolean(transportOptInEl?.checked);
+    type OfferingMode = 'bottles' | 'pouches' | 'gallons';
+    interface CartLineItem {
+      id: string;
+      category: 'juices' | 'pouches' | 'gallons';
+      title: string;
+      subtitle: string;
+      unitCount: number;
+      price: number;
+      items: Array<{ name: string; frenchName: string; qty: number; isCustom: boolean }>;
     }
 
-    function getActiveTransportFeeGhs(): number {
-      if (isTestOrderMode) return 0;
-      return isTransportOptedIn() ? FLAT_TRANSPORT_FEE_GHS : 0;
-    }
+    let currentMode: OfferingMode = 'bottles';
+    let targetBundleSize = 6;
+    let fixedBundlePrice = 240;
+    let stepSize = 3;
+    let maxFlavorsAllowed = 2;
+    let cart: CartLineItem[] = [];
 
-    function syncTransportState() {
-      const optedIn = isTransportOptedIn();
-      const isGift = Boolean(checkoutIsGiftEl?.checked);
-      const selfTransport = Boolean(checkoutSelfTransportEl?.checked);
+    const modeBtns = document.querySelectorAll('.offering-mode-btn');
+    const bundleSelectorSection = document.getElementById('bundle-selector-section')!;
+    const multiplesInfoSection = document.getElementById('multiples-info-section')!;
+    const multiplesPill = document.getElementById('multiples-pill')!;
+    const multiplesHeading = document.getElementById('multiples-heading')!;
+    const multiplesSubtext = document.getElementById('multiples-subtext')!;
+    const multiplesAllocatedCountEl = document.getElementById('multiples-allocated-count')!;
+    const multiplesMinLabelEl = document.getElementById('multiples-min-label')!;
+    const multiplesUnitLabelEl = document.getElementById('multiples-unit-label')!;
+    const formatFlavorsUsedEl = document.getElementById('format-flavors-used')!;
+    const allocatedUnitLabelEl = document.getElementById('allocated-unit-label')!;
 
-      if (checkoutTransportNoteEl) {
-        if (optedIn) {
-          checkoutTransportNoteEl.textContent = 'Flat GHS 85.00 transport included in today’s payment.';
-        } else if (selfTransport) {
-          checkoutTransportNoteEl.textContent = isGift
-            ? 'Gift order with self-arranged transport; any delivery charge will be charged on delivery to customer.'
-            : 'Self-arranged transport; any delivery charge will be charged on delivery to customer.';
-        } else {
-          checkoutTransportNoteEl.textContent = 'Transport will be charged on delivery to customer.';
-        }
-      }
+    const sizeBtns = document.querySelectorAll('.bundle-size-btn');
+    const gridJuices = document.getElementById('grid-juices')!;
 
-      renderOrderSummary();
-    }
+    const flavorsUsedCountEl = document.getElementById('flavors-used-count')!;
+    const maxFlavorsAllowedEl = document.getElementById('max-flavors-allowed')!;
 
-    transportOptInEl?.addEventListener('change', syncTransportState);
-    transportOptOutEl?.addEventListener('change', syncTransportState);
+    const floatingSelectionBadge = document.getElementById('floating-selection-badge')!;
+    const liveSelectionSubtotal = document.getElementById('live-selection-subtotal')!;
+    const liveSelectionChips = document.getElementById('live-selection-chips')!;
+    const clearSelectionBtn = document.getElementById('clear-current-selection-btn')!;
+    const addBundleToCartBtn = document.getElementById('add-bundle-to-cart-btn') as HTMLButtonElement;
 
-    checkoutIsGiftEl?.addEventListener('change', () => {
-      if (checkoutIsGiftEl.checked && checkoutSelfTransportEl && !checkoutSelfTransportEl.dataset.manual) {
-        checkoutSelfTransportEl.checked = true;
-      }
-      syncTransportState();
-    });
+    const overviewCartCount = document.getElementById('overview-cart-count')!;
+    const overviewCartSummary = document.getElementById('overview-cart-summary')!;
+    const overviewCartTotal = document.getElementById('overview-cart-total')!;
 
-    checkoutSelfTransportEl?.addEventListener('change', () => {
-      if (checkoutSelfTransportEl) checkoutSelfTransportEl.dataset.manual = 'true';
-      syncTransportState();
-    });
+    const isGiftCheckbox = document.getElementById('is-gift-order-checkbox') as HTMLInputElement | null;
+    const selfTransportCheckbox = document.getElementById('self-transport-checkbox') as HTMLInputElement | null;
 
-    function sanitizeDigitsOnly(input: HTMLInputElement | null, maxLen = 12) {
-      if (!input) return;
-      input.addEventListener('input', () => {
-        const cleaned = input.value.replace(/\D/g, '').slice(0, maxLen);
-        if (input.value !== cleaned) input.value = cleaned;
+    const allocatedCountEl = document.getElementById('allocated-count')!;
+    const stickyBar = document.getElementById('sticky-checkout-bar')!;
+    const drawerBundleCount = document.getElementById('drawer-bundle-count')!;
+    const drawerTotalPrice = document.getElementById('drawer-total-price')!;
+    const drawerStatusText = document.getElementById('drawer-status-text')!;
+    const stickyItemsPreview = document.getElementById('sticky-items-preview')!;
+    const proceedBtn = document.getElementById('proceed-to-checkout-btn') as HTMLButtonElement;
 
-        if (input === phoneInputEl && phoneValidationHintEl) {
-          if (cleaned.length > 0 && cleaned.length < 10) {
-            phoneValidationHintEl.textContent = `${cleaned.length}/10 digits — enter at least 10 digits.`;
-            phoneValidationHintEl.className = 'mt-1 text-[10px] text-rose-600 font-bold';
-          } else {
-            phoneValidationHintEl.textContent = 'Enter at least 10 digits (digits only).';
-            phoneValidationHintEl.className = 'mt-1 text-[10px] text-stone-400 font-medium';
-          }
-        }
-      });
-    }
+    const upsellModal = document.getElementById('checkout-upsell-modal')!;
+    const upsellSubtotalText = document.getElementById('upsell-subtotal-text')!;
+    const upsellItemsList = document.getElementById('upsell-items-list')!;
+    const upsellCloseBtn = document.getElementById('upsell-close-btn')!;
+    const upsellContinueBtn = document.getElementById('upsell-continue-checkout-btn')!;
 
-    sanitizeDigitsOnly(phoneInputEl, 12);
-    sanitizeDigitsOnly(recipientPhoneInputEl, 12);
+    const exitModal = document.getElementById('exit-order-modal')!;
+    const exitModalBody = document.getElementById('exit-modal-body')!;
+    const exitStayBtn = document.getElementById('exit-stay-btn')!;
+    const exitConfirmLeaveBtn = document.getElementById('exit-confirm-leave-btn')!;
 
-    function parseSelectedPrefix() {
-      const [dialCode = '+233', countryCode = 'GH'] = (dialCodeSelect.value || '+233|GH').split('|');
-      return { dialCode, countryCode };
-    }
+    let pendingLeaveHref: string | null = null;
+    let navigatingToCheckout = false;
 
-    function buildFullPhoneAndCountry(rawPhone: string) {
-      const { dialCode, countryCode } = parseSelectedPrefix();
-      const digits = rawPhone.replace(/\D/g, '');
-      let normalizedSubscriber = digits;
-      if (dialCode === '+233' && digits.startsWith('0') && digits.length === 10) {
-        normalizedSubscriber = digits.slice(1);
-      } else if (digits.startsWith('0')) {
-        normalizedSubscriber = digits.replace(/^0+/, '');
-      }
-      return {
-        fullPhone: `${dialCode}${normalizedSubscriber}`,
-        countryCode,
-        digitCount: digits.length,
-      };
-    }
-
-    dialCodeSelect.addEventListener('change', () => {
-      const { dialCode, countryCode } = parseSelectedPrefix();
-      summaryCountryEl.textContent = `${countryCode} (${dialCode})`;
-    });
-
-    // Delivery Date: Thursday (4), Friday (5), Saturday (6) only across any future date
-    function toIsoDateLocal(date: Date): string {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function parseIsoDateLocal(iso: string): Date | null {
-      const parts = iso.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
-    }
-
-    function nextAllowedDeliveryDate(fromDate: Date): Date {
-      const candidate = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 12, 0, 0);
-      while (!ALLOWED_DELIVERY_DAYS.has(candidate.getDay())) {
-        candidate.setDate(candidate.getDate() + 1);
-      }
-      return candidate;
-    }
-
-    const minBatchDate = new Date();
-    minBatchDate.setDate(minBatchDate.getDate() + 7);
-    const earliestAllowedIso = toIsoDateLocal(nextAllowedDeliveryDate(minBatchDate));
-
-    deliveryDateInput.min = earliestAllowedIso;
-    deliveryDateInput.value = earliestAllowedIso;
-
-    function enforceAllowedDeliveryDate(showBlockedWarning = false): string {
-      const chosen = parseIsoDateLocal(deliveryDateInput.value);
-      if (!chosen) {
-        deliveryDateInput.value = earliestAllowedIso;
-        return earliestAllowedIso;
-      }
-
-      const chosenIso = toIsoDateLocal(chosen);
-      const isBeforeMin = chosenIso < earliestAllowedIso;
-      const isAllowedDay = ALLOWED_DELIVERY_DAYS.has(chosen.getDay());
-
-      if (isBeforeMin || !isAllowedDay) {
-        const correctedIso = isBeforeMin ? earliestAllowedIso : toIsoDateLocal(nextAllowedDeliveryDate(chosen));
-        deliveryDateInput.value = correctedIso;
-
-        if (showBlockedWarning && deliveryDayNoticeEl) {
-          deliveryDayNoticeEl.className = 'text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-bold';
-          deliveryDayNoticeEl.innerHTML =
-            'Only <strong>Thursday, Friday, and Saturday</strong> can be selected (moved to the next valid date). Need another day? Add it in <strong>Comments &amp; Delivery Requests</strong> below so we can reach out.';
-        }
-        return correctedIso;
-      }
-
-      if (deliveryDayNoticeEl) {
-        deliveryDayNoticeEl.className = 'text-[11px] text-stone-500 font-medium';
-        deliveryDayNoticeEl.innerHTML =
-          'Deliveries run on <strong class="text-stone-800">Thursday, Friday, and Saturday</strong>. Want another day? Put it in your <strong>Comments &amp; Delivery Requests</strong> box below so we can reach out.';
-      }
-      return chosenIso;
-    }
-
-    deliveryDateInput.addEventListener('change', () => enforceAllowedDeliveryDate(true));
-    deliveryDateInput.addEventListener('input', () => enforceAllowedDeliveryDate(true));
-
-    allergyChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const allergyName = chip.getAttribute('data-allergy') || '';
-        chip.classList.toggle('bg-[#1849D6]');
-        chip.classList.toggle('text-white');
-        chip.classList.toggle('bg-stone-100');
-        chip.classList.toggle('text-stone-700');
-
-        let currentVal = allergiesInput.value.split(',').map(s => s.trim()).filter(Boolean);
-        if (currentVal.includes(allergyName)) {
-          currentVal = currentVal.filter(s => s !== allergyName);
-        } else {
-          currentVal.push(allergyName);
-        }
-        allergiesInput.value = currentVal.join(', ');
-        checkAllergyConflicts();
-      });
-    });
-
-    if (allergiesInput) {
-      allergiesInput.addEventListener('input', () => checkAllergyConflicts());
-    }
-
-    function checkAllergyConflicts() {
-      if (!currentConfig || !currentConfig.items) return;
-      const notes = `${allergiesInput.value} ${commentsInput?.value || ''}`.toLowerCase();
-      const hasLemon = notes.includes('lemon');
-      const hasPineapple = notes.includes('pineapple');
-
-      let conflictFound = false;
-      let conflictingItem = '';
-
-      currentConfig.items.forEach((item: any) => {
-        const combinedName = `${item.name || ''} ${item.frenchName || ''}`.toLowerCase();
-        if (hasLemon && (combinedName.includes('lemon') || combinedName.includes('citrus'))) {
-          conflictFound = true;
-          conflictingItem = item.name;
-        }
-        if (hasPineapple && (combinedName.includes('pineapple') || combinedName.includes('ananas'))) {
-          conflictFound = true;
-          conflictingItem = item.name;
-        }
-      });
-
-      if (conflictFound) {
-        allergyWarningText.textContent = `Heads up! "${conflictingItem}" in your selection matches your dietary sensitivity.`;
-        allergyWarningBox.classList.remove('hidden');
-      } else {
-        allergyWarningBox.classList.add('hidden');
-      }
-    }
-
-    function renderOrderSummary() {
-      if (!currentConfig) return;
-      const itemsSubtotal = Number(currentConfig.subtotal) || 0;
-      const transportFee = getActiveTransportFeeGhs();
-      const grandTotal = Number((itemsSubtotal + transportFee).toFixed(2));
-
-      summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
-      summaryTransportCostEl.textContent = isTestOrderMode
-        ? 'GHS 0.00 (Test)'
-        : isTransportOptedIn()
-          ? `Opt-In (+GHS ${FLAT_TRANSPORT_FEE_GHS.toFixed(2)})`
-          : 'Charged on Delivery';
-      summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
-      summaryBoxBadge.textContent = isTestOrderMode
-        ? 'GHS 1.00 Test'
-        : currentConfig.category === 'events'
-          ? 'Event Order (100–300+)'
-          : `${currentConfig.cart.length} Item(s)`;
-
-      summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
-        <li class="py-2.5 flex justify-between items-start gap-3">
-          <div>
-            <span class="font-black text-stone-950 block">${bundle.title}</span>
-            <span class="text-[11px] text-stone-500 font-medium">${bundle.subtitle || ''}</span>
-          </div>
-          <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black shrink-0">
-            GHS ${Number(bundle.price || 0).toFixed(2)}
-          </span>
-        </li>
-      `).join('');
-
-      if (applyTestBtn && testModeStatusEl) {
-        if (isTestOrderMode) {
-          applyTestBtn.textContent = 'Restore Normal Order';
-          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Active — billing GHS 1.00 total with GHS 0.00 transport.';
-        } else {
-          applyTestBtn.textContent = 'Use GHS 1.00 Test Juice';
-          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Off — billing your selected items + transport choice today.';
-        }
-      }
-
-      checkAllergyConflicts();
-    }
-
-    // applyTestBtn?.addEventListener('click', () => {
-    //   if (!isTestOrderMode) {
-    //     savedConfigSnapshot = currentConfig;
-    //     isTestOrderMode = true;
-    //     currentConfig = {
-    //       category: 'test',
-    //       subtotal: 1,
-    //       cart: [
-    //         {
-    //           title: 'Test Juice (GHS 1.00)',
-    //           subtitle: 'Low-Balance Payment Test',
-    //           price: 1,
-    //           unitCount: 1,
-    //         },
-    //       ],
-    //       items: [],
-    //     };
-    //   } else {
-    //     isTestOrderMode = false;
-    //     if (savedConfigSnapshot) {
-    //       currentConfig = savedConfigSnapshot;
-    //     }
-    //   }
-    //   renderOrderSummary();
-    // });
-
-    differentRecipientCheckbox.addEventListener('change', () => {
-      if (differentRecipientCheckbox.checked) {
-        recipientSection.classList.remove('hidden');
-        (document.getElementById('recipient-name') as HTMLInputElement).required = true;
-        recipientPhoneInputEl.required = true;
-      } else {
-        recipientSection.classList.add('hidden');
-        (document.getElementById('recipient-name') as HTMLInputElement).required = false;
-        recipientPhoneInputEl.required = false;
-      }
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        sessionStorage.setItem('helthe_auth_redirect', '/checkout');
-        window.location.href = '/login';
-        return;
-      }
-      currentUser = user;
-      const emailInput = document.getElementById('checkout-email') as HTMLInputElement;
-      if (emailInput && !emailInput.value) emailInput.value = user.email || '';
-
-      try {
-        const userDocSnap = await getDoc(doc(db, 'users', user.uid));
-        if (userDocSnap.exists()) {
-          const profile = userDocSnap.data();
-          const firstNameInput = document.getElementById('checkout-first-name') as HTMLInputElement;
-          const lastNameInput = document.getElementById('checkout-last-name') as HTMLInputElement;
-          const addressInput = document.getElementById('checkout-address') as HTMLTextAreaElement;
-          const pinInput = document.getElementById('checkout-location-pin') as HTMLInputElement;
-
-          if (profile.name) {
-            const parts = String(profile.name).trim().split(/\s+/);
-            if (firstNameInput && !firstNameInput.value) firstNameInput.value = parts[0] || '';
-            if (lastNameInput && !lastNameInput.value) lastNameInput.value = parts.slice(1).join(' ') || parts[0] || '';
-          }
-          if (profile.phone && !phoneInputEl.value) {
-            const cleaned = String(profile.phone).replace(/^\+233/, '0').replace(/\D/g, '').slice(0, 12);
-            phoneInputEl.value = cleaned;
-          }
-          if (addressInput && !addressInput.value) addressInput.value = profile.address || '';
-          if (pinInput && !pinInput.value) pinInput.value = profile.locationPin || '';
-          if (profile.allergies && !allergiesInput.value) {
-            allergiesInput.value = profile.allergies;
-            checkAllergyConflicts();
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching user profile:', err);
-      }
-    });
+    const searchInput = document.getElementById('boxSearchInput') as HTMLInputElement;
+    const fruitFilterBtns = document.querySelectorAll('.box-fruit-filter');
+    let activeFruitFilter = '';
 
     try {
-      const rawTransport = sessionStorage.getItem('helthe_transport_config');
-      if (rawTransport) {
-        const parsedTransport = JSON.parse(rawTransport);
-        if (checkoutIsGiftEl) checkoutIsGiftEl.checked = Boolean(parsedTransport.isGift);
-        if (checkoutSelfTransportEl) checkoutSelfTransportEl.checked = Boolean(parsedTransport.gifterHandlesTransport);
-        if (parsedTransport.option === 'flat_85' && transportOptInEl) {
-          transportOptInEl.checked = true;
+      const savedCart = sessionStorage.getItem('helthe_cart');
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) {
+          cart = parsed.filter((item: any) => item.category !== 'events');
         }
+      }
+      const savedTransport = sessionStorage.getItem('helthe_transport_config');
+      if (savedTransport) {
+        const parsedTransport = JSON.parse(savedTransport);
+        if (isGiftCheckbox) isGiftCheckbox.checked = Boolean(parsedTransport.isGift);
+        if (selfTransportCheckbox) selfTransportCheckbox.checked = Boolean(parsedTransport.gifterHandlesTransport);
       }
     } catch {}
 
-    const rawCart = sessionStorage.getItem('helthe_cart');
-    const rawConfig = sessionStorage.getItem('helthe_box_config');
-
-    if (rawCart) {
-      const parsedCart = JSON.parse(rawCart);
-      if (Array.isArray(parsedCart) && parsedCart.length > 0) {
-        const subtotal = parsedCart.reduce((s: number, c: any) => s + Number(c.price || 0), 0);
-        currentConfig = {
-          category: parsedCart.length === 1 && parsedCart[0].category === 'events' ? 'events' : 'multi',
-          cart: parsedCart,
-          subtotal,
-          items: parsedCart.flatMap((c: any) => c.items || []),
-        };
-        const eventComment = parsedCart.find((c: any) => typeof c.comments === 'string' && c.comments.trim())?.comments;
-        if (eventComment && commentsInput && !commentsInput.value.trim()) {
-          commentsInput.value = eventComment.trim();
-        }
-      }
-    } else if (rawConfig) {
-      const legacy = JSON.parse(rawConfig);
-      const subtotal = Number(legacy.basePrice ?? legacy.totalPrice) || 0;
-      currentConfig = {
-        ...legacy,
-        subtotal,
-        cart: legacy.cart || [{
-          title: legacy.category === 'pouches' ? 'Juice Pouches (1.5L)' : 'Juice Bottles Box',
-          subtitle: (legacy.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', '),
-          price: subtotal,
-          items: legacy.items || [],
-        }],
+    function getTransportConfig() {
+      const isGift = Boolean(isGiftCheckbox?.checked);
+      const gifterHandlesTransport = Boolean(selfTransportCheckbox?.checked);
+      return {
+        pricingModel: 'variable_on_ready' as const,
+        transportFee: 0,
+        isGift,
+        gifterHandlesTransport,
+        note: gifterHandlesTransport
+          ? (isGift ? 'Gift order — gifter will take care of transport.' : 'Customer will take care of transport.')
+          : 'Transport varies and will be communicated when juices are ready.',
       };
-      if (typeof legacy.comments === 'string' && legacy.comments.trim() && commentsInput && !commentsInput.value.trim()) {
-        commentsInput.value = legacy.comments.trim();
-      }
     }
 
-    if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-      currentConfig = {
-        category: 'empty',
-        subtotal: 0,
-        cart: [],
-        items: [],
-      };
-      renderOrderSummary();
-      summaryListEl.innerHTML = `
-        <li class="py-3 text-xs text-stone-500 font-medium">
-          No cart items found in session. Click <strong>Use GHS 1.00 Test Juice</strong> below or return to <a href="/order" class="text-[#1849D6] font-black underline">/order</a>.
-        </li>
-      `;
-    } else {
-      renderOrderSummary();
-    }
-
-    syncTransportState();
-
-    if (geoBtn && locationPinInput) {
-      geoBtn.addEventListener('click', () => {
-        if (!navigator.geolocation) return alert('Geolocation unsupported');
-        geoBtn.textContent = '⌛ Getting GPS...';
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            locationPinInput.value = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
-            geoBtn.textContent = '✓ Pin Captured!';
-            geoBtn.className = 'text-[10px] font-bold text-emerald-700';
-          },
-          () => {
-            alert('Unable to retrieve GPS. Please check location permissions.');
-            geoBtn.textContent = '📍 Use My GPS Location';
-          }
-        );
-      });
-    }
-
-    async function getNextOrderCode() {
-      const counterRef = doc(db, 'counters', 'orders');
-      const nextNumber = await runTransaction(db, async (tx) => {
-        const counterSnap = await tx.get(counterRef);
-        const current = counterSnap.exists() ? Number(counterSnap.data()?.lastNumber || 0) : 0;
-        const updated = current + 1;
-        tx.set(
-          counterRef,
-          {
-            lastNumber: updated,
-            prefix: 'W',
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
-        return updated;
-      });
-
-      return `W${String(nextNumber).padStart(5, '0')}`;
-    }
-
-    checkoutForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-        return alert('Please select items on /order or click "Use GHS 1.00 Test Juice" first.');
-      }
-
-      const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
-      const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
-      const buyerName = `${firstName} ${lastName}`.trim();
-      const rawPhone = phoneInputEl.value.replace(/\D/g, '');
-      phoneInputEl.value = rawPhone;
-
-      if (!firstName || !lastName) return alert('Please enter both your first and last name.');
-      if (rawPhone.length < 10) {
-        return alert('Please enter a valid WhatsApp / phone number with at least 10 digits.');
-      }
-
-      const { fullPhone, countryCode } = buildFullPhoneAndCountry(rawPhone);
-
-      const email = (document.getElementById('checkout-email') as HTMLInputElement).value.trim();
-      const city = cityInput.value.trim() || 'Accra';
-      const address = (document.getElementById('checkout-address') as HTMLTextAreaElement).value.trim();
-      const locationPin = locationPinInput.value.trim();
-      const allergies = allergiesInput.value.trim();
-      const comments = (commentsInput?.value || '').trim();
-      const combinedNotes = [allergies, comments ? `Comments: ${comments}` : ''].filter(Boolean).join(' | ');
-
-      const validScheduledDate = enforceAllowedDeliveryDate(true);
-      const parsedScheduled = parseIsoDateLocal(validScheduledDate);
-      if (!parsedScheduled || !ALLOWED_DELIVERY_DAYS.has(parsedScheduled.getDay())) {
-        return alert('Deliveries are only available on Thursday, Friday, and Saturday. Mention other days in your comments/notes so we can reach out.');
-      }
-
-      const optedInTransport = !isTestOrderMode && isTransportOptedIn();
-      const transportFeeGhs = getActiveTransportFeeGhs();
-      const transportOption = isTestOrderMode
-        ? 'test_zero'
-        : optedInTransport
-          ? 'flat_85'
-          : 'post_production';
-
-      const isGift = Boolean(checkoutIsGiftEl?.checked);
-      const gifterHandlesTransport = Boolean(checkoutSelfTransportEl?.checked);
-
-      const isDifferent = differentRecipientCheckbox.checked;
-      const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
-      const recipientPhoneRaw = isDifferent ? recipientPhoneInputEl.value.replace(/\D/g, '') : rawPhone;
-      if (isDifferent) recipientPhoneInputEl.value = recipientPhoneRaw;
-
-      if (isDifferent && recipientPhoneRaw.length < 10) {
-        return alert('Please enter a valid recipient phone number with at least 10 digits.');
-      }
-
-      const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
-
-      const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
-      const grandTotalGhs = Number((itemsSubtotalGhs + transportFeeGhs).toFixed(2));
-      const amountInPesewas = Math.round(grandTotalGhs * 100);
-      const customOrderCode = await getNextOrderCode();
-      const transactionId = `${customOrderCode}-${Date.now()}`;
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Redirecting to PayAngel...</span>`;
-
+    function persistTransportConfig() {
       try {
-        const res = await fetch('/api/payangel/create-transaction', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            transactionId,
-            firstName,
-            lastName,
-            amount: grandTotalGhs,
-            currency: 'GHS',
-            country: countryCode,
-            phoneNumber: fullPhone,
-            email,
-            city,
-            address1: address,
-            category: currentConfig.category || 'multi',
-            items: currentConfig.cart,
-            productOrServiceNamePayingFor: isTestOrderMode
-              ? `Helthe Juice GHS 1.00 Test #${customOrderCode} (${countryCode})`
-              : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
-            purposeOfTransaction: optedInTransport
-              ? `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS 85.00 Transport`
-              : `${currentConfig.cart.map((c: any) => c.title).join(', ')} (Transport charged on delivery)`,
-          }),
+        sessionStorage.setItem('helthe_transport_config', JSON.stringify(getTransportConfig()));
+      } catch {}
+    }
+
+    isGiftCheckbox?.addEventListener('change', () => {
+      if (isGiftCheckbox.checked && selfTransportCheckbox && !selfTransportCheckbox.dataset.manual) {
+        selfTransportCheckbox.checked = true;
+      }
+      persistTransportConfig();
+    });
+
+    selfTransportCheckbox?.addEventListener('change', () => {
+      if (selfTransportCheckbox) selfTransportCheckbox.dataset.manual = 'true';
+      persistTransportConfig();
+    });
+
+    function getFormatRules(mode: OfferingMode) {
+      if (mode === 'pouches') {
+        return {
+          minQty: POUCH_MIN_QTY,
+          step: POUCH_STEP,
+          maxFlavors: POUCH_MAX_FLAVORS,
+          unitLabel: 'Pouches',
+          unitNoun: 'pouches',
+          singular: 'Pouch',
+        };
+      }
+      if (mode === 'gallons') {
+        return {
+          minQty: GALLON_MIN_QTY,
+          step: GALLON_STEP,
+          maxFlavors: GALLON_MAX_FLAVORS,
+          unitLabel: 'Gallons',
+          unitNoun: 'gallons',
+          singular: 'Gallon',
+        };
+      }
+      return {
+        minQty: stepSize,
+        step: stepSize,
+        maxFlavors: maxFlavorsAllowed,
+        unitLabel: 'Bottles',
+        unitNoun: 'bottles',
+        singular: 'Bottle',
+      };
+    }
+
+    function getCurrentStepSize() {
+      return getFormatRules(currentMode).step;
+    }
+
+    function syncCardBadgesAndLabelsForMode() {
+      document.querySelectorAll('.flavor-card').forEach(card => {
+        const formatBadge = card.querySelector('.format-badge');
+        const bottleWrap = card.querySelector('.variant-img-bottles');
+        const pouchWrap = card.querySelector('.variant-img-pouches');
+        const gallonWrap = card.querySelector('.variant-img-gallons');
+        const fallbackTag = card.querySelector('.fallback-format-tag');
+
+        const hasPouch = card.getAttribute('data-has-pouch') === 'true' && Boolean(pouchWrap);
+        const hasGallon = card.getAttribute('data-has-gallon') === 'true' && Boolean(gallonWrap);
+
+        bottleWrap?.classList.add('hidden');
+        pouchWrap?.classList.add('hidden');
+        gallonWrap?.classList.add('hidden');
+        fallbackTag?.classList.add('hidden');
+
+        if (currentMode === 'pouches') {
+          if (formatBadge) formatBadge.textContent = '1.5L Pouch (+1 · Min 4)';
+          if (hasPouch) {
+            pouchWrap?.classList.remove('hidden');
+          } else {
+            bottleWrap?.classList.remove('hidden');
+            fallbackTag?.classList.remove('hidden');
+          }
+        } else if (currentMode === 'gallons') {
+          if (formatBadge) formatBadge.textContent = '5L Gallon (+2 · Min 8)';
+          if (hasGallon) {
+            gallonWrap?.classList.remove('hidden');
+          } else {
+            bottleWrap?.classList.remove('hidden');
+            fallbackTag?.classList.remove('hidden');
+          }
+        } else {
+          if (formatBadge) formatBadge.textContent = '350ml Bottle';
+          bottleWrap?.classList.remove('hidden');
+        }
+      });
+
+      if (currentMode === 'pouches') {
+        multiplesPill.textContent = '1.5 Litres · Pouches';
+        multiplesHeading.textContent = 'Min 4 Pouches · Increments of 1 · Max 4 Flavors';
+        multiplesSubtext.textContent = `Order at least 4 pouches in steps of 1, up to 4 flavors. Standard: GHS ${POUCH_STANDARD_PRICE}/pouch · Custom: GHS ${POUCH_CUSTOM_PRICE}/pouch.`;
+        multiplesUnitLabelEl.textContent = 'Pouches';
+        multiplesMinLabelEl.textContent = String(POUCH_MIN_QTY);
+        allocatedUnitLabelEl.textContent = 'Pouches';
+      } else if (currentMode === 'gallons') {
+        multiplesPill.textContent = '5 Litres · Big Bottles / Gallons';
+        multiplesHeading.textContent = 'Min 8 Gallons · Increments of 2 · Max 4 Flavors';
+        multiplesSubtext.textContent = `Order at least 8 gallons in steps of 2, up to 4 flavors. Standard: GHS ${GALLON_STANDARD_PRICE}/gallon · Custom: GHS ${GALLON_CUSTOM_PRICE}/gallon.`;
+        multiplesUnitLabelEl.textContent = 'Gallons';
+        multiplesMinLabelEl.textContent = String(GALLON_MIN_QTY);
+        allocatedUnitLabelEl.textContent = 'Gallons';
+      } else {
+        allocatedUnitLabelEl.textContent = 'Bottles';
+      }
+    }
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const attr = btn.getAttribute('data-mode');
+        const nextMode: OfferingMode = attr === 'pouches' || attr === 'gallons' ? attr : 'bottles';
+        currentMode = nextMode;
+
+        modeBtns.forEach(b => {
+          const isSelected = b.getAttribute('data-mode') === currentMode;
+          b.classList.toggle('border-[#1849D6]', isSelected);
+          b.classList.toggle('bg-blue-50/70', isSelected);
+          b.classList.toggle('border-stone-200', !isSelected);
+          b.classList.toggle('bg-stone-50/60', !isSelected);
         });
 
-        const rawText = await res.text();
-        let data: any = {};
-        if (rawText) {
-          try {
-            data = JSON.parse(rawText);
-          } catch {
-            throw new Error(`Server returned non-JSON (${res.status}): ${rawText.slice(0, 200)}`);
+        bundleSelectorSection.classList.toggle('hidden', currentMode !== 'bottles');
+        multiplesInfoSection.classList.toggle('hidden', currentMode === 'bottles');
+
+        syncCardBadgesAndLabelsForMode();
+        resetAllInputs();
+        updateAllUI();
+      });
+    });
+
+    sizeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sizeBtns.forEach(b => {
+          b.classList.remove('border-[#1849D6]', 'bg-blue-50/50');
+          b.classList.add('border-stone-200', 'bg-stone-50/50');
+        });
+        btn.classList.add('border-[#1849D6]', 'bg-blue-50/50');
+        btn.classList.remove('border-stone-200', 'bg-stone-50/50');
+
+        targetBundleSize = parseInt(btn.getAttribute('data-size') || '6');
+        fixedBundlePrice = parseFloat(btn.getAttribute('data-price') || '240');
+        stepSize = parseInt(btn.getAttribute('data-step') || '3');
+        maxFlavorsAllowed = parseInt(btn.getAttribute('data-maxflavors') || '2');
+
+        maxFlavorsAllowedEl.textContent = String(maxFlavorsAllowed);
+        resetAllInputs();
+        updateAllUI();
+      });
+    });
+
+    clearSelectionBtn.addEventListener('click', () => {
+      resetAllInputs();
+      updateAllUI();
+    });
+
+    function resetAllInputs() {
+      document.querySelectorAll('.box-qty-input').forEach((i: any) => i.value = '0');
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => applyJuiceFilters());
+    }
+
+    fruitFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fruit = btn.getAttribute('data-fruit') || '';
+        if (activeFruitFilter === fruit) {
+          activeFruitFilter = '';
+          btn.classList.remove('bg-[#1849D6]', 'text-white');
+          btn.classList.add('bg-stone-100', 'text-stone-600');
+        } else {
+          activeFruitFilter = fruit;
+          fruitFilterBtns.forEach(b => {
+            b.classList.remove('bg-[#1849D6]', 'text-white');
+            b.classList.add('bg-stone-100', 'text-stone-600');
+          });
+          btn.classList.remove('bg-stone-100', 'text-stone-600');
+          btn.classList.add('bg-[#1849D6]', 'text-white');
+        }
+        applyJuiceFilters();
+      });
+    });
+
+    function applyJuiceFilters() {
+      const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const selectedFruit = activeFruitFilter.trim().toLowerCase();
+      const cards = gridJuices.querySelectorAll('.flavor-card');
+
+      cards.forEach((card: any) => {
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        const french = (card.getAttribute('data-french') || '').toLowerCase();
+        let fruits: string[] = [];
+        try {
+          const parsed = JSON.parse(card.getAttribute('data-fruits') || '[]');
+          if (Array.isArray(parsed)) {
+            fruits = parsed.map((f: any) => String(f).trim().toLowerCase());
+          }
+        } catch {
+          fruits = [];
+        }
+
+        const matchesSearch = !query || name.includes(query) || french.includes(query);
+        const matchesFruit = !selectedFruit || fruits.includes(selectedFruit);
+
+        card.style.display = (matchesSearch && matchesFruit) ? 'flex' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.flavor-card').forEach(card => {
+      const subBtn = card.querySelector('.qty-sub')!;
+      const addBtn = card.querySelector('.qty-add')!;
+      const input = card.querySelector('.box-qty-input') as HTMLInputElement;
+
+      subBtn.addEventListener('click', () => {
+        const activeStep = getCurrentStepSize();
+        const val = parseInt(input.value) || 0;
+        if (val >= activeStep) {
+          input.value = String(val - activeStep);
+          updateAllUI();
+        } else if (val > 0) {
+          input.value = '0';
+          updateAllUI();
+        }
+      });
+
+      addBtn.addEventListener('click', () => {
+        const rules = getFormatRules(currentMode);
+        const activeStep = rules.step;
+        const val = parseInt(input.value) || 0;
+        const usedFlavors = getUsedFlavorsCount();
+
+        if (currentMode === 'bottles') {
+          const currentTotal = getActiveGridTotal();
+          if (currentTotal + activeStep > targetBundleSize) {
+            alert(`Adding ${activeStep} bottles exceeds your ${targetBundleSize}-bottle box limit.`);
+            return;
+          }
+          if (val === 0 && usedFlavors >= maxFlavorsAllowed) {
+            alert(`Maximum flavour limit reached (${maxFlavorsAllowed} flavours for this box size).`);
+            return;
+          }
+        } else {
+          if (val === 0 && usedFlavors >= rules.maxFlavors) {
+            alert(`Maximum of ${rules.maxFlavors} flavors allowed for ${rules.unitNoun}.`);
+            return;
           }
         }
 
-        if (!res.ok || !data?.paymentUrl) {
-          throw new Error(data?.error || `Could not initialize PayAngel payment (HTTP ${res.status}).`);
-        }
+        input.value = String(val + activeStep);
+        updateAllUI();
+      });
+    });
 
-        await addDoc(collection(db, 'orders'), {
-          orderCode: customOrderCode,
-          transactionId,
-          isTestOrder: isTestOrderMode,
-          orderType: isTestOrderMode
-            ? 'Test Order'
-            : currentConfig.category === 'events'
-              ? 'Event Order'
-              : 'Multi-Item Order',
-          category: currentConfig.category || 'multi',
-          countryCode,
-          transportationFeeGhs: transportFeeGhs,
-          transport: {
-            option: transportOption,
-            optedInFlat85: optedInTransport,
-            chargeOnDelivery: !isTestOrderMode && !optedInTransport,
-            feeBilledTodayGhs: transportFeeGhs,
-            isGift,
-            gifterHandlesTransport,
-            note: checkoutTransportNoteEl?.textContent || '',
-          },
-          subtotalGhs: itemsSubtotalGhs,
-          cart: currentConfig.cart,
-          isSubscription: false,
-          frequency: null,
-          planCode: null,
-          userId: currentUser?.uid || null,
-          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
-          recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
-          delivery: {
-            scheduledDate: validScheduledDate,
-            city,
-            countryCode,
-            address,
-            locationPin,
-            notes: combinedNotes,
-            comments,
-          },
-          items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
-          total: amountInPesewas,
-          paymentStatus: 'pending',
-          status: 'pending_payment',
-          paymentGateway: 'payangel',
-          payangelToken: data?.token || '',
-          payangelExpiresAt: data?.expiresAt || '',
-          payangelTransactionId: '',
-          payangelEventId: '',
-          createdAt: serverTimestamp(),
+    function getActiveGridTotal() {
+      let total = 0;
+      gridJuices.querySelectorAll('.box-qty-input').forEach((i: any) => total += parseInt(i.value) || 0);
+      return total;
+    }
+
+    function getUsedFlavorsCount() {
+      let count = 0;
+      gridJuices.querySelectorAll('.box-qty-input').forEach((i: any) => {
+        if ((parseInt(i.value) || 0) > 0) count++;
+      });
+      return count;
+    }
+
+    function getSelectedFlavoursList() {
+      const list: Array<{ index: number; name: string; frenchName: string; qty: number; isCustom: boolean }> = [];
+      gridJuices.querySelectorAll('.box-qty-input').forEach((input: any, index: number) => {
+        const qty = parseInt(input.value) || 0;
+        if (qty > 0) {
+          list.push({
+            index,
+            name: input.getAttribute('data-flavor') || '',
+            frenchName: input.getAttribute('data-french') || '',
+            qty,
+            isCustom: input.getAttribute('data-custom') === 'true',
+          });
+        }
+      });
+      return list;
+    }
+
+    function calculateCurrentSelectionPrice() {
+      const items = getSelectedFlavoursList();
+      if (items.length === 0) return 0;
+
+      if (currentMode === 'pouches') {
+        return items.reduce((sum, item) => {
+          const unitPrice = item.isCustom ? POUCH_CUSTOM_PRICE : POUCH_STANDARD_PRICE;
+          return sum + item.qty * unitPrice;
+        }, 0);
+      }
+
+      if (currentMode === 'gallons') {
+        return items.reduce((sum, item) => {
+          const unitPrice = item.isCustom ? GALLON_CUSTOM_PRICE : GALLON_STANDARD_PRICE;
+          return sum + item.qty * unitPrice;
+        }, 0);
+      }
+
+      // 6-piece box: standard is 35 + 5 (packaging/cooling) = 40/bottle (240 total);
+      // custom is 60 + 5 (packaging/cooling) = 65/bottle (6-piece box only).
+      const customQty = items.filter(i => i.isCustom).reduce((s, i) => s + i.qty, 0);
+      const standardQty = items.filter(i => !i.isCustom).reduce((s, i) => s + i.qty, 0);
+      const perBottleStandard = targetBundleSize > 0 ? fixedBundlePrice / targetBundleSize : 0;
+      const perBottleCustom =
+        targetBundleSize === 6 ? SIX_PACK_CUSTOM_BOTTLE_PRICE : Math.max(perBottleStandard, 60);
+      return Number(((standardQty * perBottleStandard) + (customQty * perBottleCustom)).toFixed(2));
+    }
+
+    function isCurrentSelectionValid() {
+      const totalUnits = getActiveGridTotal();
+      const usedFlavors = getUsedFlavorsCount();
+
+      if (currentMode === 'bottles') {
+        return totalUnits === targetBundleSize && usedFlavors <= maxFlavorsAllowed;
+      }
+
+      if (currentMode === 'pouches') {
+        return (
+          totalUnits >= POUCH_MIN_QTY &&
+          totalUnits % POUCH_STEP === 0 &&
+          usedFlavors >= 1 &&
+          usedFlavors <= POUCH_MAX_FLAVORS
+        );
+      }
+
+      // gallons: min 8, step 2, max 4 flavors
+      return (
+        totalUnits >= GALLON_MIN_QTY &&
+        totalUnits % GALLON_STEP === 0 &&
+        usedFlavors >= 1 &&
+        usedFlavors <= GALLON_MAX_FLAVORS
+      );
+    }
+
+    addBundleToCartBtn.addEventListener('click', () => {
+      if (!isCurrentSelectionValid()) return;
+      const items = getSelectedFlavoursList();
+      const totalUnits = getActiveGridTotal();
+      const price = calculateCurrentSelectionPrice();
+      const rules = getFormatRules(currentMode);
+
+      const category: 'juices' | 'pouches' | 'gallons' = currentMode;
+      const title = currentMode === 'pouches'
+        ? `Juice Pouches 1.5L (${totalUnits} pcs)`
+        : currentMode === 'gallons'
+          ? `5L Gallons (${totalUnits} pcs)`
+          : `Juice Bottles Box (${targetBundleSize} pcs)`;
+
+      const subtitle = items.map(i => `${i.qty}× ${i.name} (${rules.singular})`).join(', ');
+
+      cart.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        category,
+        title,
+        subtitle,
+        unitCount: totalUnits,
+        price,
+        items: items.map(({ name, frenchName, qty, isCustom }) => ({ name, frenchName, qty, isCustom })),
+      });
+
+      resetAllInputs();
+      updateAllUI();
+    });
+
+    function getCartSubtotal() {
+      return cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+    }
+
+    function updateAllUI() {
+      const totalUnits = getActiveGridTotal();
+      const usedFlavors = getUsedFlavorsCount();
+      const selectionPrice = calculateCurrentSelectionPrice();
+      const validSelection = isCurrentSelectionValid();
+      const selectedItems = getSelectedFlavoursList();
+      const rules = getFormatRules(currentMode);
+
+      allocatedCountEl.textContent = String(totalUnits);
+      flavorsUsedCountEl.textContent = String(usedFlavors);
+      multiplesAllocatedCountEl.textContent = String(totalUnits);
+      formatFlavorsUsedEl.textContent = String(usedFlavors);
+
+      if (currentMode === 'bottles') {
+        floatingSelectionBadge.textContent = `${totalUnits} / ${targetBundleSize} selected`;
+      } else {
+        floatingSelectionBadge.textContent = `${totalUnits}/${rules.minQty}+ ${rules.unitNoun} · ${usedFlavors}/4 flav (+${rules.step})`;
+      }
+
+      liveSelectionSubtotal.textContent = `GHS ${selectionPrice.toFixed(2)}`;
+
+      if (selectedItems.length === 0) {
+        liveSelectionChips.innerHTML = `<span class="text-stone-400 italic text-xs whitespace-nowrap">Pick flavours to build your bundle.</span>`;
+      } else {
+        liveSelectionChips.innerHTML = selectedItems.map(item => `
+          <button
+            type="button"
+            data-clear-idx="${item.index}"
+            title="Remove ${item.name}"
+            class="live-chip px-2.5 py-1 rounded-xl bg-white border border-stone-200 hover:border-rose-300 hover:bg-rose-50 text-stone-900 font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>${item.qty}× ${item.name}</span>
+            ${item.isCustom ? `<span class="px-1.5 py-0.5 rounded bg-[#FFD21E] text-stone-950 text-[9px] font-black">Custom</span>` : ''}
+            <span class="text-stone-400 font-black">×</span>
+          </button>
+        `).join('');
+
+        liveSelectionChips.querySelectorAll('.live-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-clear-idx'));
+            const inputs = gridJuices.querySelectorAll('.box-qty-input');
+            const target = inputs[idx] as HTMLInputElement | undefined;
+            if (target) {
+              target.value = '0';
+              updateAllUI();
+            }
+          });
+        });
+      }
+
+      addBundleToCartBtn.disabled = !validSelection;
+
+      const cartSubtotal = getCartSubtotal();
+      overviewCartCount.textContent = String(cart.length);
+      overviewCartTotal.textContent = `GHS ${cartSubtotal.toFixed(2)}`;
+      drawerBundleCount.textContent = `${cart.length} ${cart.length === 1 ? 'Item' : 'Items'}`;
+      drawerTotalPrice.textContent = `GHS ${cartSubtotal.toFixed(2)}`;
+
+      if (cart.length === 0) {
+        overviewCartSummary.textContent = 'Pick flavours below, add your bundle from the floating bar at the bottom, then proceed to checkout.';
+        stickyItemsPreview.innerHTML = `<span class="text-stone-400 italic text-xs">Nothing added yet — tap "+ Add to Order" above.</span>`;
+        drawerStatusText.textContent = 'Add at least 1 item to checkout';
+        proceedBtn.disabled = true;
+        sessionStorage.removeItem('helthe_cart');
+      } else {
+        overviewCartSummary.textContent = cart.map(c => `${c.title} (GHS ${c.price.toFixed(2)})`).join(' • ');
+        stickyItemsPreview.innerHTML = cart.map((c, idx) => `
+          <div class="bg-blue-50 border border-blue-200 text-blue-950 px-3 py-1 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1.5 shrink-0">
+            <span>${c.title} · GHS ${c.price.toFixed(0)}</span>
+            <button
+              type="button"
+              data-remove-cart="${idx}"
+              title="Remove item"
+              class="remove-cart-btn w-4 h-4 rounded-full bg-blue-900/10 hover:bg-rose-600 hover:text-white inline-flex items-center justify-center text-[10px] font-black cursor-pointer"
+            >×</button>
+          </div>
+        `).join('');
+
+        stickyItemsPreview.querySelectorAll('.remove-cart-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-remove-cart'));
+            cart.splice(idx, 1);
+            updateAllUI();
+          });
         });
 
-        sessionStorage.removeItem('helthe_cart');
-        sessionStorage.removeItem('helthe_box_config');
-        sessionStorage.removeItem('helthe_transport_config');
-        window.location.href = data.paymentUrl;
-      } catch (err: any) {
-        console.error('[Checkout PayAngel Error]:', err);
-        alert(err?.message || 'Unable to start payment with PayAngel. Please try again.');
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>Pay Now Securely (PayAngel) →</span>`;
+        drawerStatusText.textContent = `${cart.length} item(s) ready for checkout`;
+        proceedBtn.disabled = false;
+        sessionStorage.setItem('helthe_cart', JSON.stringify(cart));
+      }
+
+      if (cart.length > 0 || totalUnits > 0) {
+        stickyBar.classList.remove('translate-y-full');
+      } else {
+        stickyBar.classList.add('translate-y-full');
+      }
+    }
+
+    function navigateToCheckoutNow() {
+      if (cart.length === 0) return;
+      navigatingToCheckout = true;
+      const subtotal = getCartSubtotal();
+      const transport = getTransportConfig();
+      sessionStorage.setItem('helthe_cart', JSON.stringify(cart));
+      sessionStorage.setItem('helthe_transport_config', JSON.stringify(transport));
+      sessionStorage.setItem('helthe_box_config', JSON.stringify({
+        category: 'multi',
+        cart,
+        subtotal,
+        totalPrice: subtotal,
+        basePrice: subtotal,
+        transport,
+        items: cart.flatMap(c => c.items.map(i => ({ name: `${i.name} (${c.title})`, qty: i.qty }))),
+      }));
+      window.location.href = '/checkout';
+    }
+
+    function openUpsellModal() {
+      const subtotal = getCartSubtotal();
+      upsellSubtotalText.textContent = `GHS ${subtotal.toFixed(2)}`;
+      upsellItemsList.textContent = cart.map(c => `${c.title} (GHS ${c.price.toFixed(0)})`).join(' • ');
+      upsellModal.classList.remove('hidden');
+      upsellModal.classList.add('flex');
+    }
+
+    function closeUpsellModal() {
+      upsellModal.classList.add('hidden');
+      upsellModal.classList.remove('flex');
+    }
+
+    proceedBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+      openUpsellModal();
+    });
+
+    upsellCloseBtn.addEventListener('click', closeUpsellModal);
+
+    upsellContinueBtn.addEventListener('click', () => {
+      closeUpsellModal();
+      navigateToCheckoutNow();
+    });
+
+    document.querySelectorAll('.upsell-add-more-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetMode = btn.getAttribute('data-upsell-mode') as OfferingMode | null;
+        closeUpsellModal();
+        if (targetMode) {
+          const modeBtn = document.querySelector(`.offering-mode-btn[data-mode="${targetMode}"]`) as HTMLElement | null;
+          modeBtn?.click();
+          document.getElementById('bundle-selector-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    function openExitModal(href: string) {
+      pendingLeaveHref = href;
+      const subtotal = getCartSubtotal();
+      if (cart.length > 0) {
+        exitModalBody.textContent = `You have ${cart.length} item(s) in your order (GHS ${subtotal.toFixed(2)} subtotal). Want to place your order before leaving?`;
+      } else {
+        exitModalBody.textContent = 'You started picking juices—would you like to finish building your box or pouch pack and place an order before leaving?';
+      }
+      exitModal.classList.remove('hidden');
+      exitModal.classList.add('flex');
+    }
+
+    function closeExitModal() {
+      pendingLeaveHref = null;
+      exitModal.classList.add('hidden');
+      exitModal.classList.remove('flex');
+    }
+
+    exitStayBtn.addEventListener('click', closeExitModal);
+
+    exitConfirmLeaveBtn.addEventListener('click', () => {
+      const targetHref = pendingLeaveHref;
+      closeExitModal();
+      if (targetHref) {
+        navigatingToCheckout = true;
+        window.location.href = targetHref;
       }
     });
+
+    document.addEventListener('click', (e) => {
+      if (navigatingToCheckout) return;
+      const hasProgress = cart.length > 0 || getActiveGridTotal() > 0;
+      if (!hasProgress) return;
+
+      const link = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!link) return;
+
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+      if (link.target === '_blank') return;
+
+      try {
+        const resolved = new URL(rawHref, window.location.origin);
+        if (resolved.origin !== window.location.origin) return;
+        const destPath = resolved.pathname.replace(/\/+$/, '') || '/';
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (destPath === currentPath || destPath === '/checkout') return;
+
+        e.preventDefault();
+        openExitModal(resolved.href);
+      } catch {
+        // Ignore malformed URLs
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (navigatingToCheckout) return;
+      if (cart.length > 0 || getActiveGridTotal() > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    syncCardBadgesAndLabelsForMode();
+    updateAllUI();
   </script>
 </MainLayout>
-```[cite: 12]
+```[cite: 14]
 
-Would you like any other adjustments to checkout, dashboard, success, admin, or kitchen?
+Whenever you're ready for your minor corrections next, share what you'd like to adjust.
