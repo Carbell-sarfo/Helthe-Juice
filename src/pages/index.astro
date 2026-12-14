@@ -5,13 +5,11 @@ import { Image } from 'astro:assets';
 import NanaWelcome from "../assets/nana-owusua-helthe.png";
 import GoogleReviews from '../components/GoogleReviews.astro';
 
-// New real event & bottle photos
 import RainbowLineup from "../assets/rainbow-lineup.jpg";
 import IcedCartWide from "../assets/iced-cart-wide.jpg";
 import IcedBottleMacro from "../assets/iced-bottle-macro.jpg";
 import FreshJuicesCart from "../assets/fresh-juices-cart.jpg";
 
-// Products
 import Cucpinmint from "../assets/products/cucumber-pineapple-mint.jpg";
 import AppleBeetCarrot from "../assets/products/apple-beetroot-carrot.png";
 import OrangeCarrot from "../assets/products/orange-carrot.png";
@@ -26,196 +24,205 @@ const signatureBlends = [
 		name: "Pineapple Cucumber Mint",
 		frenchName: "Ananas, Concombre & Menthe",
 		tag: "Crisp & Cooling",
-		cardBg: "bg-emerald-50/90",
-		badgeTone: "bg-emerald-600 text-white",
+		cardBg: "bg-slate-50",
+		badgeTone: "bg-[#1849D6] text-white",
 		image: Cucpinmint
 	},
 	{
 		name: "Red Watermelon",
 		frenchName: "Pastèque Rouge Fraîche",
 		tag: "Pure Hydration",
-		cardBg: "bg-rose-50/90",
-		badgeTone: "bg-[#FF2E55] text-white",
+		cardBg: "bg-[#FAF8F5]",
+		badgeTone: "bg-slate-800 text-white",
 		image: Watermelon
 	},
 	{
 		name: "Orange Carrot",
 		frenchName: "Orange & Carotte",
 		tag: "Citrus Glow",
-		cardBg: "bg-orange-50/90",
-		badgeTone: "bg-[#FF5E1A] text-white",
+		cardBg: "bg-blue-50/50",
+		badgeTone: "bg-[#1849D6] text-white",
 		image: OrangeCarrot
 	},
 	{
 		name: "Apple Beetroot Carrot (ABC)",
 		frenchName: "Pomme, Betterave & Carotte",
-		tag: "Custom · GHS 60",
-		cardBg: "bg-amber-50/95",
-		badgeTone: "bg-[#FFD21E] text-stone-950",
+		tag: "Custom · GHS 65",
+		cardBg: "bg-slate-50",
+		badgeTone: "bg-[#FFD21E] text-slate-950",
 		image: AppleBeetCarrot
 	},
 	{
 		name: "Beetroot Watermelon",
 		frenchName: "Pastèque & Betterave",
 		tag: "Deep Ruby Boost",
-		cardBg: "bg-fuchsia-50/90",
-		badgeTone: "bg-rose-700 text-white",
+		cardBg: "bg-[#FAF8F5]",
+		badgeTone: "bg-slate-900 text-white",
 		image: BeetMelon
 	},
 	{
 		name: "Mango Watermelon",
 		frenchName: "Pastèque & Mangue",
 		tag: "Tropical Sun",
-		cardBg: "bg-yellow-50/95",
-		badgeTone: "bg-amber-500 text-stone-950",
+		cardBg: "bg-blue-50/50",
+		badgeTone: "bg-sky-700 text-white",
 		image: MangoMelon
 	}
 ];
 ---
 
-<MainLayout title="Helthe Juice | Cold-Pressed Freshness Crafted Daily">
+<MainLayout title="Helthe Juice | 100% Natural Freshness Crafted Daily">
 
-	<!-- VIBRANT CITRUS HERO -->
-	<section class="relative overflow-hidden bg-gradient-to-br from-[#FF5E1A] via-[#FF7426] to-[#FF962E] text-white pt-12 pb-28 md:pt-16 md:pb-36" id="section-hero">
-		<!-- Subtle Real Bottle Texture Behind Hero -->
-		<Image
-			src={IcedBottleMacro}
-			alt=""
-			aria-hidden="true"
-			class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-multiply"
-		/>
-		<!-- Ambient Glow Orbs -->
-		<div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#FFD21E]/30 blur-3xl"></div>
-		<div class="pointer-events-none absolute -bottom-24 right-0 w-[28rem] h-[28rem] rounded-full bg-[#FF2E55]/25 blur-3xl"></div>
+	<!-- WARM WHITE, SILVER & BLUE EDITORIAL HERO -->
+	<section class="relative overflow-hidden bg-[#FAF8F5] text-slate-900 pt-10 pb-20 md:pt-14 md:pb-24 border-b border-slate-200/90" id="section-hero">
+		<!-- Soft Silver & Ice-Blue Ambient Accents -->
+		<div class="pointer-events-none absolute -top-28 right-10 w-[26rem] h-[26rem] rounded-full bg-blue-100/70 blur-3xl"></div>
+		<div class="pointer-events-none absolute bottom-0 left-0 w-96 h-96 rounded-full bg-slate-200/60 blur-3xl"></div>
 
 		<div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-			<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-				<!-- Left Editorial Copy -->
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+				<!-- Left Copy: Warm, Welcoming & Editorial -->
 				<div class="lg:col-span-6 space-y-6 text-center lg:text-left" data-aos="fade-right">
-					<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-stone-950 text-xs font-black tracking-wide shadow-md">
-						<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-						<span>100% Real Fruit · Cold-Pressed Fresh</span>
+					<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-slate-700 text-xs font-bold shadow-2xs">
+						<span class="w-2 h-2 rounded-full bg-[#1849D6]"></span>
+						<span>100% Natural in Small Batches · Fresh Every Day</span>
 					</div>
 
-					<h1 class="font-black tracking-tight leading-[0.96] text-5xl sm:text-6xl lg:text-7xl text-white">
-						refresh<br />
-						every sip.<br />
-						feel <span class="inline-block px-3.5 py-0.5 rounded-2xl bg-[#FFD21E] text-stone-950 -rotate-2 shadow-md">pure</span><br />
-						every day.
+					<h1 class="font-black tracking-tight leading-[1.03] text-4xl sm:text-5xl lg:text-[3.5rem] text-slate-900">
+						A warmer way to enjoy <span class="text-[#1849D6]">pure, fresh</span> juice every day.
 					</h1>
 
-					<p class="text-sm sm:text-base font-semibold text-white/95 max-w-lg mx-auto lg:mx-0 leading-relaxed">
-						Vibrant 350ml cold-pressed juice bottles made from real fruits and veggies—no added sugar, no concentrates, and zero preservatives.
+					<p class="text-sm sm:text-base text-slate-600 max-w-lg mx-auto lg:mx-0 leading-relaxed font-medium">
+						Thoughtfully pressed from real fruits and crisp vegetables with zero added sugar or preservatives—crafted to feel as good as it tastes at your table or gathering.
 					</p>
 
-					<div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
-						<a href="/order" class="px-7 py-4 rounded-full bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs sm:text-sm font-black tracking-wide transition-all shadow-xl hover:-translate-y-0.5 active:translate-y-0">
-							Build Your Box →
+					<div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+						<a
+							href="/order"
+							class="px-7 py-3.5 rounded-full bg-[#FFD21E] hover:bg-[#f2c40c] text-slate-950 border border-amber-300/80 text-xs sm:text-sm font-black tracking-wide transition-all shadow-md hover:-translate-y-0.5 active:translate-y-0"
+						>
+							Build Your Order →
 						</a>
-						<a href="#section-flavors" class="px-7 py-4 rounded-full bg-white hover:bg-[#FFD21E] text-stone-950 text-xs sm:text-sm font-black tracking-wide transition-all shadow-lg hover:-translate-y-0.5 active:translate-y-0">
+						<a
+							href="#section-flavors"
+							class="px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#1849D6] border border-slate-300 text-xs sm:text-sm font-extrabold tracking-wide transition-all shadow-2xs hover:-translate-y-0.5 active:translate-y-0"
+						>
 							Explore Blends
 						</a>
 					</div>
+
+					<div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-semibold text-slate-500">
+						<span class="inline-flex items-center gap-1.5">
+							<i class="fa-solid fa-check text-[#1849D6] text-[11px]"></i>
+							<span>100% Real Produce</span>
+						</span>
+						<span class="inline-flex items-center gap-1.5">
+							<i class="fa-solid fa-check text-[#1849D6] text-[11px]"></i>
+							<span>Chilled &amp; Packed With Care</span>
+						</span>
+						<span class="inline-flex items-center gap-1.5">
+							<i class="fa-solid fa-check text-[#1849D6] text-[11px]"></i>
+							<span>Boxes, Pouches &amp; Events</span>
+						</span>
+					</div>
 				</div>
 
-				<!-- Right Tilted Photo Collage -->
-				<div class="lg:col-span-6 relative flex items-center justify-center min-h-[370px] sm:min-h-[440px]" data-aos="fade-left" data-aos-delay="120">
-					<div class="relative w-64 sm:w-72 rounded-3xl overflow-hidden bg-white p-3 shadow-2xl border-4 border-white animate-float-card z-10">
-						<div class="rounded-2xl bg-gradient-to-b from-orange-100 to-amber-50 p-3">
-							<Image src={OrangeCarrot} alt="Orange Carrot" class="w-full h-64 sm:h-72 object-contain" />
+				<!-- Right Visual: Layered Editorial Display Type + Centered Bottle Card -->
+				<div class="lg:col-span-6 relative flex items-center justify-center py-6 sm:py-8" data-aos="fade-left" data-aos-delay="120">
+					<!-- Oversized Editorial Backdrop Wordmark (Inspired by Reference) -->
+					<div
+						aria-hidden="true"
+						class="pointer-events-none select-none absolute inset-0 flex flex-col items-center justify-center text-center font-black uppercase tracking-tight leading-[0.88] text-slate-200/85 text-5xl sm:text-7xl"
+					>
+						<span>FRESH</span>
+						<span>HELTHE</span>
+						<span>JUICE</span>
+					</div>
+
+					<!-- Main Silver-Trimmed Hero Card -->
+					<div class="relative z-10 w-64 sm:w-72 rounded-[2rem] bg-white/95 backdrop-blur-xs p-3.5 shadow-xl border border-slate-200">
+						<div class="rounded-[1.5rem] bg-gradient-to-b from-[#FAF8F5] via-slate-50 to-blue-50/40 border border-slate-200/70 p-4 flex items-center justify-center">
+							<Image
+								src={OrangeCarrot}
+								alt="Helthe Juice 100% natural bottle"
+								class="w-full h-64 sm:h-72 object-contain drop-shadow-sm"
+							/>
 						</div>
-						<div class="pt-3 pb-1 px-1.5 flex items-center justify-between gap-2">
+
+						<div class="pt-3.5 pb-1 px-1 flex items-center justify-between gap-2">
 							<div class="min-w-0">
-								<span class="block text-xs font-black text-stone-950 truncate">Orange Carrot</span>
-								<span class="block text-[10px] italic text-stone-500 truncate">Orange &amp; Carotte</span>
+								<span class="block text-xs font-black text-slate-900 truncate">Signature 100% Natural</span>
+								<span class="block text-[11px] text-slate-500 truncate">No sugar · No preservatives</span>
 							</div>
-							<span class="px-2.5 py-1 rounded-full bg-[#FF5E1A] text-white text-[10px] font-black shrink-0">350ml</span>
-						</div>
-					</div>
-
-					<div class="hidden sm:block absolute -right-1 top-5 w-48 rounded-3xl overflow-hidden bg-white p-2.5 shadow-2xl border-2 border-[#FFD21E] animate-float-card-alt z-20">
-						<div class="rounded-2xl bg-emerald-50 p-2">
-							<Image src={Cucpinmint} alt="Pineapple Cucumber Mint" class="w-full h-32 object-contain" />
-						</div>
-						<div class="mt-2 text-center bg-[#FFD21E] py-1.5 px-2 rounded-xl">
-							<span class="block text-[11px] font-black text-stone-950 leading-tight">Pineapple Cucumber Mint</span>
-							<span class="block text-[9px] italic text-stone-800">Ananas, Concombre &amp; Menthe</span>
-						</div>
-					</div>
-
-					<div class="hidden sm:block absolute -left-1 bottom-3 w-48 rounded-3xl overflow-hidden bg-[#FF2E55] text-white p-2.5 shadow-2xl rotate-[-4deg] hover:rotate-0 transition-transform duration-300 z-20">
-						<div class="rounded-2xl bg-white p-2">
-							<Image src={Watermelon} alt="Red Watermelon" class="w-full h-28 object-contain" />
-						</div>
-						<div class="mt-2 text-center">
-							<span class="block text-[11px] font-black tracking-tight">Red Watermelon</span>
-							<span class="block text-[9px] italic text-rose-100">Pastèque Rouge Fraîche</span>
+							<a
+								href="/order"
+								class="px-3 py-1.5 rounded-full bg-[#FFD21E] hover:bg-[#f2c40c] text-slate-950 text-[10px] font-black shrink-0 transition-colors"
+							>
+								Order
+							</a>
 						</div>
 					</div>
 				</div>
+
 			</div>
 		</div>
-
-		<!-- Crisp SVG Wave Divider -->
-		<svg viewBox="0 0 1440 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-16 sm:h-24 absolute left-0 bottom-0 pointer-events-none" preserveAspectRatio="none">
-			<path d="M0 38C240 105 480 -10 720 45C960 100 1200 15 1440 52V110H0V38Z" fill="#FFFDF9"/>
-		</svg>
 	</section>
 
-	<!-- WARM WELCOME & STORY SECTION (WITH SUBTLE BACKGROUND PHOTO TEXTURE UNDER HERO) -->
-	<section class="relative overflow-hidden py-20 md:py-24 bg-[#FFFDF9]" id="section-story">
-		<!-- Subtle Background Photo Under Hero -->
+
+	<!-- WARM WELCOME & STORY SECTION -->
+	<section class="relative overflow-hidden py-20 md:py-24 bg-[#FAF8F5]" id="section-story">
 		<div class="pointer-events-none absolute inset-0 z-0">
 			<Image
 				src={IcedBottleMacro}
 				alt=""
 				aria-hidden="true"
-				class="w-full h-full object-cover opacity-[0.07]"
+				class="w-full h-full object-cover opacity-[0.05]"
 			/>
-			<div class="absolute inset-0 bg-gradient-to-b from-[#FFFDF9] via-transparent to-[#FFFDF9]"></div>
+			<div class="absolute inset-0 bg-gradient-to-b from-[#FAF8F5] via-transparent to-[#FAF8F5]"></div>
 		</div>
 
 		<div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 				<div class="lg:col-span-6 space-y-6">
-					<span data-aos="fade-up" class="inline-block px-3.5 py-1 rounded-full bg-orange-100 text-[#FF5E1A] text-xs font-black uppercase tracking-wider">
+					<span data-aos="fade-up" class="inline-block px-3.5 py-1 rounded-full bg-white border border-slate-200 text-[#1849D6] text-xs font-black uppercase tracking-wider shadow-2xs">
 						Welcome to Helthe Juice
 					</span>
 
-					<h2 data-aos="fade-up" data-aos-delay="80" class="text-3xl sm:text-4xl font-black tracking-tight text-stone-950 leading-tight">
-						Real ingredients, honest craft, and vibrant energy in every bottle.
+					<h2 data-aos="fade-up" data-aos-delay="80" class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+						Real ingredients, honest craft, and welcoming refreshment in every bottle.
 					</h2>
 
-					<p data-aos="fade-up" data-aos-delay="140" class="text-sm sm:text-base text-stone-700 leading-relaxed">
+					<p data-aos="fade-up" data-aos-delay="140" class="text-sm sm:text-base text-slate-700 leading-relaxed">
 						Helthe Juice began with a simple belief: what you put into your body should taste alive, refreshing, and genuinely wholesome. Founded by Nana Owusua, Helthe celebrates fresh harvests pressed in small batches for busy mornings, workouts, and everyday moments.
 					</p>
 
-					<p data-aos="fade-up" data-aos-delay="200" class="text-sm sm:text-base text-stone-700 leading-relaxed">
-						No artificial colours, no refined sugar, and no shortcuts—just pure, cold-pressed juice boxes delivered chilled to your door.
+					<p data-aos="fade-up" data-aos-delay="200" class="text-sm sm:text-base text-slate-700 leading-relaxed">
+						No artificial colours, no refined sugar, and no shortcuts—just pure, 100% natural juice boxes delivered chilled to your door.
 					</p>
 
 					<div class="grid grid-cols-3 gap-4 pt-2">
-						<div data-aos="zoom-in" data-aos-delay="100" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-orange-100 hover:-translate-y-1 transition-transform">
+						<div data-aos="zoom-in" data-aos-delay="100" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-slate-200 hover:-translate-y-1 transition-transform">
 							<Image src={nana} alt="Nana Owusua holding Helthe Juice" class="w-full h-28 sm:h-32 object-cover rounded-xl" />
 						</div>
-						<div data-aos="zoom-in" data-aos-delay="200" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-orange-100 hover:-translate-y-1 transition-transform">
+						<div data-aos="zoom-in" data-aos-delay="200" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-slate-200 hover:-translate-y-1 transition-transform">
 							<Image src={thankyou} alt="Helthe Juice care pack" class="w-full h-28 sm:h-32 object-cover rounded-xl" />
 						</div>
-						<div data-aos="zoom-in" data-aos-delay="300" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-orange-100 hover:-translate-y-1 transition-transform">
+						<div data-aos="zoom-in" data-aos-delay="300" class="rounded-2xl overflow-hidden bg-white p-1.5 shadow-md border border-slate-200 hover:-translate-y-1 transition-transform">
 							<Image src={RainbowLineup} alt="Full rainbow lineup of Helthe Juice bottles" class="w-full h-28 sm:h-32 object-cover rounded-xl" />
 						</div>
 					</div>
 				</div>
 
 				<div class="lg:col-span-6" data-aos="fade-left" data-aos-delay="150">
-					<div class="relative rounded-3xl bg-gradient-to-br from-orange-100 via-amber-100 to-yellow-100 p-4 sm:p-6 border border-orange-200/80 shadow-xl">
-						<Image src={NanaWelcome} alt="Nana Owusua smiling with Helthe Juice" class="w-full rounded-2xl object-cover shadow-md" />
-						<div class="mt-4 flex items-center justify-between bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-stone-100">
+					<div class="relative rounded-3xl bg-gradient-to-br from-white via-slate-100 to-blue-50/70 p-4 sm:p-6 border border-slate-200 shadow-xl">
+						<Image src={NanaWelcome} alt="Nana Owusua smiling with Helthe Juice" class="w-full rounded-2xl object-cover shadow-md border border-slate-200/70" />
+						<div class="mt-4 flex items-center justify-between bg-white rounded-2xl px-4 py-3.5 shadow-xs border border-slate-200">
 							<div>
-								<p class="text-xs font-black text-stone-950">Pressed Fresh in Small Batches</p>
-								<p class="text-[11px] text-stone-500">Chilled &amp; packed for scheduled delivery</p>
+								<p class="text-xs font-black text-slate-900">Pressed Fresh in Small Batches</p>
+								<p class="text-[11px] text-slate-500">Chilled &amp; packed for scheduled delivery</p>
 							</div>
-							<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-black">
+							<span class="px-3 py-1 rounded-full bg-blue-50 text-[#1849D6] border border-blue-200 text-[11px] font-black">
 								100% Natural
 							</span>
 						</div>
@@ -225,28 +232,28 @@ const signatureBlends = [
 		</div>
 	</section>
 
-	<!-- FULL-BLEED RAINBOW SPECTRUM SHOWCASE (DSC02146) -->
+	<!-- FULL-BLEED RAINBOW SPECTRUM SHOWCASE -->
 	<section class="relative overflow-hidden py-24 sm:py-32 text-white" id="section-spectrum">
 		<Image
 			src={RainbowLineup}
 			alt="Rainbow lineup of 350ml Helthe Juice bottles"
 			class="absolute inset-0 w-full h-full object-cover object-center"
 		/>
-		<div class="absolute inset-0 bg-gradient-to-r from-stone-950/85 via-stone-950/65 to-stone-950/40"></div>
+		<div class="absolute inset-0 bg-gradient-to-r from-[#0B1F4B]/90 via-slate-950/70 to-slate-950/45"></div>
 
 		<div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
 			<div class="max-w-xl space-y-5" data-aos="fade-up">
-				<span class="inline-block px-3.5 py-1 rounded-full bg-[#FFD21E] text-stone-950 text-xs font-black uppercase tracking-wider">
+				<span class="inline-block px-3.5 py-1 rounded-full bg-white text-[#1849D6] border border-slate-200 text-xs font-black uppercase tracking-wider">
 					Every Colour Is Real Fruit
 				</span>
 				<h2 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
 					From vibrant greens to ruby beetroot &amp; golden pineapple.
 				</h2>
-				<p class="text-sm sm:text-base text-white/90 leading-relaxed font-medium">
-					Every 350ml bottle gets its colour straight from fresh produce—never dyes, concentrates, or artificial flavours.
+				<p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
+					Every bottle gets its colour straight from fresh produce—never dyes, concentrates, or artificial flavours.
 				</p>
 				<div class="pt-2">
-					<a href="/order" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FF5E1A] hover:bg-[#ff7426] text-white text-xs sm:text-sm font-black transition-all shadow-xl hover:-translate-y-0.5">
+					<a href="/order" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#1849D6] border border-slate-200 text-xs sm:text-sm font-black transition-all shadow-xl hover:-translate-y-0.5">
 						<span>Mix Your Own Box</span>
 						<i class="fa-solid fa-arrow-right text-xs"></i>
 					</a>
@@ -256,19 +263,19 @@ const signatureBlends = [
 	</section>
 
 	<!-- SIGNATURE BLENDS SHOWCASE -->
-	<section class="py-20 md:py-24 bg-[#FFF4E8] border-y border-orange-200/70" id="section-flavors">
+	<section class="py-20 md:py-24 bg-[#F3F0EA] border-y border-slate-200/90" id="section-flavors">
 		<div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
 			<div class="flex flex-col md:flex-row md:items-end justify-between gap-4" data-aos="fade-up">
 				<div class="space-y-2">
-					<span class="inline-block px-3.5 py-1 rounded-full bg-[#FF5E1A] text-white text-xs font-black uppercase tracking-wider">
-						350ml Cold-Pressed Bottles
+					<span class="inline-block px-3.5 py-1 rounded-full bg-white border border-slate-200 text-[#1849D6] text-xs font-black uppercase tracking-wider shadow-2xs">
+						100% Natural Signature Lineup
 					</span>
-					<h2 class="text-3xl sm:text-5xl font-black tracking-tight text-stone-950">
+					<h2 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">
 						Vibrant Flavours, Made Fresh
 					</h2>
 				</div>
 				<a href="/order" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs font-black transition-all shadow-md self-start md:self-auto">
-					<span>See All 26 Blends</span>
+					<span>See All Blends</span>
 					<i class="fa-solid fa-arrow-right text-[10px]"></i>
 				</a>
 			</div>
@@ -279,11 +286,11 @@ const signatureBlends = [
 					<div
 						data-aos="fade-up"
 						data-aos-delay={idx * 80}
-						class="group bg-white rounded-3xl p-5 shadow-md border border-stone-200/80 flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-[#FF5E1A]"
+						class="group bg-white rounded-3xl p-5 shadow-md border border-slate-200 flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-[#1849D6]"
 					>
 						<div>
 							<div class="flex items-center justify-between gap-2 mb-3">
-								<span class="text-[11px] font-extrabold uppercase tracking-wider text-stone-500">
+								<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
 									350ml Bottle
 								</span>
 								<span class={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${item.badgeTone}`}>
@@ -291,7 +298,7 @@ const signatureBlends = [
 								</span>
 							</div>
 
-							<div class={`h-52 rounded-2xl ${item.cardBg} flex items-center justify-center p-4 overflow-hidden`}>
+							<div class={`h-52 rounded-2xl ${item.cardBg} border border-slate-200/70 flex items-center justify-center p-4 overflow-hidden`}>
 								<Image
 									src={item.image}
 									alt={item.name}
@@ -300,18 +307,18 @@ const signatureBlends = [
 							</div>
 						</div>
 
-						<div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+						<div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
 							<div class="min-w-0">
-								<h3 class="font-black text-base text-stone-950 leading-snug truncate">
+								<h3 class="font-black text-base text-slate-900 leading-snug truncate">
 									{item.name}
 								</h3>
-								<p class="text-xs italic font-medium text-stone-500 truncate">
+								<p class="text-xs italic font-medium text-slate-500 truncate">
 									{item.frenchName}
 								</p>
 							</div>
 							<a
 								href="/order"
-								class="w-10 h-10 rounded-full bg-[#1849D6] hover:bg-[#FF5E1A] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs"
+								class="w-10 h-10 rounded-full bg-[#1849D6] hover:bg-[#1238A8] text-white flex items-center justify-center shrink-0 transition-colors shadow-xs"
 								aria-label={`Order ${item.name}`}
 							>
 								<i class="fa-solid fa-plus text-xs"></i>
@@ -323,13 +330,13 @@ const signatureBlends = [
 		</div>
 	</section>
 
-	<!-- EVENT & WELLNESS SECTION (FEATURING REAL EVENT WHEELBARROW PHOTOS) -->
-	<section class="py-20 md:py-24 bg-[#FFFDF9]" id="section-events">
+	<!-- EVENT & WELLNESS SECTION -->
+	<section class="py-20 md:py-24 bg-[#FAF8F5]" id="section-events">
 		<div class="max-w-6xl mx-auto px-4 sm:px-6">
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 				<!-- Two-Photo Event Collage -->
 				<div class="lg:col-span-6 grid grid-cols-12 gap-4 items-center">
-					<div data-aos="fade-right" class="col-span-7 rounded-3xl overflow-hidden shadow-xl border border-orange-100 bg-white p-2.5">
+					<div data-aos="fade-right" class="col-span-7 rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white p-2.5">
 						<Image
 							src={IcedCartWide}
 							alt="Helthe Juice bottles on ice with fresh citrus slices at an event"
@@ -337,36 +344,36 @@ const signatureBlends = [
 						/>
 					</div>
 					<div data-aos="fade-up" data-aos-delay="140" class="col-span-5 space-y-4">
-						<div class="rounded-3xl overflow-hidden shadow-xl border border-orange-100 bg-white p-2">
+						<div class="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white p-2">
 							<Image
 								src={FreshJuicesCart}
 								alt="Fresh Juices floral event display by Helthe Juice"
 								class="w-full h-56 sm:h-64 object-cover rounded-2xl"
 							/>
 						</div>
-						<div class="rounded-2xl bg-[#FFD21E] text-stone-950 p-4 shadow-md">
-							<p class="text-xs font-black uppercase tracking-wider">Chilled On Ice</p>
-							<p class="text-[11px] font-semibold mt-0.5">Styled &amp; served fresh for your guests.</p>
+						<div class="rounded-2xl bg-white border border-slate-200 text-slate-900 p-4 shadow-md">
+							<p class="text-xs font-black uppercase tracking-wider text-[#1849D6]">Chilled On Ice</p>
+							<p class="text-[11px] font-semibold text-slate-600 mt-0.5">Styled &amp; served fresh for your guests.</p>
 						</div>
 					</div>
 				</div>
 
 				<div class="lg:col-span-6 space-y-5" data-aos="fade-left" data-aos-delay="100">
-					<span class="inline-block px-3.5 py-1 rounded-full bg-[#FFD21E] text-stone-950 text-xs font-black uppercase tracking-wider">
+					<span class="inline-block px-3.5 py-1 rounded-full bg-white border border-slate-200 text-[#1849D6] text-xs font-black uppercase tracking-wider shadow-2xs">
 						Events &amp; Gatherings
 					</span>
-					<h2 class="text-3xl sm:text-4xl font-black tracking-tight text-stone-950">
-						Bring vibrant, cold-pressed refreshment to every gathering.
+					<h2 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
+						Bring vibrant, 100% natural refreshment to every gathering.
 					</h2>
-					<p class="text-sm sm:text-base text-stone-700 leading-relaxed">
-						From weddings, brunches, and pop-ups to corporate wellness days, we serve ice-cold 350ml bottles styled with fresh fruit and florals that guests love.
+					<p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+						From weddings, brunches, and pop-ups to corporate wellness days, we serve ice-cold bottles styled with fresh fruit and florals that guests love.
 					</p>
 					<div class="pt-2 flex flex-wrap gap-3">
 						<a href="/events" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs sm:text-sm font-black transition-all shadow-md hover:-translate-y-0.5">
 							<span>Order Bottle Box</span>
 							<i class="fa-solid fa-arrow-right text-xs"></i>
 						</a>
-						<a href="/contact" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-orange-100 hover:bg-orange-200 text-[#FF5E1A] text-xs sm:text-sm font-black transition-all">
+						<a href="/contact" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#1849D6] border border-slate-200 text-xs sm:text-sm font-black transition-all shadow-2xs">
 							<span>Inquire for Events</span>
 						</a>
 					</div>
@@ -375,35 +382,32 @@ const signatureBlends = [
 		</div>
 	</section>
 
-
-
-
 	<!-- GOOGLE REVIEWS -->
 	<GoogleReviews />
 
-	<!-- VIBRANT CALLOUT BANNER -->
-	<section class="relative overflow-hidden py-20 md:py-24 bg-gradient-to-r from-[#FF5E1A] to-[#FF2E55] text-white">
+	<!-- BLUE & SILVER CALLOUT BANNER -->
+	<section class="relative overflow-hidden py-20 md:py-24 bg-gradient-to-r from-[#0F2C6E] via-[#1849D6] to-[#255BE3] text-white">
 		<Image
 			src={IcedCartWide}
 			alt=""
 			aria-hidden="true"
-			class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-multiply"
+			class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-10 mix-blend-luminosity"
 		/>
 		<div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6 relative z-10" data-aos="zoom-in">
-			<span class="inline-block px-4 py-1 rounded-full bg-[#FFD21E] text-stone-950 text-xs font-black uppercase tracking-wider shadow-xs">
-				6, 15, 20, or 30 Bottles
+			<span class="inline-block px-4 py-1 rounded-full bg-white text-[#1849D6] border border-slate-200 text-xs font-black uppercase tracking-wider shadow-xs">
+				6, 15, 20, or 30 Bottles · Pouches &amp; Gallons
 			</span>
 			<h2 class="text-3xl sm:text-5xl font-black tracking-tight">
 				Ready to stock your fridge with real fruit?
 			</h2>
-			<p class="text-sm sm:text-base text-white/95 max-w-xl mx-auto leading-relaxed font-medium">
+			<p class="text-sm sm:text-base text-slate-100 max-w-xl mx-auto leading-relaxed font-medium">
 				Mix and match your favourite flavours—including our custom Apple Beetroot Carrot (ABC)—and checkout in seconds.
 			</p>
 			<div class="pt-2 flex flex-wrap items-center justify-center gap-3.5">
-				<a href="/order" class="px-8 py-4 rounded-full bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs sm:text-sm font-black transition-all shadow-xl hover:-translate-y-0.5">
+				<a href="/order" class="px-8 py-4 rounded-full bg-white hover:bg-slate-100 text-[#1849D6] border border-slate-200 text-xs sm:text-sm font-black transition-all shadow-xl hover:-translate-y-0.5">
 					Start Your Order →
 				</a>
-				<a href="/contact" class="px-8 py-4 rounded-full bg-white hover:bg-[#FFD21E] text-stone-950 text-xs sm:text-sm font-black transition-all shadow-md">
+				<a href="/contact" class="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white border border-slate-200/40 text-xs sm:text-sm font-black transition-all shadow-md">
 					Ask a Question
 				</a>
 			</div>

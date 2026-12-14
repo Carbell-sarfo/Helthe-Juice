@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import "aos/dist/aos.css";
-import Clarity from '@microsoft/clarity';
 import Footer from "../components/Footer.astro";
 
 interface Props {
@@ -52,35 +51,29 @@ const isProd = import.meta.env.PROD;
 		<!-- Fontawesome cdn -->
 		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-
 		{isProd && (
 			<>
-			<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLHC4C42"></script>
+				<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WLHC4C42"></script>
 				<script>
-				window.dataLayer = window.dataLayer || [];
-				function gtag() {
-					dataLayer.push(arguments);
-				}
-				gtag('js', new Date());
+					window.dataLayer = window.dataLayer || [];
+					function gtag(){dataLayer.push(arguments);}
+					gtag('js', new Date());
 				</script>
 			</>
 		)}
-
-		<!-- Paystack -->
-		<!-- <script src="https://js.paystack.co/v1/inline.js"></script> -->
 	</head>
 
-	<body class="bg-[#FFFDF9] text-stone-900 antialiased selection:bg-[#FF5E1A] selection:text-white overflow-x-hidden font-sans">
-		<!-- Vibrant Cobalt Navigation Bar -->
-		<header id="helthe-blue-nav" class="fixed top-0 left-0 right-0 z-50 bg-[#1849D6]/95 backdrop-blur-md text-white border-b border-blue-500/40 transition-all duration-300">
+	<body class="bg-[#FAF8F5] text-slate-900 antialiased selection:bg-[#1849D6] selection:text-white overflow-x-hidden font-sans">
+		<!-- Warm Blue & Silver Navigation Bar -->
+		<header id="helthe-blue-nav" class="fixed top-0 left-0 right-0 z-50 bg-[#1849D6]/95 backdrop-blur-md text-white border-b border-slate-200/25 shadow-sm transition-all duration-300">
 			<div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
 				<a href="/" class="font-black tracking-tight text-lg sm:text-xl text-white flex items-center gap-2 shrink-0">
-					<span class="w-2.5 h-2.5 rounded-full bg-[#FFD21E] inline-block"></span>
+					<span class="w-2.5 h-2.5 rounded-full bg-slate-100 ring-2 ring-[#FFD21E] inline-block"></span>
 					<span>Helthe Juice</span>
 				</a>
 
 				<!-- Desktop Navigation -->
-				<nav class="hidden md:flex items-center gap-7 text-xs font-extrabold uppercase tracking-wider text-blue-100">
+				<nav class="hidden md:flex items-center gap-7 text-xs font-extrabold uppercase tracking-wider text-slate-100">
 					<a href="/#section-story" class="hover:text-[#FFD21E] transition-colors">Our Story</a>
 					<a href="/juices" class="hover:text-[#FFD21E] transition-colors">Blends</a>
 					<a href="/events" class="hover:text-[#FFD21E] transition-colors">Events</a>
@@ -89,10 +82,10 @@ const isProd = import.meta.env.PROD;
 
 				<!-- Right Actions + Mobile Hamburger -->
 				<div class="flex items-center gap-2.5 shrink-0">
-					<a href="/dashboard" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold text-white/90 hover:bg-white/15 transition-all">
+					<a href="/dashboard" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-all">
 						Account
 					</a>
-					<a href="/order" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FFD21E] hover:bg-[#ffe055] text-stone-950 text-xs font-black transition-all shadow-sm hover:-translate-y-0.5 active:translate-y-0">
+					<a href="/order" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-100 text-[#1849D6] border border-slate-200 text-xs font-black transition-all shadow-sm hover:-translate-y-0.5 active:translate-y-0">
 						<span>Order Box</span>
 						<i class="fa-solid fa-arrow-right text-[10px]"></i>
 					</a>
@@ -103,7 +96,7 @@ const isProd = import.meta.env.PROD;
 						aria-label="Toggle navigation menu"
 						aria-expanded="false"
 						aria-controls="mobile-nav-drawer"
-						class="md:hidden w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+						class="md:hidden w-10 h-10 rounded-full bg-white/15 border border-white/25 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
 					>
 						<i id="mobile-menu-icon" class="fa-solid fa-bars text-sm"></i>
 					</button>
@@ -113,7 +106,7 @@ const isProd = import.meta.env.PROD;
 			<!-- Mobile Dropdown Drawer -->
 			<div
 				id="mobile-nav-drawer"
-				class="md:hidden hidden bg-[#1238A8] border-t border-blue-400/30 px-4 pt-3 pb-5 space-y-2 shadow-2xl"
+				class="md:hidden hidden bg-[#1238A8] border-t border-slate-200/20 px-4 pt-3 pb-5 space-y-2 shadow-2xl"
 			>
 				<a href="/#section-story" class="mobile-nav-link block px-4 py-2.5 rounded-xl text-sm font-bold text-white hover:bg-white/10 transition-colors">
 					Our Story
@@ -131,7 +124,7 @@ const isProd = import.meta.env.PROD;
 					<a href="/dashboard" class="mobile-nav-link flex-1 text-center px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white transition-colors">
 						My Account
 					</a>
-					<a href="/order" class="mobile-nav-link flex-1 text-center px-4 py-2.5 rounded-xl text-xs font-black bg-[#FFD21E] hover:bg-[#ffe055] text-stone-950 transition-colors">
+					<a href="/order" class="mobile-nav-link flex-1 text-center px-4 py-2.5 rounded-xl text-xs font-black bg-white hover:bg-slate-100 text-[#1849D6] transition-colors">
 						Order Box
 					</a>
 				</div>
@@ -146,8 +139,7 @@ const isProd = import.meta.env.PROD;
 
 		<script src="../js/main.js"></script>
 
-		<!-- Google Analytics and Clarity -->
-		 <script src="https://www.googletagmanager.com/gtm.js?id=GTM-WLHC4C42">
+		<script>
 			import Clarity from '@microsoft/clarity';
 
 			if (import.meta.env.PROD) {
@@ -159,15 +151,16 @@ const isProd = import.meta.env.PROD;
 				const link = target?.closest('a[href*="wa.me"]') as HTMLAnchorElement | null;
 				if (!link) return;
 
-				if (typeof window.gtag === 'function') {
-				window.gtag('event', 'whatsapp_order_click', {
-					link_url: link.href,
-					page_path: window.location.pathname,
-				});
+				const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+				if (typeof gtagFn === 'function') {
+					gtagFn('event', 'whatsapp_order_click', {
+						link_url: link.href,
+						page_path: window.location.pathname,
+					});
 				}
 
 				if (import.meta.env.PROD) {
-				Clarity.event('whatsapp_order_click');
+					Clarity.event('whatsapp_order_click');
 				}
 			});
 		</script>
@@ -217,20 +210,15 @@ const isProd = import.meta.env.PROD;
 				window.addEventListener("scroll", () => {
 					if (!navEl) return;
 					if (window.scrollY > 24) {
-						navEl.classList.add("shadow-lg", "bg-[#1238A8]");
+						navEl.classList.add("shadow-md", "bg-[#1238A8]");
 						navEl.classList.remove("bg-[#1849D6]/95");
 					} else {
-						navEl.classList.remove("shadow-lg", "bg-[#1238A8]");
+						navEl.classList.remove("shadow-md", "bg-[#1238A8]");
 						navEl.classList.add("bg-[#1849D6]/95");
 					}
 				}, { passive: true });
 			});
-
-
-			
 		</script>
-
-		
 
 		<style is:global>
 			html {
