@@ -407,7 +407,6 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
                     350ml Bottle
                   </span>
 
-                  <!-- Bottles image (shown by default or fallback) -->
                   <div class="variant-img-bottles w-full h-full flex items-center justify-center">
                     <Image
                       src={item.formatImages.bottles}
@@ -418,7 +417,6 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
                     />
                   </div>
 
-                  <!-- Pouches image (shown when mode === 'pouches' and dedicated pouch asset exists) -->
                   {item.formatImages.pouches && (
                     <div class="variant-img-pouches hidden w-full h-full flex items-center justify-center">
                       <Image
@@ -431,7 +429,6 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
                     </div>
                   )}
 
-                  <!-- Gallons image (shown when mode === 'gallons' and dedicated gallon asset exists) -->
                   {item.formatImages.gallons && (
                     <div class="variant-img-gallons hidden w-full h-full flex items-center justify-center">
                       <Image
@@ -567,6 +564,116 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     </div>
   </div>
 
+  <!-- 1. CHECKOUT UPSELL MODAL (Encourage adding another box, pouch, or gallon) -->
+  <div
+    id="checkout-upsell-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 font-sans"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upsell-modal-title"
+  >
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[10px] font-black uppercase tracking-wider">
+          Before You Check Out
+        </span>
+        <h2 id="upsell-modal-title" class="text-xl font-black text-stone-950 tracking-tight">
+          Want to add another box or pouch?
+        </h2>
+        <p class="text-xs text-stone-600 font-medium leading-relaxed">
+          Transportation to Accra is a flat <strong class="text-stone-900">GHS 65.00</strong> per order—adding another 350ml bottle box, 1.5L pouch pack, or 5L gallon makes the most of your delivery slot.
+        </p>
+      </div>
+
+      <div id="upsell-cart-snapshot" class="bg-stone-50 border border-stone-200/80 rounded-2xl p-3.5 text-xs space-y-1">
+        <span class="text-[10px] font-bold uppercase text-stone-400 block">Current Order Subtotal</span>
+        <div id="upsell-subtotal-text" class="text-base font-black text-[#1849D6]">GHS 0.00</div>
+        <div id="upsell-items-list" class="text-[11px] text-stone-600 font-medium"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-upsell-mode="bottles"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1849D6] text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + Bottle Box
+        </button>
+        <button
+          type="button"
+          data-upsell-mode="pouches"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-stone-950 text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + 1.5L Pouches
+        </button>
+        <button
+          type="button"
+          data-upsell-mode="gallons"
+          class="upsell-add-more-btn py-2.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-black transition-colors cursor-pointer text-center"
+        >
+          + 5L Gallons
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          type="button"
+          id="upsell-close-btn"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-black transition-colors cursor-pointer"
+        >
+          Keep Browsing
+        </button>
+        <button
+          type="button"
+          id="upsell-continue-checkout-btn"
+          class="flex-1 py-3 px-5 rounded-2xl bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs font-black transition-colors shadow-md cursor-pointer"
+        >
+          Continue to Checkout →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. EXIT / LEAVE WITHOUT CHECKOUT MODAL -->
+  <div
+    id="exit-order-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4 font-sans"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="exit-modal-title"
+  >
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-[#FF5E1A] text-[10px] font-black uppercase tracking-wider">
+          Don’t Miss Your Fresh Batch
+        </span>
+        <h2 id="exit-modal-title" class="text-xl font-black text-stone-950 tracking-tight">
+          Ready to place your order before you go?
+        </h2>
+        <p id="exit-modal-body" class="text-xs text-stone-600 font-medium leading-relaxed">
+          You have items in your Helthe Juice order. Complete checkout now to lock in your fresh-pressed batch and delivery slot.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          type="button"
+          id="exit-stay-btn"
+          class="flex-1 py-3 px-4 rounded-2xl bg-[#1849D6] hover:bg-[#1238A8] text-white text-xs font-black transition-colors shadow-md cursor-pointer"
+        >
+          Stay &amp; Place Order
+        </button>
+        <button
+          type="button"
+          id="exit-confirm-leave-btn"
+          class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-colors cursor-pointer"
+        >
+          Leave Page
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Script Logic -->
   <script>
     const MULTIPLE_OF = 4;
@@ -627,6 +734,20 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
     const drawerStatusText = document.getElementById('drawer-status-text')!;
     const stickyItemsPreview = document.getElementById('sticky-items-preview')!;
     const proceedBtn = document.getElementById('proceed-to-checkout-btn') as HTMLButtonElement;
+
+    const upsellModal = document.getElementById('checkout-upsell-modal')!;
+    const upsellSubtotalText = document.getElementById('upsell-subtotal-text')!;
+    const upsellItemsList = document.getElementById('upsell-items-list')!;
+    const upsellCloseBtn = document.getElementById('upsell-close-btn')!;
+    const upsellContinueBtn = document.getElementById('upsell-continue-checkout-btn')!;
+
+    const exitModal = document.getElementById('exit-order-modal')!;
+    const exitModalBody = document.getElementById('exit-modal-body')!;
+    const exitStayBtn = document.getElementById('exit-stay-btn')!;
+    const exitConfirmLeaveBtn = document.getElementById('exit-confirm-leave-btn')!;
+
+    let pendingLeaveHref: string | null = null;
+    let navigatingToCheckout = false;
 
     const searchInput = document.getElementById('boxSearchInput') as HTMLInputElement;
     const fruitFilterBtns = document.querySelectorAll('.box-fruit-filter');
@@ -779,16 +900,24 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
 
     function applyJuiceFilters() {
       const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+      const selectedFruit = activeFruitFilter.trim().toLowerCase();
       const cards = gridJuices.querySelectorAll('.flavor-card');
 
       cards.forEach((card: any) => {
-        const name = card.getAttribute('data-name') || '';
-        const french = card.getAttribute('data-french') || '';
+        const name = (card.getAttribute('data-name') || '').toLowerCase();
+        const french = (card.getAttribute('data-french') || '').toLowerCase();
         let fruits: string[] = [];
-        try { fruits = JSON.parse(card.getAttribute('data-fruits') || '[]'); } catch (e) {}
+        try {
+          const parsed = JSON.parse(card.getAttribute('data-fruits') || '[]');
+          if (Array.isArray(parsed)) {
+            fruits = parsed.map((f: any) => String(f).trim().toLowerCase());
+          }
+        } catch {
+          fruits = [];
+        }
 
-        const matchesSearch = name.includes(query) || french.includes(query);
-        const matchesFruit = activeFruitFilter === '' || fruits.includes(activeFruitFilter);
+        const matchesSearch = !query || name.includes(query) || french.includes(query);
+        const matchesFruit = !selectedFruit || fruits.includes(selectedFruit);
 
         card.style.display = (matchesSearch && matchesFruit) ? 'flex' : 'none';
       });
@@ -1026,8 +1155,9 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
       }
     }
 
-    proceedBtn.addEventListener('click', () => {
+    function navigateToCheckoutNow() {
       if (cart.length === 0) return;
+      navigatingToCheckout = true;
       const subtotal = getCartSubtotal();
       sessionStorage.setItem('helthe_cart', JSON.stringify(cart));
       sessionStorage.setItem('helthe_box_config', JSON.stringify({
@@ -1039,9 +1169,111 @@ const allFruits = Array.from(new Set(juiceCatalog.flatMap(j => j.fruits))).sort(
         items: cart.flatMap(c => c.items.map(i => ({ name: `${i.name} (${c.title})`, qty: i.qty }))),
       }));
       window.location.href = '/checkout';
+    }
+
+    function openUpsellModal() {
+      const subtotal = getCartSubtotal();
+      upsellSubtotalText.textContent = `GHS ${subtotal.toFixed(2)}`;
+      upsellItemsList.textContent = cart.map(c => `${c.title} (GHS ${c.price.toFixed(0)})`).join(' • ');
+      upsellModal.classList.remove('hidden');
+      upsellModal.classList.add('flex');
+    }
+
+    function closeUpsellModal() {
+      upsellModal.classList.add('hidden');
+      upsellModal.classList.remove('flex');
+    }
+
+    proceedBtn.addEventListener('click', () => {
+      if (cart.length === 0) return;
+      openUpsellModal();
+    });
+
+    upsellCloseBtn.addEventListener('click', closeUpsellModal);
+
+    upsellContinueBtn.addEventListener('click', () => {
+      closeUpsellModal();
+      navigateToCheckoutNow();
+    });
+
+    document.querySelectorAll('.upsell-add-more-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetMode = btn.getAttribute('data-upsell-mode') as OfferingMode | null;
+        closeUpsellModal();
+        if (targetMode) {
+          const modeBtn = document.querySelector(`.offering-mode-btn[data-mode="${targetMode}"]`) as HTMLElement | null;
+          modeBtn?.click();
+          document.getElementById('bundle-selector-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    function openExitModal(href: string) {
+      pendingLeaveHref = href;
+      const subtotal = getCartSubtotal();
+      if (cart.length > 0) {
+        exitModalBody.textContent = `You have ${cart.length} item(s) in your order (GHS ${subtotal.toFixed(2)} subtotal). Want to place your order before leaving?`;
+      } else {
+        exitModalBody.textContent = 'You started picking juices—would you like to finish building your box or pouch pack and place an order before leaving?';
+      }
+      exitModal.classList.remove('hidden');
+      exitModal.classList.add('flex');
+    }
+
+    function closeExitModal() {
+      pendingLeaveHref = null;
+      exitModal.classList.add('hidden');
+      exitModal.classList.remove('flex');
+    }
+
+    exitStayBtn.addEventListener('click', closeExitModal);
+
+    exitConfirmLeaveBtn.addEventListener('click', () => {
+      const targetHref = pendingLeaveHref;
+      closeExitModal();
+      if (targetHref) {
+        navigatingToCheckout = true;
+        window.location.href = targetHref;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (navigatingToCheckout) return;
+      const hasProgress = cart.length > 0 || getActiveGridTotal() > 0;
+      if (!hasProgress) return;
+
+      const link = (e.target as HTMLElement | null)?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!link) return;
+
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+      if (link.target === '_blank') return;
+
+      try {
+        const resolved = new URL(rawHref, window.location.origin);
+        if (resolved.origin !== window.location.origin) return;
+        const destPath = resolved.pathname.replace(/\/+$/, '') || '/';
+        const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (destPath === currentPath || destPath === '/checkout') return;
+
+        e.preventDefault();
+        openExitModal(resolved.href);
+      } catch {
+        // Ignore malformed URLs
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (navigatingToCheckout) return;
+      if (cart.length > 0 || getActiveGridTotal() > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     syncCardBadgesAndLabelsForMode();
     updateAllUI();
   </script>
 </MainLayout>
+
+
