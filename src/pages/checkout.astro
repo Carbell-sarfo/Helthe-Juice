@@ -3,7 +3,6 @@
 export const prerender = false;
 
 import MainLayout from "../layouts/MainLayout.astro";
-import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
 ---
 
 <MainLayout title="Checkout & Secure Payment — Helthe Juice">
@@ -314,6 +313,7 @@ import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransac
         <p class="text-xs text-stone-600 font-medium leading-relaxed">
           Let us assist you on Whatsapp please{" "}
           <a
+            id="checkout-exit-wa-link"
             href="https://wa.link/2pbabd"
             target="_blank"
             rel="noopener noreferrer"
@@ -326,6 +326,7 @@ import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransac
 
       <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
         <a
+          id="checkout-exit-wa-cta"
           href="https://wa.link/2pbabd"
           target="_blank"
           rel="noopener noreferrer"
@@ -354,7 +355,7 @@ import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransac
   <!-- Client Script -->
   <script>
     import { auth, db } from '../lib/firebase';
-    import { collection, addDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
+    import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
     const DEFAULT_TRANSPORTATION_FEE_GHS = 65;
@@ -399,11 +400,42 @@ import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransac
     const exitModal = document.getElementById('checkout-exit-modal')!;
     const exitStayBtn = document.getElementById('checkout-exit-stay-btn')!;
     const exitProceedBtn = document.getElementById('checkout-exit-proceed-btn') as HTMLButtonElement;
+    const exitWaLink = document.getElementById('checkout-exit-wa-link') as HTMLAnchorElement | null;
+    const exitWaCta = document.getElementById('checkout-exit-wa-cta') as HTMLAnchorElement | null;
+
+    function buildWhatsappHelpUrl(): string {
+      const supportNumber = '233547000817';
+      const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement)?.value.trim() || '';
+      const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement)?.value.trim() || '';
+      const customerName = `${firstName} ${lastName}`.trim() || 'Customer';
+      const delDate = deliveryDateInput?.value || 'Not selected';
+
+      const itemsText = Array.isArray(currentConfig?.cart) && currentConfig.cart.length > 0
+        ? currentConfig.cart.map((c: any) => `${c.title}${c.subtitle ? ` (${c.subtitle})` : ''}`).join(' | ')
+        : 'No items selected yet';
+
+      const subtotal = Number(currentConfig?.subtotal) || 0;
+      const totalGhs = (subtotal + activeTransportFeeGhs).toFixed(2);
+
+      const message = [
+        'Hi Helthe Juice, I need help completing my checkout order:',
+        `• Name: ${customerName}`,
+        `• Items: ${itemsText}`,
+        `• Delivery Date: ${delDate}`,
+        `• Total: GHS ${totalGhs}`,
+      ].join('\n');
+
+      return `https://wa.me/${supportNumber}?text=${encodeURIComponent(message)}`;
+    }
 
     function openCheckoutExitModal(targetHref?: string) {
       if (isSubmittingPayment || exitPromptShown) return false;
       exitPromptShown = true;
       pendingNavigationHref = targetHref || null;
+
+      const waUrl = buildWhatsappHelpUrl();
+      if (exitWaLink) exitWaLink.href = waUrl;
+      if (exitWaCta) exitWaCta.href = waUrl;
 
       if (pendingNavigationHref) {
         exitProceedBtn.classList.remove('hidden');
@@ -440,7 +472,7 @@ import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransac
       if (!anchor || isSubmittingPayment || exitPromptShown) return;
 
       const href = anchor.getAttribute('href') || '';
-      if (!href || href.startsWith('#') || href.includes('wa.link') || anchor.target === '_blank') return;
+      if (!href || href.startsWith('#') || href.includes('wa.link') || href.includes('wa.me') || anchor.target === '_blank') return;
 
       try {
         const url = new URL(href, window.location.origin);
