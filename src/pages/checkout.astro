@@ -55,7 +55,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Detected Origin</span>
-                <span id="summary-country-code" class="font-black text-stone-900">GH (+233)</span>
+                <span id="summary-country-code" class="font-black text-stone-900">🇬🇭 GH (+233)</span>
               </div>
               <div class="border-t border-stone-200 pt-2 flex justify-between items-center text-sm">
                 <span class="font-black text-stone-950">Total Billed Today</span>
@@ -109,33 +109,82 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </div>
               </div>
 
-              <!-- Country Code integrated directly into WhatsApp / Phone -->
+              <!-- Country & Flag integrated directly into WhatsApp / Phone (Min 10 digits) -->
               <div>
-                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number *</label>
+                <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">WhatsApp / Phone Number (Min 10 digits) *</label>
                 <div class="flex items-stretch gap-2">
                   <select
                     id="whatsapp-dial-code"
-                    aria-label="WhatsApp country code"
-                    class="px-3 py-2.5 bg-stone-100 border border-stone-200 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-[#1849D6] shrink-0"
+                    aria-label="Country and phone code"
+                    class="px-3 py-2.5 bg-stone-100 border border-stone-200 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-[#1849D6] max-w-[175px] sm:max-w-[205px]"
                   >
-                    <option value="+233|GH" selected>+233 (GH)</option>
-                    <option value="+1|US">+1 (US)</option>
-                    <option value="+44|GB">+44 (GB)</option>
-                    <option value="+234|NG">+234 (NG)</option>
-                    <option value="+1|CA">+1 (CA)</option>
-                    <option value="+49|DE">+49 (DE)</option>
+                    <option value="GH|+233|🇬🇭" selected>🇬🇭 Ghana (+233)</option>
+                    <option value="NG|+234|🇳🇬">🇳🇬 Nigeria (+234)</option>
+                    <option value="GB|+44|🇬🇧">🇬🇧 United Kingdom (+44)</option>
+                    <option value="US|+1|🇺🇸">🇺🇸 United States (+1)</option>
+                    <option value="CA|+1|🇨🇦">🇨🇦 Canada (+1)</option>
+                    <option value="CI|+225|🇨🇮">🇨🇮 Côte d'Ivoire (+225)</option>
+                    <option value="BF|+226|🇧🇫">🇧🇫 Burkina Faso (+226)</option>
+                    <option value="TG|+228|🇹🇬">🇹🇬 Togo (+228)</option>
+                    <option value="BJ|+229|🇧🇯">🇧🇯 Benin (+229)</option>
+                    <option value="SN|+221|🇸🇳">🇸🇳 Senegal (+221)</option>
+                    <option value="LR|+231|🇱🇷">🇱🇷 Liberia (+231)</option>
+                    <option value="SL|+232|🇸🇱">🇸🇱 Sierra Leone (+232)</option>
+                    <option value="GM|+220|🇬🇲">🇬🇲 The Gambia (+220)</option>
+                    <option value="ML|+223|🇲🇱">🇲🇱 Mali (+223)</option>
+                    <option value="GN|+224|🇬🇳">🇬🇳 Guinea (+224)</option>
+                    <option value="CM|+237|🇨🇲">🇨🇲 Cameroon (+237)</option>
+                    <option value="KE|+254|🇰🇪">🇰🇪 Kenya (+254)</option>
+                    <option value="ZA|+27|🇿🇦">🇿🇦 South Africa (+27)</option>
+                    <option value="RW|+250|🇷🇼">🇷🇼 Rwanda (+250)</option>
+                    <option value="UG|+256|🇺🇬">🇺🇬 Uganda (+256)</option>
+                    <option value="TZ|+255|🇹🇿">🇹🇿 Tanzania (+255)</option>
+                    <option value="ET|+251|🇪🇹">🇪🇹 Ethiopia (+251)</option>
+                    <option value="EG|+20|🇪🇬">🇪🇬 Egypt (+20)</option>
+                    <option value="MA|+212|🇲🇦">🇲🇦 Morocco (+212)</option>
+                    <option value="DE|+49|🇩🇪">🇩🇪 Germany (+49)</option>
+                    <option value="FR|+33|🇫🇷">🇫🇷 France (+33)</option>
+                    <option value="IT|+39|🇮🇹">🇮🇹 Italy (+39)</option>
+                    <option value="ES|+34|🇪🇸">🇪🇸 Spain (+34)</option>
+                    <option value="NL|+31|🇳🇱">🇳🇱 Netherlands (+31)</option>
+                    <option value="BE|+32|🇧🇪">🇧🇪 Belgium (+32)</option>
+                    <option value="CH|+41|🇨🇭">🇨🇭 Switzerland (+41)</option>
+                    <option value="SE|+46|🇸🇪">🇸🇪 Sweden (+46)</option>
+                    <option value="NO|+47|🇳🇴">🇳🇴 Norway (+47)</option>
+                    <option value="DK|+45|🇩🇰">🇩🇰 Denmark (+45)</option>
+                    <option value="IE|+353|🇮🇪">🇮🇪 Ireland (+353)</option>
+                    <option value="PT|+351|🇵🇹">🇵🇹 Portugal (+351)</option>
+                    <option value="AT|+43|🇦🇹">🇦🇹 Austria (+43)</option>
+                    <option value="PL|+48|🇵🇱">🇵🇱 Poland (+48)</option>
+                    <option value="AE|+971|🇦🇪">🇦🇪 United Arab Emirates (+971)</option>
+                    <option value="SA|+966|🇸🇦">🇸🇦 Saudi Arabia (+966)</option>
+                    <option value="QA|+974|🇶🇦">🇶🇦 Qatar (+974)</option>
+                    <option value="IN|+91|🇮🇳">🇮🇳 India (+91)</option>
+                    <option value="CN|+86|🇨🇳">🇨🇳 China (+86)</option>
+                    <option value="JP|+81|🇯🇵">🇯🇵 Japan (+81)</option>
+                    <option value="KR|+82|🇰🇷">🇰🇷 South Korea (+82)</option>
+                    <option value="AU|+61|🇦🇺">🇦🇺 Australia (+61)</option>
+                    <option value="NZ|+64|🇳🇿">🇳🇿 New Zealand (+64)</option>
+                    <option value="BR|+55|🇧🇷">🇧🇷 Brazil (+55)</option>
+                    <option value="JM|+1|🇯🇲">🇯🇲 Jamaica (+1)</option>
+                    <option value="TT|+1|🇹🇹">🇹🇹 Trinidad &amp; Tobago (+1)</option>
+                    <option value="BB|+1|🇧🇧">🇧🇧 Barbados (+1)</option>
                   </select>
                   <input
                     id="checkout-phone"
                     type="tel"
                     inputmode="numeric"
                     required
-                    minlength="7"
+                    minlength="10"
                     maxlength="12"
+                    pattern="[0-9]{10,12}"
                     placeholder="024XXXXXXX"
                     class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all"
                   />
                 </div>
+                <p id="phone-validation-hint" class="mt-1 text-[10px] text-stone-400 font-medium">
+                  
+                </p>
               </div>
 
               <div>
@@ -159,8 +208,8 @@ import MainLayout from "../layouts/MainLayout.astro";
                   <input id="recipient-name" placeholder="e.g. Ama Serwaa" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone *</label>
-                  <input id="recipient-phone" type="tel" inputmode="numeric" maxlength="12" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Recipient Phone (Min 10 digits) *</label>
+                  <input id="recipient-phone" type="tel" inputmode="numeric" minlength="10" maxlength="12" pattern="[0-9]{10,12}" placeholder="027XXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
                 </div>
               </div>
 
@@ -252,6 +301,7 @@ import MainLayout from "../layouts/MainLayout.astro";
     import { onAuthStateChanged } from 'firebase/auth';
 
     const DEFAULT_TRANSPORTATION_FEE_GHS = 65;
+    const MIN_WHATSAPP_DIGITS = 10;
 
     let activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
     let isTestOrderMode = false;
@@ -272,11 +322,13 @@ import MainLayout from "../layouts/MainLayout.astro";
     const cityInput = document.getElementById('checkout-city') as HTMLInputElement;
     const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
     const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
+    const phoneValidationHintEl = document.getElementById('phone-validation-hint');
     const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
     const testModeStatusEl = document.getElementById('test-mode-status');
 
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
+    const recipientPhoneInputEl = document.getElementById('recipient-phone') as HTMLInputElement;
     const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
 
     const allergyChips = document.querySelectorAll('.allergy-chip');
@@ -285,29 +337,58 @@ import MainLayout from "../layouts/MainLayout.astro";
     const allergyWarningText = document.getElementById('allergy-warning-text')!;
 
     function parseSelectedPrefix() {
-      const [dialCode = '+233', countryCode = 'GH'] = (dialCodeSelect.value || '+233|GH').split('|');
-      return { dialCode, countryCode };
+      const [countryCode = 'GH', dialCode = '+233', flag = '🇬🇭'] =
+        (dialCodeSelect.value || 'GH|+233|🇬🇭').split('|');
+      return { countryCode, dialCode, flag };
     }
 
+    function updateCountrySummary() {
+      const { countryCode, dialCode, flag } = parseSelectedPrefix();
+      summaryCountryEl.textContent = `${flag} ${countryCode} (${dialCode})`;
+    }
+
+    function sanitizeDigitsOnly(input: HTMLInputElement | null, maxLen = 12) {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const cleaned = input.value.replace(/\D/g, '').slice(0, maxLen);
+        if (input.value !== cleaned) input.value = cleaned;
+
+        if (input === phoneInputEl && phoneValidationHintEl) {
+          if (cleaned.length > 0 && cleaned.length < MIN_WHATSAPP_DIGITS) {
+            phoneValidationHintEl.textContent = `${cleaned.length}/${MIN_WHATSAPP_DIGITS} digits — must be at least ${MIN_WHATSAPP_DIGITS} digits.`;
+            phoneValidationHintEl.className = 'mt-1 text-[10px] text-rose-600 font-bold';
+          } else {
+            phoneValidationHintEl.textContent = `Minimum ${MIN_WHATSAPP_DIGITS} digits required (digits only).`;
+            phoneValidationHintEl.className = 'mt-1 text-[10px] text-stone-400 font-medium';
+          }
+        }
+      });
+    }
+
+    sanitizeDigitsOnly(phoneInputEl, 12);
+    sanitizeDigitsOnly(recipientPhoneInputEl, 12);
+
     function buildFullPhoneAndCountry(rawPhone: string) {
-      const { dialCode, countryCode } = parseSelectedPrefix();
-      let digits = rawPhone.replace(/\D/g, '');
-      if (dialCode === '+233' && digits.startsWith('0') && digits.length === 10) {
-        digits = digits.slice(1);
-      } else if (digits.startsWith('0')) {
-        digits = digits.replace(/^0+/, '');
+      const { countryCode, dialCode, flag } = parseSelectedPrefix();
+      const rawDigits = rawPhone.replace(/\D/g, '');
+      let normalizedSubscriber = rawDigits;
+      if (dialCode === '+233' && rawDigits.startsWith('0') && rawDigits.length === 10) {
+        normalizedSubscriber = rawDigits.slice(1);
+      } else if (rawDigits.startsWith('0')) {
+        normalizedSubscriber = rawDigits.replace(/^0+/, '');
       }
       return {
-        fullPhone: `${dialCode}${digits}`,
+        fullPhone: `${dialCode}${normalizedSubscriber}`,
         countryCode,
-        localDigits: digits,
+        dialCode,
+        flag,
+        digitCount: rawDigits.length,
+        localDigits: normalizedSubscriber,
       };
     }
 
-    dialCodeSelect.addEventListener('change', () => {
-      const { dialCode, countryCode } = parseSelectedPrefix();
-      summaryCountryEl.textContent = `${countryCode} (${dialCode})`;
-    });
+    dialCodeSelect.addEventListener('change', updateCountrySummary);
+    updateCountrySummary();
 
     // Set Calendar Min Date (Next Week)
     const today = new Date();
@@ -441,11 +522,11 @@ import MainLayout from "../layouts/MainLayout.astro";
       if (differentRecipientCheckbox.checked) {
         recipientSection.classList.remove('hidden');
         (document.getElementById('recipient-name') as HTMLInputElement).required = true;
-        (document.getElementById('recipient-phone') as HTMLInputElement).required = true;
+        recipientPhoneInputEl.required = true;
       } else {
         recipientSection.classList.add('hidden');
         (document.getElementById('recipient-name') as HTMLInputElement).required = false;
-        (document.getElementById('recipient-phone') as HTMLInputElement).required = false;
+        recipientPhoneInputEl.required = false;
       }
     });
 
@@ -474,7 +555,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             if (lastNameInput && !lastNameInput.value) lastNameInput.value = parts.slice(1).join(' ') || parts[0] || '';
           }
           if (profile.phone && !phoneInputEl.value) {
-            const cleaned = String(profile.phone).replace(/^\+233/, '0');
+            const cleaned = String(profile.phone).replace(/^\+233/, '0').replace(/\D/g, '').slice(0, 12);
             phoneInputEl.value = cleaned;
           }
           if (addressInput && !addressInput.value) addressInput.value = profile.address || '';
@@ -519,7 +600,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     }
 
     if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-      // Allow jumping straight into the GHS 1.00 test even if arriving without a cart in sessionStorage
       currentConfig = {
         category: 'empty',
         subtotal: 0,
@@ -568,11 +648,15 @@ import MainLayout from "../layouts/MainLayout.astro";
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
       const buyerName = `${firstName} ${lastName}`.trim();
-      const rawPhone = phoneInputEl.value.trim();
+      const rawPhone = phoneInputEl.value.replace(/\D/g, '');
+      phoneInputEl.value = rawPhone;
 
       if (!firstName || !lastName) return alert('Please enter both your first and last name.');
-      const { fullPhone, countryCode, localDigits } = buildFullPhoneAndCountry(rawPhone);
-      if (localDigits.length < 7) return alert('Enter a valid WhatsApp / phone number.');
+      if (rawPhone.length < MIN_WHATSAPP_DIGITS) {
+        return alert(`WhatsApp / phone number must be at least ${MIN_WHATSAPP_DIGITS} digits.`);
+      }
+
+      const { fullPhone, countryCode, flag } = buildFullPhoneAndCountry(rawPhone);
 
       const email = (document.getElementById('checkout-email') as HTMLInputElement).value.trim();
       const city = cityInput.value.trim() || 'Accra';
@@ -583,7 +667,13 @@ import MainLayout from "../layouts/MainLayout.astro";
 
       const isDifferent = differentRecipientCheckbox.checked;
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
-      const recipientPhoneRaw = isDifferent ? (document.getElementById('recipient-phone') as HTMLInputElement).value.trim() : rawPhone;
+      const recipientPhoneRaw = isDifferent ? recipientPhoneInputEl.value.replace(/\D/g, '') : rawPhone;
+      if (isDifferent) recipientPhoneInputEl.value = recipientPhoneRaw;
+
+      if (isDifferent && recipientPhoneRaw.length < MIN_WHATSAPP_DIGITS) {
+        return alert(`Recipient phone number must be at least ${MIN_WHATSAPP_DIGITS} digits.`);
+      }
+
       const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
 
       const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
@@ -644,6 +734,7 @@ import MainLayout from "../layouts/MainLayout.astro";
               : 'Multi-Item Order',
           category: currentConfig.category || 'multi',
           countryCode,
+          countryFlag: flag,
           transportationFeeGhs: activeTransportFeeGhs,
           subtotalGhs: itemsSubtotalGhs,
           cart: currentConfig.cart,
@@ -651,9 +742,9 @@ import MainLayout from "../layouts/MainLayout.astro";
           frequency: null,
           planCode: null,
           userId: currentUser?.uid || null,
-          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode },
+          buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode, countryFlag: flag },
           recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
-          delivery: { scheduledDate, city, countryCode, address, locationPin, notes: allergies },
+          delivery: { scheduledDate, city, countryCode, countryFlag: flag, address, locationPin, notes: allergies },
           items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
           total: amountInPesewas,
           paymentStatus: 'pending',
