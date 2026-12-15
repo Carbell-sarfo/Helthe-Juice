@@ -1,3 +1,4 @@
+
 ---
 // src/pages/admin/kitchen.astro
 export const prerender = false;
@@ -13,10 +14,11 @@ import '../../styles/global.css';
   <body class="bg-stone-950 font-sans min-h-screen text-stone-100 selection:bg-emerald-500 selection:text-white pb-20">
 
     <!-- Top Navigation Bar -->
-    <header class="bg-stone-900 border-b border-stone-800 sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="px-3 py-1 bg-emerald-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Kitchen & Production</span>
+    <header class="bg-stone-900 border-b border-stone-800 sticky top-0 z-30 px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="px-3 py-1 bg-emerald-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Kitchen &amp; Production</span>
         <h1 class="text-lg font-black tracking-tight text-white">Helthe Juice Batch Station</h1>
+        <span id="kitchen-batch-badge" class="px-2.5 py-0.5 bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full text-[10px] font-black uppercase">Batch: Current</span>
       </div>
       <div class="flex items-center gap-4">
         <span id="live-clock" class="text-xs font-mono font-bold text-stone-400"></span>
@@ -32,8 +34,8 @@ import '../../styles/global.css';
       <section class="bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800 pb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-black text-white tracking-tight">Today's Production Batch Totals</h2>
-            <p class="text-xs text-stone-400">Total units required across all active, pending customer orders:</p>
+            <h2 class="text-base sm:text-lg font-black text-white tracking-tight">Current Batch Production Totals</h2>
+            <p class="text-xs text-stone-400">Total units required across active orders in the current weekly batch:</p>
           </div>
           <span id="total-units-badge" class="px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-800 rounded-full text-xs font-black w-fit">0 Units Total</span>
         </div>
@@ -60,7 +62,7 @@ import '../../styles/global.css';
     <!-- Kitchen Client Script -->
     <script>
       import { db } from '../../lib/firebase';
-      import { collection, query, where, orderBy, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+      import { collection, query, where, orderBy, onSnapshot, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
       // Live Clock
       setInterval(() => {
@@ -72,18 +74,38 @@ import '../../styles/global.css';
       const ticketsGrid = document.getElementById('kitchen-tickets-grid')!;
       const ticketCountEl = document.getElementById('ticket-count')!;
       const totalUnitsBadge = document.getElementById('total-units-badge')!;
+      const kitchenBatchBadge = document.getElementById('kitchen-batch-badge')!;
 
-      // Listen to active orders
+      let activeBatchId = '';
+      let latestDocs: any[] = [];
+
+      onSnapshot(doc(db, 'config', 'batch'), (snap) => {
+        if (snap.exists()) {
+          activeBatchId = String(snap.data()?.activeBatchId || '');
+          kitchenBatchBadge.textContent = activeBatchId ? `Batch: ${activeBatchId}` : 'Batch: Current';
+        }
+        renderKitchenView();
+      });
+
       const q = query(
-        collection(db, 'orders'), 
-        where('status', 'in', ['paid', 'processing', 'pending']),
+        collection(db, 'orders'),
+        where('status', 'in', ['paid', 'processing', 'pending', 'confirmed']),
         orderBy('createdAt', 'desc')
       );
 
       onSnapshot(q, (snap) => {
-        ticketCountEl.textContent = String(snap.size);
+        latestDocs = snap.docs.filter((d) => {
+          const order = d.data();
+          if (!activeBatchId || !order.batchWeekId) return true;
+          return order.batchWeekId === activeBatchId;
+        });
+        renderKitchenView();
+      });
 
-        if (snap.empty) {
+      function renderKitchenView() {
+        ticketCountEl.textContent = String(latestDocs.length);
+
+        if (latestDocs.length === 0) {
           ticketsGrid.innerHTML = `
             <div class="col-span-full text-center py-20 bg-stone-900/50 rounded-3xl border border-stone-800 space-y-2">
               <p class="text-xs text-stone-400 font-bold">No active orders in the kitchen queue right now.</p>
@@ -99,26 +121,29 @@ import '../../styles/global.css';
         let totalUnitsCount = 0;
         let ticketsHTML = '';
 
-        snap.forEach((d) => {
+        latestDocs.forEach((d) => {
           const order = d.data();
           const orderId = order.orderCode || d.id.slice(-6).toUpperCase();
           const customerName = order.buyer?.name || order.customer?.name || 'Valued Customer';
           const customerPhone = order.buyer?.phone || order.customer?.phone || '';
           const scheduledDate = order.delivery?.scheduledDate || 'Next Batch';
           const deliveryAddress = order.delivery?.address || 'Accra';
-          const notes = order.delivery?.notes || '';
-          
-          // Check for allergy keywords
-          const hasAllergyWarning = notes.toLowerCase().includes('sensitive') || notes.toLowerCase().includes('allergy') || notes.length > 0;
+          const notes = [order.delivery?.comments, order.delivery?.notes].filter(Boolean).join(' · ');
+
+          const optedInTransport = Boolean(order.transport?.optedInFlat85 || order.transport?.option === 'flat_85' || Number(order.transportationFeeGhs || 0) >= 85);
+          const transportLabel = optedInTransport ? 'Transport: GHS 85 Paid' : 'Transport: Charge After Production';
+
+          const hasAllergyWarning = notes.length > 0;
 
           let itemsListHTML = '';
           (order.items || []).forEach((item: any) => {
-            batchTotals[item.name] = (batchTotals[item.name] || 0) + item.qty;
-            totalUnitsCount += item.qty;
+            const qty = Number(item.qty || 1);
+            batchTotals[item.name] = (batchTotals[item.name] || 0) + qty;
+            totalUnitsCount += qty;
             itemsListHTML += `
               <li class="flex justify-between items-center py-1.5 border-b border-stone-800/60 text-xs">
                 <span class="font-bold text-stone-200">${item.name}</span>
-                <span class="px-2.5 py-0.5 bg-emerald-950 text-emerald-300 rounded-lg font-black">${item.qty}×</span>
+                <span class="px-2.5 py-0.5 bg-emerald-950 text-emerald-300 rounded-lg font-black">${qty}×</span>
               </li>
             `;
           });
@@ -140,11 +165,14 @@ import '../../styles/global.css';
                 <div class="space-y-1 text-xs">
                   <p class="font-black text-white">${customerName} <span class="text-stone-400 font-normal">(${customerPhone})</span></p>
                   <p class="text-stone-400 text-[11px] truncate">📍 ${deliveryAddress}</p>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${optedInTransport ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-amber-950 text-amber-300 border border-amber-700'}">
+                    ${transportLabel}
+                  </span>
                 </div>
 
                 ${hasAllergyWarning ? `
                   <div class="p-3 bg-amber-950/60 border border-amber-600/60 rounded-2xl text-amber-200 text-xs space-y-1">
-                    <span class="font-black flex items-center gap-1.5">⚠️ ALLERGY / SENSITIVITY ALERT</span>
+                    <span class="font-black flex items-center gap-1.5">⚠️ ALLERGY / COMMENTS ALERT</span>
                     <p class="text-[11px] font-medium leading-relaxed">${notes}</p>
                   </div>
                 ` : ''}
@@ -159,7 +187,7 @@ import '../../styles/global.css';
 
               <div class="pt-2 border-t border-stone-800 flex items-center gap-2">
                 <button type="button" class="fulfill-order-btn flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl text-xs transition-all shadow-md cursor-pointer" data-id="${d.id}">
-                  ✓ Mark Packed & Fulfilled
+                  ✓ Mark Packed &amp; Fulfilled
                 </button>
               </div>
 
@@ -170,7 +198,6 @@ import '../../styles/global.css';
         ticketsGrid.innerHTML = ticketsHTML;
         totalUnitsBadge.textContent = `${totalUnitsCount} Units Total`;
 
-        // Render Batch Totals
         batchTotalsEl.innerHTML = Object.entries(batchTotals).map(([name, qty]) => `
           <div class="bg-stone-950 border border-stone-800 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
             <span class="font-bold text-stone-200 text-xs line-clamp-1">${name}</span>
@@ -178,20 +205,22 @@ import '../../styles/global.css';
           </div>
         `).join('');
 
-        // Attach Fulfillment Click Handlers
         document.querySelectorAll('.fulfill-order-btn').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             const docId = (e.currentTarget as HTMLElement).getAttribute('data-id');
             if (!docId) return;
             try {
-              await updateDoc(doc(db, 'orders', docId), { status: 'fulfilled' });
+              await updateDoc(doc(db, 'orders', docId), {
+                status: 'fulfilled',
+                fulfilledAt: serverTimestamp(),
+              });
             } catch (err) {
               console.error('Error updating order status:', err);
               alert('Failed to update order status.');
             }
           });
         });
-      });
+      }
     </script>
   </body>
 </html>
