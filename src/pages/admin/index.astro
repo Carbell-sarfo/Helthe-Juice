@@ -17,7 +17,7 @@ import '../../styles/global.css';
       <div class="text-center space-y-1.5">
         <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-black uppercase tracking-wider">Restricted Access</span>
         <h1 class="text-2xl font-black text-stone-950 tracking-tight pt-2">Admin Portal</h1>
-        <p class="text-xs text-stone-500 font-medium">Sign in to manage flavors and weekly production batches</p>
+        <p class="text-xs text-stone-500 font-medium">Sign in to manage orders and weekly production batches</p>
       </div>
       
       <form id="login-form" class="space-y-4">
@@ -46,11 +46,15 @@ import '../../styles/global.css';
             <h1 class="text-lg sm:text-xl font-black tracking-tight text-stone-950">Helthe Juice Management</h1>
             <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-black uppercase tracking-wider">Live</span>
             <span id="active-batch-badge" class="px-2.5 py-0.5 bg-amber-100 text-amber-900 rounded-full text-[10px] font-black uppercase tracking-wider">Batch: Loading...</span>
+            <span id="order-counter-badge" class="px-2.5 py-0.5 bg-blue-100 text-blue-900 rounded-full text-[10px] font-black uppercase tracking-wider">Next Ref: W0001</span>
           </div>
           <p class="text-xs text-stone-500 font-medium">Make-to-Order Pre-Order Dashboard &amp; Weekly Batch Production System</p>
         </div>
         
         <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+          <button type="button" id="reset-order-ref-btn" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-2xl text-xs font-black transition-all cursor-pointer">
+            # Reset Ref (0001)
+          </button>
           <button type="button" id="reset-weekly-batch-btn" class="px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-2xl text-xs font-black transition-all cursor-pointer">
             ↻ Reset Weekly Batch
           </button>
@@ -65,141 +69,157 @@ import '../../styles/global.css';
 
       <!-- Batch Production Aggregator Card -->
       <div class="bg-gradient-to-br from-amber-50/80 via-orange-50/50 to-amber-100/40 border border-amber-200/70 p-6 sm:p-8 rounded-3xl shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="space-y-1">
             <span class="px-3 py-1 bg-amber-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Weekly Batching</span>
-            <h2 class="text-base sm:text-lg font-black text-stone-950 mt-1">Upcoming Juicing Production List</h2>
-            <p class="text-xs text-stone-600 font-medium">Total units required for the current weekly batch across active orders:</p>
+            <h2 id="batch-prep-heading" class="text-base sm:text-lg font-black text-stone-950 mt-1">Upcoming Juicing Production List</h2>
+            <p class="text-xs text-stone-600 font-medium">Total units required for the selected delivery week across active orders:</p>
           </div>
-          <span id="batch-reset-meta" class="text-[11px] font-bold text-amber-900/80"></span>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="delivery-week-filter" class="text-[10px] font-black uppercase text-amber-950">Delivery Week:</label>
+            <select
+              id="delivery-week-filter"
+              class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-amber-600"
+            >
+              <option value="ALL">All Delivery Weeks</option>
+            </select>
+            <button
+              type="button"
+              id="toggle-week-sort-btn"
+              class="px-3 py-2 bg-white hover:bg-amber-50 border border-amber-300 rounded-xl text-xs font-black text-stone-900 transition-all cursor-pointer"
+            >
+              Sort: Earliest Week ↑
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-amber-900/80">
+          <span id="batch-week-summary"></span>
+          <span id="batch-reset-meta"></span>
         </div>
         <div id="batch-prep-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-2">
           <p class="text-xs text-stone-400 font-medium col-span-full">Loading batch requirements...</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Left: Product / Flavor Form -->
-        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-5 h-fit">
-          <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-            <h2 id="form-title" class="text-sm font-black text-stone-950 uppercase tracking-wider">Add New Flavor</h2>
-            <button type="button" id="cancel-edit" hidden class="text-xs text-rose-600 font-bold hover:underline cursor-pointer">Cancel Edit</button>
+      <!-- Orders Ledger List -->
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div>
+            <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">
+              Customer Pre-Orders Ledger (<span id="visible-orders-count" class="text-[#1849D6]">0</span> of <span id="total-orders-count" class="text-stone-700">0</span>)
+            </h2>
+            <p id="ledger-week-label" class="text-[11px] font-bold text-stone-500 mt-0.5">Sorted by delivery week</p>
           </div>
 
-          <form id="product-form" class="space-y-4">
-            <input type="hidden" name="id" />
-            
-            <div>
-              <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider mb-1.5">Juice Name</label>
-              <input name="name" placeholder="e.g. Pineapple Ginger" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all" />
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider mb-1.5">Fruits (comma separated)</label>
-              <input name="fruits" placeholder="pineapple, ginger" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider mb-1.5">Price (GHS)</label>
-                <input name="price" type="number" step="0.50" min="0" value="15.00" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider mb-1.5">Volume</label>
-                <input name="volume" value="350ml" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-black text-stone-700 uppercase tracking-wider mb-1.5">Product Image</label>
-              <input name="image" type="file" accept="image/*" class="w-full text-xs text-stone-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 transition-all cursor-pointer" />
-            </div>
-
-            <div class="flex items-center gap-2.5 pt-2">
-              <input name="active" type="checkbox" id="active" checked class="w-4 h-4 text-emerald-600 rounded border-stone-300 focus:ring-emerald-500 cursor-pointer" />
-              <label for="active" class="text-xs font-bold text-stone-700 cursor-pointer">Visible on live menu</label>
-            </div>
-
-            <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-xs transition-all shadow-lg shadow-emerald-600/20 cursor-pointer">
-              Save Flavor
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="orders-show-limit" class="text-[10px] font-black uppercase text-stone-500">Show:</label>
+            <select
+              id="orders-show-limit"
+              class="px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-[#1849D6]"
+            >
+              <option value="15" selected>Latest 15</option>
+              <option value="30">Latest 30</option>
+              <option value="50">Latest 50</option>
+              <option value="100">Latest 100</option>
+              <option value="ALL">All Past Orders</option>
+            </select>
+            <button
+              type="button"
+              id="toggle-show-more-orders-btn"
+              class="hidden px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-black transition-all cursor-pointer"
+            >
+              Show More ▼
             </button>
-          </form>
+          </div>
         </div>
 
-        <!-- Right: Menu Flavors & Orders Management -->
-        <div class="lg:col-span-2 space-y-8">
-          
-          <!-- Menu Flavors Catalog List -->
-          <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-              <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">Active Menu Flavors (<span id="product-count" class="text-emerald-600">0</span>)</h2>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs min-w-[500px]">
-                <thead>
-                  <tr class="border-b border-stone-100 text-stone-400 uppercase font-black tracking-wider text-[10px]">
-                    <th class="pb-3">Flavor</th>
-                    <th class="pb-3">Price</th>
-                    <th class="pb-3">Status</th>
-                    <th class="pb-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="product-list" class="divide-y divide-stone-100/80">
-                  <!-- Injected via client script -->
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[820px]">
+            <thead>
+              <tr class="border-b border-stone-100 text-stone-400 uppercase font-black tracking-wider text-[10px]">
+                <th class="pb-3">Order &amp; Delivery Week</th>
+                <th class="pb-3">Customer (WhatsApp)</th>
+                <th class="pb-3">Items &amp; Notes</th>
+                <th class="pb-3">Transport</th>
+                <th class="pb-3">Total &amp; SMS</th>
+                <th class="pb-3">Status</th>
+                <th class="pb-3 text-right">Details &amp; Actions</th>
+              </tr>
+            </thead>
+            <tbody id="order-list" class="divide-y divide-stone-100/80">
+              <!-- Injected via client script -->
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-          <!-- Orders Ledger List -->
-          <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-              <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">Customer Pre-Orders Ledger</h2>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs min-w-[780px]">
-                <thead>
-                  <tr class="border-b border-stone-100 text-stone-400 uppercase font-black tracking-wider text-[10px]">
-                    <th class="pb-3">Order &amp; Date</th>
-                    <th class="pb-3">Customer (WhatsApp)</th>
-                    <th class="pb-3">Items &amp; Notes</th>
-                    <th class="pb-3">Transport</th>
-                    <th class="pb-3">Total &amp; SMS</th>
-                    <th class="pb-3">Status</th>
-                    <th class="pb-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="order-list" class="divide-y divide-stone-100/80">
-                  <!-- Injected via client script -->
-                </tbody>
-              </table>
-            </div>
+      <!-- Users Directory & Search -->
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+          <div>
+            <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">
+              Customers / Users Search (<span id="users-count" class="text-emerald-600">0</span>)
+            </h2>
+            <p id="users-source-hint" class="text-[11px] text-stone-500 font-medium mt-0.5">Search by name, allergies, phone, or email.</p>
           </div>
-
+          <input
+            type="search"
+            id="user-search-input"
+            placeholder="Search name, allergies, phone, email..."
+            class="w-full sm:w-72 px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-all"
+          />
         </div>
 
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[640px]">
+            <thead>
+              <tr class="border-b border-stone-100 text-stone-400 uppercase font-black tracking-wider text-[10px]">
+                <th class="pb-3">Customer</th>
+                <th class="pb-3">Contact</th>
+                <th class="pb-3">Allergies</th>
+                <th class="pb-3">Delivery Address</th>
+              </tr>
+            </thead>
+            <tbody id="users-list" class="divide-y divide-stone-100/80">
+              <tr>
+                <td colspan="4" class="py-4 text-xs text-stone-400 font-medium">Loading users...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
 
     <!-- Admin Client Script Logic -->
     <script>
-      import { auth, db, storage } from '../../lib/firebase';
+      import { auth, db } from '../../lib/firebase';
       import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
       import {
-        collection, doc, addDoc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs,
+        collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs,
       } from 'firebase/firestore';
-      import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
       const $ = (id: string) => document.getElementById(id)!;
-      const form = $('product-form') as HTMLFormElement;
-      let products: Record<string, any> = {};
       let unsubscribers: Array<() => void> = [];
       let latestOrdersDocs: any[] = [];
+      let directUsersList: Array<{ id: string; data: any }> = [];
+      let usersPermissionBlocked = false;
       let currentActiveBatchId = '';
+      let nextOrderSequence = 1;
+      let selectedDeliveryWeek = 'ALL';
+      let sortWeeksAscending = true;
+      let ordersDisplayLimit = 15;
+      const expandedOrderIds = new Set<string>();
 
       function normalizeDigits(raw: unknown): string {
         return String(raw || '').replace(/\D/g, '');
+      }
+
+      function escapeHtml(raw: unknown): string {
+        return String(raw ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function computeDefaultWeekId(date = new Date()): string {
@@ -209,6 +229,39 @@ import '../../styles/global.css';
         const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
         const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
         return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      }
+
+      function parseOrderDate(order: any): Date | null {
+        const rawScheduled = order?.delivery?.scheduledDate;
+        if (typeof rawScheduled === 'string' && rawScheduled.trim()) {
+          const match = rawScheduled.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (match) {
+            return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+          }
+          const parsed = new Date(rawScheduled);
+          if (!Number.isNaN(parsed.getTime())) return parsed;
+        }
+        if (order?.createdAt?.toDate) {
+          return order.createdAt.toDate();
+        }
+        return null;
+      }
+
+      function getDeliveryWeekInfo(order: any): { weekId: string; label: string; sortKey: number } {
+        const dt = parseOrderDate(order);
+        if (!dt) {
+          return { weekId: 'UNSCHEDULED', label: 'Unscheduled', sortKey: Number.MAX_SAFE_INTEGER };
+        }
+        const weekId = computeDefaultWeekId(dt);
+        const dayOfWeek = dt.getDay() || 7;
+        const monday = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - (dayOfWeek - 1), 12, 0, 0);
+        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6, 12, 0, 0);
+        const fmt = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return {
+          weekId,
+          label: `${weekId} (${fmt(monday)} – ${fmt(sunday)})`,
+          sortKey: monday.getTime(),
+        };
       }
 
       // Login handler
@@ -229,7 +282,9 @@ import '../../styles/global.css';
       onAuthStateChanged(auth, async (user) => {
         unsubscribers.forEach((u) => u());
         unsubscribers = [];
-        
+        usersPermissionBlocked = false;
+        directUsersList = [];
+
         if (!user) {
           $('login').hidden = false;
           $('panel').hidden = true;
@@ -246,8 +301,50 @@ import '../../styles/global.css';
         $('login').hidden = true;
         $('panel').hidden = false;
         listenToBatchConfig();
-        listenToProducts();
+        listenToOrderCounter();
         listenToOrders();
+        listenToUsers();
+      });
+
+      function listenToOrderCounter() {
+        const counterRef = doc(db, 'config', 'orderCounter');
+        unsubscribers.push(onSnapshot(counterRef, async (snap) => {
+          if (!snap.exists()) {
+            nextOrderSequence = 1;
+            await setDoc(counterRef, {
+              nextNumber: 1,
+              prefix: 'W',
+              updatedAt: serverTimestamp(),
+            }, { merge: true });
+          } else {
+            const parsed = Number(snap.data()?.nextNumber);
+            nextOrderSequence = Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 1;
+          }
+          $('order-counter-badge').textContent = `Next Ref: W${String(nextOrderSequence).padStart(4, '0')}`;
+        }));
+      }
+
+      $('reset-order-ref-btn').addEventListener('click', async () => {
+        const confirmed = confirm(
+          'Reset order reference counter so the next order starts at 0001 (W0001)?\n\nExisting orders in the ledger will keep their original references.'
+        );
+        if (!confirmed) return;
+
+        try {
+          await setDoc(doc(db, 'config', 'orderCounter'), {
+            nextNumber: 1,
+            prefix: 'W',
+            resetAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          }, { merge: true });
+
+          nextOrderSequence = 1;
+          $('order-counter-badge').textContent = 'Next Ref: W0001';
+          alert('Order reference counter reset to 0001 (next order will be W0001).');
+        } catch (err) {
+          console.error('Error resetting order reference:', err);
+          alert('Failed to reset order reference counter.');
+        }
       });
 
       function listenToBatchConfig() {
@@ -267,7 +364,7 @@ import '../../styles/global.css';
             $('batch-reset-meta').textContent = resetTime ? `Last reset: ${resetTime}` : '';
           }
           $('active-batch-badge').textContent = `Batch: ${currentActiveBatchId}`;
-          renderBatchSummary();
+          renderOrdersAndBatch();
         }));
       }
 
@@ -308,122 +405,382 @@ import '../../styles/global.css';
         }
       });
 
-      // Products real-time listener
-      function listenToProducts() {
-        const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
-        unsubscribers.push(onSnapshot(q, (snap) => {
-          products = {};
-          const list = $('product-list');
-          list.innerHTML = '';
-          $('product-count').textContent = String(snap.size);
+      function extractOrderPrepUnits(order: any): Array<{ label: string; qty: number }> {
+        const results: Array<{ label: string; qty: number }> = [];
+        if (Array.isArray(order.cart) && order.cart.length > 0) {
+          order.cart.forEach((bundle: any) => {
+            const bundleFormat = bundle.category === 'pouches'
+              ? '1.5L Pouch'
+              : bundle.category === 'gallons'
+                ? '5L Gallon'
+                : bundle.category === 'events'
+                  ? 'Event Bottle'
+                  : '350ml Bottle';
 
-          snap.forEach((d) => {
-            const p = d.data();
-            products[d.id] = p;
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-stone-50/60 transition-colors';
-            tr.innerHTML = `
-              <td class="py-3.5 font-bold text-stone-900 flex items-center gap-3">
-                ${p.imageUrl ? `<img src="${p.imageUrl}" class="w-9 h-9 rounded-xl object-cover border border-stone-200" />` : '<div class="w-9 h-9 rounded-xl bg-stone-100 flex items-center justify-center text-[10px] text-stone-400 font-bold">Juice</div>'}
-                <span>${p.name}</span>
-              </td>
-              <td class="py-3.5 font-extrabold text-stone-900">GHS ${(p.price / 100).toFixed(2)}</td>
-              <td class="py-3.5">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${p.active ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/60' : 'bg-stone-100 text-stone-500'}">
-                  ${p.active ? 'Active' : 'Hidden'}
-                </span>
-              </td>
-              <td class="py-3.5 text-right">
-                <button type="button" class="edit-btn px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl font-black text-xs transition-all cursor-pointer" data-id="${d.id}">Edit</button>
-              </td>
-            `;
-            tr.querySelector('.edit-btn')!.addEventListener('click', () => startEdit(d.id));
-            list.append(tr);
+            if (Array.isArray(bundle.items) && bundle.items.length > 0) {
+              bundle.items.forEach((flavorItem: any) => {
+                const qty = Number(flavorItem.qty || 1);
+                if (flavorItem.name && qty > 0) {
+                  results.push({ label: `${flavorItem.name} (${bundleFormat})`, qty });
+                }
+              });
+            } else if (bundle.title) {
+              results.push({ label: String(bundle.title), qty: Number(bundle.unitCount || 1) });
+            }
           });
-        }));
+          if (results.length > 0) return results;
+        }
+
+        (order.items || []).forEach((item: any) => {
+          const qty = Number(item.qty || 1);
+          if (item.name && qty > 0) {
+            results.push({ label: String(item.name), qty });
+          }
+        });
+        return results;
       }
 
-      function renderBatchSummary() {
+      function syncDeliveryWeekOptions(enrichedOrders: Array<{ docSnap: any; order: any; week: { weekId: string; label: string; sortKey: number } }>) {
+        const weekSelect = $('delivery-week-filter') as HTMLSelectElement;
+        const uniqueWeeks = new Map<string, { weekId: string; label: string; sortKey: number }>();
+
+        enrichedOrders.forEach(({ week }) => {
+          if (!uniqueWeeks.has(week.weekId)) {
+            uniqueWeeks.set(week.weekId, week);
+          }
+        });
+
+        const sortedWeeks = Array.from(uniqueWeeks.values()).sort((a, b) =>
+          sortWeeksAscending ? a.sortKey - b.sortKey : b.sortKey - a.sortKey
+        );
+
+        if (selectedDeliveryWeek !== 'ALL' && !uniqueWeeks.has(selectedDeliveryWeek)) {
+          selectedDeliveryWeek = 'ALL';
+        }
+
+        weekSelect.innerHTML = `<option value="ALL">All Delivery Weeks (${sortedWeeks.length})</option>` +
+          sortedWeeks.map(w => `<option value="${escapeHtml(w.weekId)}" ${w.weekId === selectedDeliveryWeek ? 'selected' : ''}>${escapeHtml(w.label)}</option>`).join('');
+      }
+
+      function renderBatchSummary(filteredOrders: Array<{ docSnap: any; order: any; week: { weekId: string; label: string; sortKey: number } }>) {
         const batchTotals: Record<string, number> = {};
-        latestOrdersDocs.forEach((docSnap) => {
-          const order = docSnap.data();
+        let activeOrderCount = 0;
+
+        filteredOrders.forEach(({ order }) => {
           const st = String(order.status || '').toLowerCase();
           if (!['paid', 'processing', 'pending', 'confirmed'].includes(st)) return;
-          if (currentActiveBatchId && order.batchWeekId && order.batchWeekId !== currentActiveBatchId) return;
+          activeOrderCount++;
 
-          (order.items || []).forEach((item: any) => {
-            const qty = Number(item.qty || 1);
-            batchTotals[item.name] = (batchTotals[item.name] || 0) + qty;
+          extractOrderPrepUnits(order).forEach(({ label, qty }) => {
+            batchTotals[label] = (batchTotals[label] || 0) + qty;
           });
         });
 
+        const weekLabelText = selectedDeliveryWeek === 'ALL'
+          ? 'All Delivery Weeks'
+          : `Delivery Week ${selectedDeliveryWeek}`;
+
+        $('batch-prep-heading').textContent = `Upcoming Juicing Production List · ${weekLabelText}`;
+        $('batch-week-summary').textContent = `${activeOrderCount} active order(s) in ${weekLabelText}`;
+
         const prepListEl = $('batch-prep-list');
         if (Object.keys(batchTotals).length === 0) {
-          prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No active pre-orders in batch ${currentActiveBatchId || 'current'} right now.</p>`;
+          prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No active pre-orders for ${escapeHtml(weekLabelText)} right now.</p>`;
           return;
         }
 
-        prepListEl.innerHTML = Object.entries(batchTotals).map(([name, qty]) => `
-          <div class="bg-white/90 border border-amber-200/80 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
-            <span class="font-bold text-stone-900 text-xs line-clamp-1">${name}</span>
-            <span class="px-2.5 py-1 bg-amber-600 text-white rounded-xl font-black text-xs w-fit">${qty} units</span>
-          </div>
-        `).join('');
+        prepListEl.innerHTML = Object.entries(batchTotals)
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, qty]) => `
+            <div class="bg-white/90 border border-amber-200/80 p-3.5 rounded-2xl flex flex-col justify-between shadow-xs space-y-2">
+              <span class="font-bold text-stone-900 text-xs line-clamp-2">${escapeHtml(name)}</span>
+              <span class="px-2.5 py-1 bg-amber-600 text-white rounded-xl font-black text-xs w-fit">${qty} units</span>
+            </div>
+          `).join('');
       }
 
-      function startEdit(id: string) {
-        const p = products[id];
-        (form.elements.namedItem('id') as HTMLInputElement).value = id;
-        (form.elements.namedItem('name') as HTMLInputElement).value = p.name;
-        (form.elements.namedItem('fruits') as HTMLInputElement).value = (p.fruits || []).join(', ');
-        (form.elements.namedItem('price') as HTMLInputElement).value = (p.price / 100).toFixed(2);
-        (form.elements.namedItem('volume') as HTMLInputElement).value = p.volume || '350ml';
-        (form.elements.namedItem('active') as HTMLInputElement).checked = p.active;
-        $('form-title').textContent = `Edit ${p.name}`;
-        $('cancel-edit').hidden = false;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      function buildOrderDetailPanelHtml(o: any, docId: string): string {
+        const buyerName = o.buyer?.name || o.customer?.name || 'Customer';
+        const buyerEmail = o.buyer?.email || o.customer?.email || '—';
+        const buyerPhone = o.buyer?.phone || o.customer?.phone || '—';
+        const countryLabel = [o.countryFlag, o.countryCode].filter(Boolean).join(' ') || 'GH';
 
-      function resetForm() {
-        form.reset();
-        (form.elements.namedItem('id') as HTMLInputElement).value = '';
-        $('form-title').textContent = 'Add New Flavor';
-        $('cancel-edit').hidden = true;
-      }
-      $('cancel-edit').addEventListener('click', resetForm);
+        const recipientBlock = o.recipient?.isDifferentPerson
+          ? `${escapeHtml(o.recipient?.name || 'Recipient')} (${escapeHtml(o.recipient?.phone || 'No phone')})`
+          : `Same as buyer (${escapeHtml(buyerName)})`;
 
-      // Product Form submission handler
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const f = new FormData(form);
-          const id = String(f.get('id') || '');
-          const data: Record<string, any> = {
-            name: String(f.get('name')).trim(),
-            fruits: String(f.get('fruits')).split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-            price: Math.round(Number(f.get('price')) * 100),
-            volume: String(f.get('volume')).trim() || '350ml',
-            active: f.get('active') === 'on',
-          };
+        let bundlesHtml = '';
+        if (Array.isArray(o.cart) && o.cart.length > 0) {
+          bundlesHtml = o.cart.map((bundle: any, bIdx: number) => {
+            const subItems = Array.isArray(bundle.items) && bundle.items.length > 0
+              ? `<ul class="mt-1.5 pl-3 list-disc space-y-0.5 text-[11px] text-stone-700">${bundle.items.map((fi: any) =>
+                  `<li><span class="font-black text-stone-900">${Number(fi.qty || 1)}×</span> ${escapeHtml(fi.name)}${fi.isCustom ? ' <span class="px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 text-[9px] font-black">Custom</span>' : ''}</li>`
+                ).join('')}</ul>`
+              : `<p class="text-[11px] text-stone-600 mt-1">${escapeHtml(bundle.subtitle || '')}</p>`;
 
-          const file = f.get('image');
-          if (file && (file as File).size > 0) {
-            const imgRef = ref(storage, `products/${Date.now()}-${(file as File).name}`);
-            await uploadBytes(imgRef, file as File);
-            data.imageUrl = await getDownloadURL(imgRef);
-          }
-
-          if (id) {
-            await updateDoc(doc(db, 'products', id), data);
-          } else {
-            await addDoc(collection(db, 'products'), { ...data, createdAt: serverTimestamp() });
-          }
-          resetForm();
-          alert('Flavor saved successfully!');
-        } catch (err) {
-          console.error('Error saving flavor:', err);
-          alert('Failed to save flavor. Check console for details.');
+            return `
+              <div class="p-3 bg-white rounded-xl border border-stone-200/80">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-black text-stone-900">${bIdx + 1}. ${escapeHtml(bundle.title || 'Bundle')}</span>
+                  <span class="font-black text-[#1849D6]">GHS ${Number(bundle.price || 0).toFixed(2)}</span>
+                </div>
+                ${subItems}
+              </div>
+            `;
+          }).join('');
+        } else if (Array.isArray(o.items) && o.items.length > 0) {
+          bundlesHtml = `<ul class="space-y-1 text-xs text-stone-800">${o.items.map((i: any) =>
+            `<li>• <strong>${Number(i.qty || 1)}×</strong> ${escapeHtml(i.name)} ${i.subtitle ? `<span class="text-stone-500">(${escapeHtml(i.subtitle)})</span>` : ''}</li>`
+          ).join('')}</ul>`;
+        } else {
+          bundlesHtml = `<p class="text-xs text-stone-500">No item breakdown stored on this order.</p>`;
         }
+
+        const pinUrl = o.delivery?.locationPin || '';
+        const pinHtml = pinUrl
+          ? `<a href="${escapeHtml(pinUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#1849D6] font-bold underline break-all">${escapeHtml(pinUrl)}</a>`
+          : '<span class="text-stone-400">Not provided</span>';
+
+        const transportFlags = [
+          o.transport?.isGift ? 'Gift Order' : null,
+          o.transport?.gifterHandlesTransport ? 'Self-Arranged Transport' : null,
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <div class="p-4 sm:p-5 bg-stone-50/90 border-t border-stone-200/80 rounded-2xl space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="space-y-1.5 bg-white p-3.5 rounded-xl border border-stone-200/70">
+                <span class="text-[10px] font-black uppercase tracking-wider text-stone-400 block">Customer &amp; Recipient</span>
+                <p><span class="text-stone-500">Buyer:</span> <strong class="text-stone-900">${escapeHtml(buyerName)}</strong> (${escapeHtml(countryLabel)})</p>
+                <p><span class="text-stone-500">Phone:</span> <span class="font-mono font-bold text-stone-900">${escapeHtml(buyerPhone)}</span></p>
+                <p><span class="text-stone-500">Email:</span> <span class="font-semibold text-stone-800">${escapeHtml(buyerEmail)}</span></p>
+                <p><span class="text-stone-500">Recipient:</span> <span class="font-semibold text-stone-800">${recipientBlock}</span></p>
+              </div>
+
+              <div class="space-y-1.5 bg-white p-3.5 rounded-xl border border-stone-200/70">
+                <span class="text-[10px] font-black uppercase tracking-wider text-stone-400 block">Delivery &amp; Notes</span>
+                <p><span class="text-stone-500">Date:</span> <strong class="text-stone-900">${escapeHtml(o.delivery?.scheduledDate || '—')}</strong></p>
+                <p><span class="text-stone-500">City / Address:</span> <span class="font-semibold text-stone-800">${escapeHtml(o.delivery?.city || '—')} — ${escapeHtml(o.delivery?.address || '—')}</span></p>
+                <p><span class="text-stone-500">Map Pin:</span> ${pinHtml}</p>
+                <p><span class="text-stone-500">Allergies / Notes:</span> <strong class="text-amber-900">${escapeHtml(o.delivery?.notes || 'None')}</strong></p>
+                ${o.delivery?.comments ? `<p><span class="text-stone-500">Comments:</span> <span class="text-stone-800">${escapeHtml(o.delivery.comments)}</span></p>` : ''}
+                ${transportFlags ? `<p class="text-[10px] font-black text-blue-900 bg-blue-50 px-2 py-1 rounded-lg inline-block">${escapeHtml(transportFlags)}</p>` : ''}
+              </div>
+
+              <div class="space-y-1.5 bg-white p-3.5 rounded-xl border border-stone-200/70">
+                <span class="text-[10px] font-black uppercase tracking-wider text-stone-400 block">Payment &amp; Reference</span>
+                <p><span class="text-stone-500">Order Code:</span> <strong class="text-stone-950">${escapeHtml(o.orderCode || docId)}</strong></p>
+                <p><span class="text-stone-500">Payment Status:</span> <strong class="uppercase text-stone-900">${escapeHtml(o.paymentStatus || 'pending')}</strong></p>
+                <p><span class="text-stone-500">Txn Ref:</span> <span class="font-mono text-[11px] text-stone-700 break-all">${escapeHtml(o.transactionId || '—')}</span></p>
+                ${o.payangelTransactionId ? `<p><span class="text-stone-500">PayAngel ID:</span> <span class="font-mono text-[11px] text-stone-700 break-all">${escapeHtml(o.payangelTransactionId)}</span></p>` : ''}
+                <p><span class="text-stone-500">SMS Status:</span> <strong class="text-stone-900">${escapeHtml(o.smsStatus || 'pending')}</strong></p>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <span class="text-[10px] font-black uppercase tracking-wider text-stone-500 block">Boxes, Mixes &amp; Flavors Picked</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                ${bundlesHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderOrdersAndBatch() {
+        const enriched = latestOrdersDocs.map((docSnap) => {
+          const order = docSnap.data();
+          const week = getDeliveryWeekInfo(order);
+          return { docSnap, order, week };
+        });
+
+        syncDeliveryWeekOptions(enriched);
+
+        const filtered = enriched
+          .filter(({ week }) => selectedDeliveryWeek === 'ALL' || week.weekId === selectedDeliveryWeek)
+          .sort((a, b) => {
+            if (a.week.sortKey !== b.week.sortKey) {
+              return sortWeeksAscending ? a.week.sortKey - b.week.sortKey : b.week.sortKey - a.week.sortKey;
+            }
+            const aCreated = a.order?.createdAt?.toMillis ? a.order.createdAt.toMillis() : 0;
+            const bCreated = b.order?.createdAt?.toMillis ? b.order.createdAt.toMillis() : 0;
+            return bCreated - aCreated;
+          });
+
+        renderBatchSummary(filtered);
+
+        const displayedOrders = ordersDisplayLimit === Infinity
+          ? filtered
+          : filtered.slice(0, ordersDisplayLimit);
+
+        $('visible-orders-count').textContent = String(displayedOrders.length);
+        $('total-orders-count').textContent = String(filtered.length);
+        $('ledger-week-label').textContent = selectedDeliveryWeek === 'ALL'
+          ? 'Sorted by delivery week'
+          : `Filtered: ${selectedDeliveryWeek}`;
+
+        const showMoreBtn = $('toggle-show-more-orders-btn') as HTMLButtonElement;
+        if (filtered.length > displayedOrders.length) {
+          showMoreBtn.classList.remove('hidden');
+          showMoreBtn.textContent = `Show More (${filtered.length - displayedOrders.length} more) ▼`;
+        } else if (ordersDisplayLimit === Infinity && filtered.length > 15) {
+          showMoreBtn.classList.remove('hidden');
+          showMoreBtn.textContent = 'Show Latest 15 ▲';
+        } else {
+          showMoreBtn.classList.add('hidden');
+        }
+
+        const list = $('order-list');
+        list.innerHTML = '';
+
+        if (displayedOrders.length === 0) {
+          list.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-stone-500 font-medium">No orders match the selected delivery week.</td></tr>`;
+          return;
+        }
+
+        displayedOrders.forEach(({ docSnap, order: o, week }) => {
+          const isExpanded = expandedOrderIds.has(docSnap.id);
+          const tr = document.createElement('tr');
+          const itemsSummary = (o.items || []).map((i: any) => `${i.qty || 1}× ${i.name}`).join(', ');
+          const notesSummary = [o.delivery?.comments, o.delivery?.notes].filter(Boolean).join(' · ');
+          const dateStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString() : 'Just now';
+          const displayOrderCode = o.orderCode || `#${docSnap.id.slice(-6).toUpperCase()}`;
+          const totalGhs = typeof o.total === 'number' ? (o.total / 100).toFixed(2) : Number(o.subtotalGhs || 0).toFixed(2);
+
+          const rawCustomerName = o.buyer?.name || o.customer?.name || 'Customer';
+          const rawPhone = o.buyer?.phone || o.customer?.phone || '';
+          const digitsOnly = normalizeDigits(rawPhone);
+          const phoneDisplay = digitsOnly.length >= 10 ? rawPhone : (rawPhone ? `${rawPhone} (check <10 digits)` : 'No phone');
+
+          const transportInfo = getTransportInfo(o);
+
+          tr.className = 'hover:bg-stone-50/60 transition-colors align-top';
+          tr.innerHTML = `
+            <td class="py-3.5 pr-3">
+              <span class="font-black text-stone-900 block">${escapeHtml(displayOrderCode)}</span>
+              <span class="text-[10px] text-stone-400 font-semibold block">${escapeHtml(dateStr)}</span>
+              ${o.delivery?.scheduledDate ? `<span class="text-[10px] text-stone-700 font-bold block">Del: ${escapeHtml(o.delivery.scheduledDate)}</span>` : ''}
+              <span class="mt-1 inline-block px-2 py-0.5 rounded bg-stone-100 text-stone-700 text-[9px] font-black">${escapeHtml(week.weekId)}</span>
+            </td>
+            <td class="py-3.5 pr-3">
+              <span class="font-bold text-stone-900 block">${escapeHtml(rawCustomerName)}</span>
+              <span class="text-[10px] text-stone-600 font-mono block">${escapeHtml(phoneDisplay)}</span>
+              ${o.recipient?.isDifferentPerson ? `<span class="text-[9px] font-bold text-[#1849D6] block mt-0.5">Recip: ${escapeHtml(o.recipient.name || '')}</span>` : ''}
+            </td>
+            <td class="py-3.5 pr-3 text-stone-700 max-w-xs font-medium">
+              <span class="block">${escapeHtml(itemsSummary || 'Juice Order')}</span>
+              ${notesSummary ? `<span class="text-[10px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 font-bold">${escapeHtml(notesSummary)}</span>` : ''}
+            </td>
+            <td class="py-3.5 pr-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black border inline-block ${transportInfo.classes}">
+                ${escapeHtml(transportInfo.label)}
+              </span>
+              ${transportInfo.needsPostCharge ? `
+                <button type="button" class="post-transport-btn mt-1.5 block text-[10px] font-black text-[#1849D6] hover:underline cursor-pointer" data-id="${escapeHtml(docSnap.id)}">
+                  + Log Post-Prod Transport
+                </button>
+              ` : ''}
+            </td>
+            <td class="py-3.5 pr-3">
+              <span class="font-black text-stone-900 block">GHS ${totalGhs}</span>
+              <span class="text-[9px] font-bold uppercase text-stone-500 block">${escapeHtml(o.paymentStatus || 'pending')}</span>
+              ${getSmsBadge(o)}
+            </td>
+            <td class="py-3.5 pr-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${
+                o.status === 'processing' || o.status === 'paid' || o.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' :
+                o.status === 'fulfilled' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
+              }">
+                ${escapeHtml(o.status || 'processing')}
+              </span>
+            </td>
+            <td class="py-3.5 text-right whitespace-nowrap space-y-1.5">
+              <div>
+                <button type="button" class="toggle-details-btn px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#1849D6] border border-blue-200 rounded-xl font-black text-[11px] transition-all cursor-pointer">
+                  ${isExpanded ? 'Hide Details ▲' : 'Details ▼'}
+                </button>
+              </div>
+              <div>
+                ${o.status !== 'fulfilled'
+                  ? `<button type="button" class="fulfill-btn px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-black text-xs transition-all shadow-xs cursor-pointer" data-id="${escapeHtml(docSnap.id)}">Mark Fulfilled</button>`
+                  : '<span class="text-emerald-700 font-bold text-[10px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Fulfilled ✓</span>'}
+              </div>
+            </td>
+          `;
+
+          const detailTr = document.createElement('tr');
+          detailTr.className = isExpanded ? '' : 'hidden';
+          detailTr.innerHTML = `<td colspan="7" class="pb-3">${buildOrderDetailPanelHtml(o, docSnap.id)}</td>`;
+
+          tr.querySelector('.toggle-details-btn')!.addEventListener('click', () => {
+            if (expandedOrderIds.has(docSnap.id)) {
+              expandedOrderIds.delete(docSnap.id);
+              detailTr.classList.add('hidden');
+              (tr.querySelector('.toggle-details-btn') as HTMLElement).textContent = 'Details ▼';
+            } else {
+              expandedOrderIds.add(docSnap.id);
+              detailTr.classList.remove('hidden');
+              (tr.querySelector('.toggle-details-btn') as HTMLElement).textContent = 'Hide Details ▲';
+            }
+          });
+
+          const fulfillBtn = tr.querySelector('.fulfill-btn');
+          if (fulfillBtn) {
+            fulfillBtn.addEventListener('click', async () => {
+              await updateDoc(doc(db, 'orders', docSnap.id), {
+                status: 'fulfilled',
+                fulfilledAt: serverTimestamp(),
+              });
+            });
+          }
+
+          const postTransportBtn = tr.querySelector('.post-transport-btn');
+          if (postTransportBtn) {
+            postTransportBtn.addEventListener('click', async () => {
+              const input = prompt('Enter post-production transport fee charged (GHS), e.g. 85:', '85');
+              if (input === null) return;
+              const parsed = Number(input);
+              if (!Number.isFinite(parsed) || parsed < 0) {
+                return alert('Please enter a valid transport amount in GHS.');
+              }
+              await updateDoc(doc(db, 'orders', docSnap.id), {
+                'transport.postProductionFeeGhs': parsed,
+                'transport.postProductionChargedAt': serverTimestamp(),
+              });
+            });
+          }
+
+          list.append(tr, detailTr);
+        });
+      }
+
+      $('orders-show-limit').addEventListener('change', (e) => {
+        const val = (e.target as HTMLSelectElement).value;
+        ordersDisplayLimit = val === 'ALL' ? Infinity : Number(val) || 15;
+        renderOrdersAndBatch();
+      });
+
+      $('toggle-show-more-orders-btn').addEventListener('click', () => {
+        const selectEl = $('orders-show-limit') as HTMLSelectElement;
+        if (ordersDisplayLimit === Infinity) {
+          ordersDisplayLimit = 15;
+          selectEl.value = '15';
+        } else {
+          ordersDisplayLimit = Infinity;
+          selectEl.value = 'ALL';
+        }
+        renderOrdersAndBatch();
+      });
+
+      $('delivery-week-filter').addEventListener('change', (e) => {
+        selectedDeliveryWeek = (e.target as HTMLSelectElement).value || 'ALL';
+        renderOrdersAndBatch();
+      });
+
+      $('toggle-week-sort-btn').addEventListener('click', () => {
+        sortWeeksAscending = !sortWeeksAscending;
+        $('toggle-week-sort-btn').textContent = sortWeeksAscending ? 'Sort: Earliest Week ↑' : 'Sort: Latest Week ↓';
+        renderOrdersAndBatch();
       });
 
       function getTransportInfo(o: any) {
@@ -457,107 +814,117 @@ import '../../styles/global.css';
         return `<span class="text-[10px] font-bold text-stone-400 block mt-0.5">SMS: Pending</span>`;
       }
 
+      function buildUsersFromOrdersFallback() {
+        const map = new Map<string, { id: string; data: any }>();
+        latestOrdersDocs.forEach((docSnap) => {
+          const o = docSnap.data();
+          const email = String(o.buyer?.email || o.customer?.email || '').trim();
+          const phone = String(o.buyer?.phone || o.customer?.phone || '').trim();
+          const name = String(o.buyer?.name || o.customer?.name || '').trim();
+          const key = (email || normalizeDigits(phone) || name || docSnap.id).toLowerCase();
+          if (!key) return;
+          if (!map.has(key)) {
+            map.set(key, {
+              id: o.userId || docSnap.id,
+              data: {
+                name: name || 'Customer',
+                email,
+                phone,
+                allergies: o.delivery?.notes || '',
+                address: o.delivery?.address || '',
+                locationPin: o.delivery?.locationPin || '',
+              },
+            });
+          }
+        });
+        return Array.from(map.values());
+      }
+
       // Orders real-time listener
       function listenToOrders() {
-        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(60));
+        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(500));
         unsubscribers.push(onSnapshot(q, (snap) => {
           latestOrdersDocs = snap.docs;
-          renderBatchSummary();
+          renderOrdersAndBatch();
+          if (usersPermissionBlocked) {
+            renderUsersList();
+          }
+        }));
+      }
 
-          const list = $('order-list');
-          list.innerHTML = '';
+      function renderUsersList() {
+        const sourceUsers = usersPermissionBlocked ? buildUsersFromOrdersFallback() : directUsersList;
+        const queryStr = (($('user-search-input') as HTMLInputElement).value || '').trim().toLowerCase();
 
-          snap.forEach((d) => {
-            const o = d.data();
-            const tr = document.createElement('tr');
-            const itemsSummary = (o.items || []).map((i: any) => `${i.qty || 1}× ${i.name}`).join(', ');
-            const notesSummary = [o.delivery?.comments, o.delivery?.notes].filter(Boolean).join(' · ');
-            const dateStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString() : 'Just now';
-            const displayOrderCode = o.orderCode || `#${d.id.slice(-6).toUpperCase()}`;
-            const totalGhs = typeof o.total === 'number' ? (o.total / 100).toFixed(2) : Number(o.subtotalGhs || 0).toFixed(2);
+        $('users-source-hint').textContent = usersPermissionBlocked
+          ? 'Showing customer profiles from orders (Firestore /users read restricted by security rules).'
+          : 'Search by name, allergies, phone, or email.';
 
-            const rawCustomerName = o.buyer?.name || o.customer?.name || 'Customer';
-            const rawPhone = o.buyer?.phone || o.customer?.phone || '';
-            const digitsOnly = normalizeDigits(rawPhone);
-            const phoneDisplay = digitsOnly.length >= 10 ? rawPhone : (rawPhone ? `${rawPhone} (check <10 digits)` : 'No phone');
+        const filteredUsers = sourceUsers.filter(({ id, data }) => {
+          if (!queryStr) return true;
+          const haystack = [
+            data.name,
+            data.displayName,
+            data.allergies,
+            data.phone,
+            data.email,
+            id,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(queryStr);
+        });
 
-            const transportInfo = getTransportInfo(o);
+        $('users-count').textContent = String(filteredUsers.length);
+        const list = $('users-list');
+        list.innerHTML = '';
 
-            tr.className = 'hover:bg-stone-50/60 transition-colors align-top';
-            tr.innerHTML = `
-              <td class="py-3.5 pr-3">
-                <span class="font-black text-stone-900 block">${displayOrderCode}</span>
-                <span class="text-[10px] text-stone-400 font-semibold">${dateStr}</span>
-                ${o.delivery?.scheduledDate ? `<span class="text-[10px] text-stone-600 font-bold block">Del: ${o.delivery.scheduledDate}</span>` : ''}
-              </td>
-              <td class="py-3.5 pr-3">
-                <span class="font-bold text-stone-900 block">${rawCustomerName}</span>
-                <span class="text-[10px] text-stone-600 font-mono block">${phoneDisplay}</span>
-              </td>
-              <td class="py-3.5 pr-3 text-stone-700 max-w-xs font-medium">
-                <span class="block">${itemsSummary || 'Juice Order'}</span>
-                ${notesSummary ? `<span class="text-[10px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md inline-block mt-1 font-bold">${notesSummary}</span>` : ''}
-              </td>
-              <td class="py-3.5 pr-3">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black border inline-block ${transportInfo.classes}">
-                  ${transportInfo.label}
-                </span>
-                ${transportInfo.needsPostCharge ? `
-                  <button type="button" class="post-transport-btn mt-1.5 block text-[10px] font-black text-[#1849D6] hover:underline cursor-pointer" data-id="${d.id}">
-                    + Log Post-Prod Transport
-                  </button>
-                ` : ''}
-              </td>
-              <td class="py-3.5 pr-3">
-                <span class="font-black text-stone-900 block">GHS ${totalGhs}</span>
-                ${getSmsBadge(o)}
-              </td>
-              <td class="py-3.5 pr-3">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${
-                  o.status === 'processing' || o.status === 'paid' || o.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' :
-                  o.status === 'fulfilled' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
-                }">
-                  ${o.status || 'processing'}
-                </span>
-              </td>
-              <td class="py-3.5 text-right whitespace-nowrap">
-                ${o.status !== 'fulfilled'
-                  ? `<button type="button" class="fulfill-btn px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-black text-xs transition-all shadow-xs cursor-pointer" data-id="${d.id}">Mark Fulfilled</button>`
-                  : '<span class="text-emerald-700 font-bold text-[10px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Fulfilled ✓</span>'}
-              </td>
-            `;
+        if (filteredUsers.length === 0) {
+          list.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-xs text-stone-500 font-medium">No matching users found.</td></tr>`;
+          return;
+        }
 
-            const fulfillBtn = tr.querySelector('.fulfill-btn');
-            if (fulfillBtn) {
-              fulfillBtn.addEventListener('click', async () => {
-                await updateDoc(doc(db, 'orders', d.id), {
-                  status: 'fulfilled',
-                  fulfilledAt: serverTimestamp(),
-                });
-              });
-            }
+        filteredUsers.forEach(({ id, data }) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-stone-50/60 transition-colors align-top';
+          tr.innerHTML = `
+            <td class="py-3 pr-3 font-bold text-stone-900">
+              <span class="block">${escapeHtml(data.name || data.displayName || 'Unnamed User')}</span>
+              <span class="text-[10px] font-mono text-stone-400">${escapeHtml(String(id).slice(0, 8))}</span>
+            </td>
+            <td class="py-3 pr-3">
+              <span class="block text-stone-800 font-semibold">${escapeHtml(data.email || '—')}</span>
+              <span class="block text-[11px] font-mono text-stone-600">${escapeHtml(data.phone || '—')}</span>
+            </td>
+            <td class="py-3 pr-3">
+              ${data.allergies
+                ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">${escapeHtml(data.allergies)}</span>`
+                : '<span class="text-stone-400 text-[11px]">None</span>'}
+            </td>
+            <td class="py-3 text-stone-700 font-medium">
+              <span class="block">${escapeHtml(data.address || '—')}</span>
+              ${data.locationPin ? `<a href="${escapeHtml(data.locationPin)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-[#1849D6] font-bold underline">Map Pin</a>` : ''}
+            </td>
+          `;
+          list.append(tr);
+        });
+      }
 
-            const postTransportBtn = tr.querySelector('.post-transport-btn');
-            if (postTransportBtn) {
-              postTransportBtn.addEventListener('click', async () => {
-                const input = prompt('Enter post-production transport fee charged (GHS), e.g. 85:', '85');
-                if (input === null) return;
-                const parsed = Number(input);
-                if (!Number.isFinite(parsed) || parsed < 0) {
-                  return alert('Please enter a valid transport amount in GHS.');
-                }
-                await updateDoc(doc(db, 'orders', d.id), {
-                  'transport.postProductionFeeGhs': parsed,
-                  'transport.postProductionChargedAt': serverTimestamp(),
-                });
-              });
-            }
+      $('user-search-input').addEventListener('input', renderUsersList);
 
-            list.append(tr);
-          });
+      function listenToUsers() {
+        const q = query(collection(db, 'users'), limit(500));
+        unsubscribers.push(onSnapshot(q, (snap) => {
+          usersPermissionBlocked = false;
+          directUsersList = snap.docs.map((d) => ({ id: d.id, data: d.data() }));
+          renderUsersList();
+        }, (err) => {
+          console.warn('Error listening to users, falling back to orders customers:', err);
+          usersPermissionBlocked = true;
+          renderUsersList();
         }));
       }
     </script>
   </body>
 </html>
-
