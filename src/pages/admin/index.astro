@@ -81,6 +81,7 @@ import '../../styles/global.css';
               id="delivery-week-filter"
               class="px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-black text-stone-900 focus:outline-none focus:border-amber-600"
             >
+              <option value="CURRENT_WEEK" selected>Current Week</option>
               <option value="ALL">All Delivery Weeks</option>
             </select>
             <button
@@ -108,7 +109,7 @@ import '../../styles/global.css';
             <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">
               Customer Pre-Orders Ledger (<span id="visible-orders-count" class="text-[#1849D6]">0</span> of <span id="total-orders-count" class="text-stone-700">0</span>)
             </h2>
-            <p id="ledger-week-label" class="text-[11px] font-bold text-stone-500 mt-0.5">Sorted by delivery week</p>
+            <p id="ledger-week-label" class="text-[11px] font-bold text-stone-500 mt-0.5">Defaulting to current delivery week</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -205,7 +206,8 @@ import '../../styles/global.css';
       let usersPermissionBlocked = false;
       let currentActiveBatchId = '';
       let nextOrderSequence = 1;
-      let selectedDeliveryWeek = 'ALL';
+      let selectedDeliveryWeek = 'CURRENT_WEEK';
+      let hasInitializedDefaultWeek = false;
       let sortWeeksAscending = true;
       let ordersDisplayLimit = 15;
       const expandedOrderIds = new Set<string>();
@@ -284,6 +286,8 @@ import '../../styles/global.css';
         unsubscribers = [];
         usersPermissionBlocked = false;
         directUsersList = [];
+        hasInitializedDefaultWeek = false;
+        selectedDeliveryWeek = 'CURRENT_WEEK';
 
         if (!user) {
           $('login').hidden = false;
@@ -442,6 +446,7 @@ import '../../styles/global.css';
 
       function syncDeliveryWeekOptions(enrichedOrders: Array<{ docSnap: any; order: any; week: { weekId: string; label: string; sortKey: number } }>) {
         const weekSelect = $('delivery-week-filter') as HTMLSelectElement;
+        const currentCalendarWeek = computeDefaultWeekId();
         const uniqueWeeks = new Map<string, { weekId: string; label: string; sortKey: number }>();
 
         enrichedOrders.forEach(({ week }) => {
@@ -450,16 +455,22 @@ import '../../styles/global.css';
           }
         });
 
+        if (!hasInitializedDefaultWeek) {
+          hasInitializedDefaultWeek = true;
+          selectedDeliveryWeek = uniqueWeeks.has(currentCalendarWeek) ? currentCalendarWeek : 'ALL';
+        } else if (selectedDeliveryWeek !== 'ALL' && !uniqueWeeks.has(selectedDeliveryWeek)) {
+          selectedDeliveryWeek = 'ALL';
+        }
+
         const sortedWeeks = Array.from(uniqueWeeks.values()).sort((a, b) =>
           sortWeeksAscending ? a.sortKey - b.sortKey : b.sortKey - a.sortKey
         );
 
-        if (selectedDeliveryWeek !== 'ALL' && !uniqueWeeks.has(selectedDeliveryWeek)) {
-          selectedDeliveryWeek = 'ALL';
-        }
-
         weekSelect.innerHTML = `<option value="ALL">All Delivery Weeks (${sortedWeeks.length})</option>` +
-          sortedWeeks.map(w => `<option value="${escapeHtml(w.weekId)}" ${w.weekId === selectedDeliveryWeek ? 'selected' : ''}>${escapeHtml(w.label)}</option>`).join('');
+          sortedWeeks.map(w => {
+            const isCurrentTag = w.weekId === currentCalendarWeek ? ' · Current Week' : '';
+            return `<option value="${escapeHtml(w.weekId)}" ${w.weekId === selectedDeliveryWeek ? 'selected' : ''}>${escapeHtml(w.label + isCurrentTag)}</option>`;
+          }).join('');
       }
 
       function renderBatchSummary(filteredOrders: Array<{ docSnap: any; order: any; week: { weekId: string; label: string; sortKey: number } }>) {
@@ -476,9 +487,12 @@ import '../../styles/global.css';
           });
         });
 
+        const currentCalendarWeek = computeDefaultWeekId();
         const weekLabelText = selectedDeliveryWeek === 'ALL'
           ? 'All Delivery Weeks'
-          : `Delivery Week ${selectedDeliveryWeek}`;
+          : selectedDeliveryWeek === currentCalendarWeek
+            ? `Current Week (${selectedDeliveryWeek})`
+            : `Delivery Week ${selectedDeliveryWeek}`;
 
         $('batch-prep-heading').textContent = `Upcoming Juicing Production List · ${weekLabelText}`;
         $('batch-week-summary').textContent = `${activeOrderCount} active order(s) in ${weekLabelText}`;
@@ -597,15 +611,18 @@ import '../../styles/global.css';
         syncDeliveryWeekOptions(enriched);
 
         const filtered = enriched
-          .filter(({ week }) => selectedDeliveryWeek === 'ALL' || week.weekId === selectedDeliveryWeek)
-          .sort((a, b) => {
-            if (a.week.sortKey !== b.week.sortKey) {
-              return sortWeeksAscending ? a.week.sortKey - b.week.sortKey : b.week.sortKey - a.week.sortKey;
-            }
-            const aCreated = a.order?.createdAt?.toMillis ? a.order.createdAt.toMillis() : 0;
-            const bCreated = b.order?.createdAt?.toMillis ? b.order.createdAt.toMillis() : 0;
+        .filter(({ week }) => selectedDeliveryWeek === 'ALL' || week.weekId === selectedDeliveryWeek)
+        .sort((a, b) => {
+          const aCreated = a.order?.createdAt?.toMillis ? a.order.createdAt.toMillis() : 0;
+          const bCreated = b.order?.createdAt?.toMillis ? b.order.createdAt.toMillis() : 0;
+          if (selectedDeliveryWeek === 'ALL') {
             return bCreated - aCreated;
-          });
+          }
+          if (a.week.sortKey !== b.week.sortKey) {
+            return sortWeeksAscending ? a.week.sortKey - b.week.sortKey : b.week.sortKey - a.week.sortKey;
+          }
+          return bCreated - aCreated;
+        });
 
         renderBatchSummary(filtered);
 
@@ -613,11 +630,14 @@ import '../../styles/global.css';
           ? filtered
           : filtered.slice(0, ordersDisplayLimit);
 
+        const currentCalendarWeek = computeDefaultWeekId();
         $('visible-orders-count').textContent = String(displayedOrders.length);
         $('total-orders-count').textContent = String(filtered.length);
         $('ledger-week-label').textContent = selectedDeliveryWeek === 'ALL'
-          ? 'Sorted by delivery week'
-          : `Filtered: ${selectedDeliveryWeek}`;
+          ? 'All delivery weeks (sorted by delivery week)'
+          : selectedDeliveryWeek === currentCalendarWeek
+            ? `Current Week (${selectedDeliveryWeek}) — switch filter to view other weeks`
+            : `Delivery Week: ${selectedDeliveryWeek}`;
 
         const showMoreBtn = $('toggle-show-more-orders-btn') as HTMLButtonElement;
         if (filtered.length > displayedOrders.length) {
@@ -640,6 +660,7 @@ import '../../styles/global.css';
 
         displayedOrders.forEach(({ docSnap, order: o, week }) => {
           const isExpanded = expandedOrderIds.has(docSnap.id);
+          const isAlreadyPaid = String(o.paymentStatus || '').toLowerCase() === 'paid';
           const tr = document.createElement('tr');
           const itemsSummary = (o.items || []).map((i: any) => `${i.qty || 1}× ${i.name}`).join(', ');
           const notesSummary = [o.delivery?.comments, o.delivery?.notes].filter(Boolean).join(' · ');
@@ -683,15 +704,15 @@ import '../../styles/global.css';
             </td>
             <td class="py-3.5 pr-3">
               <span class="font-black text-stone-900 block">GHS ${totalGhs}</span>
-              <span class="text-[9px] font-bold uppercase text-stone-500 block">${escapeHtml(o.paymentStatus || 'pending')}</span>
+              <span class="text-[9px] font-bold uppercase ${isAlreadyPaid ? 'text-emerald-700' : 'text-amber-700'} block">${escapeHtml(o.paymentStatus || 'pending_payment')}</span>
               ${getSmsBadge(o)}
             </td>
             <td class="py-3.5 pr-3">
               <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide ${
-                o.status === 'processing' || o.status === 'paid' || o.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' :
+                o.status === 'processing' || o.status === 'paid' || o.status === 'confirmed' || isAlreadyPaid ? 'bg-emerald-100 text-emerald-800' :
                 o.status === 'fulfilled' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
               }">
-                ${escapeHtml(o.status || 'processing')}
+                ${escapeHtml(o.status || 'pending_payment')}
               </span>
             </td>
             <td class="py-3.5 text-right whitespace-nowrap space-y-1.5">
@@ -700,6 +721,13 @@ import '../../styles/global.css';
                   ${isExpanded ? 'Hide Details ▲' : 'Details ▼'}
                 </button>
               </div>
+              ${!isAlreadyPaid ? `
+                <div>
+                  <button type="button" class="mark-paid-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black text-[11px] transition-all shadow-xs cursor-pointer" data-id="${escapeHtml(docSnap.id)}">
+                    Mark Paid ✓
+                  </button>
+                </div>
+              ` : ''}
               <div>
                 ${o.status !== 'fulfilled'
                   ? `<button type="button" class="fulfill-btn px-3 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-black text-xs transition-all shadow-xs cursor-pointer" data-id="${escapeHtml(docSnap.id)}">Mark Fulfilled</button>`
@@ -723,6 +751,18 @@ import '../../styles/global.css';
               (tr.querySelector('.toggle-details-btn') as HTMLElement).textContent = 'Hide Details ▲';
             }
           });
+
+          const markPaidBtn = tr.querySelector('.mark-paid-btn');
+          if (markPaidBtn) {
+            markPaidBtn.addEventListener('click', async () => {
+              await updateDoc(doc(db, 'orders', docSnap.id), {
+                paymentStatus: 'paid',
+                status: o.status === 'fulfilled' ? 'fulfilled' : 'confirmed',
+                paidMarkedManuallyAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+            });
+          }
 
           const fulfillBtn = tr.querySelector('.fulfill-btn');
           if (fulfillBtn) {

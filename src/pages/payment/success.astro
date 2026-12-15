@@ -73,7 +73,7 @@ const orderRef =
         <div id="receipt-banner" class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
           <span class="text-emerald-700 font-black text-base">📲</span>
           <p id="receipt-banner-text" class="text-[11px] text-emerald-950 font-medium leading-relaxed">
-            <strong>Paid &amp; Dashboard Ready:</strong> Your order is marked as <strong>Paid</strong> in your account dashboard, and SMS confirmation is sent when payment is verified.
+            <strong>Paid &amp; Dashboard Ready:</strong> Your order is marked as <strong>Paid</strong> in your account dashboard, and SMS confirmation is sent automatically.
           </p>
         </div>
 
@@ -102,9 +102,10 @@ const orderRef =
   </script>
 
   <script>
-    import { auth, db } from '../../lib/firebase';
+    import { db } from '../../lib/firebase';
     import { collection, query, where, limit, onSnapshot, updateDoc, serverTimestamp } from 'firebase/firestore';
-    import { onAuthStateChanged } from 'firebase/auth';
+
+    const ADMIN_ALERT_PHONE = '233547000817';
 
     const params = new URLSearchParams(window.location.search);
     const orderRef =
@@ -146,12 +147,62 @@ const orderRef =
       }
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (!user || !orderRef) return;
+    async function sendConfirmationSmsOnce(docRef: any, order: any) {
+      if (order.smsStatus === 'sent' || order.smsStatus === 'sending') return;
 
+      const buyerName = order.buyer?.name || order.customer?.name || 'Customer';
+      const buyerPhone = String(order.buyer?.phone || order.customer?.phone || '').trim();
+      const orderCode = order.orderCode || orderRef;
+      const totalGhs = typeof order.total === 'number'
+        ? (order.total / 100).toFixed(2)
+        : Number(order.subtotalGhs || 0).toFixed(2);
+      const delDate = order.delivery?.scheduledDate ? ` Delivery: ${order.delivery.scheduledDate}.` : '';
+
+      try {
+        await updateDoc(docRef, { smsStatus: 'sending' });
+
+        const requests: Promise<Response>[] = [];
+
+        if (buyerPhone) {
+          requests.push(
+            fetch('/api/send-sms', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                recipient: buyerPhone,
+                message: `Hi ${buyerName}, your Helthe Juice order ${orderCode} (GHS ${totalGhs}) is confirmed & paid!${delDate} Thank you!`,
+              }),
+            })
+          );
+        }
+
+        requests.push(
+          fetch('/api/send-sms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              recipient: ADMIN_ALERT_PHONE,
+              message: `New Paid Order ${orderCode}: ${buyerName} (${buyerPhone || 'No phone'}) — GHS ${totalGhs}.${delDate}`,
+            }),
+          })
+        );
+
+        const responses = await Promise.all(requests);
+        const allOk = responses.every((r) => r.ok);
+
+        await updateDoc(docRef, {
+          smsStatus: allOk ? 'sent' : 'failed',
+          smsSentAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error('[Success Page SMS Error]:', err);
+        await updateDoc(docRef, { smsStatus: 'failed' }).catch(() => {});
+      }
+    }
+
+    if (orderRef) {
       const ordersQuery = query(
         collection(db, 'orders'),
-        where('userId', '==', user.uid),
         where('transactionId', '==', orderRef),
         limit(1)
       );
@@ -181,12 +232,13 @@ const orderRef =
             }
           }
 
+          await sendConfirmationSmsOnce(docSnap.ref, order);
           populateOrderDetails({ ...order, paymentStatus: 'paid' });
         },
         (err) => {
           console.error('[Success Page Order Listener Error]:', err);
         }
       );
-    });
+    }
   </script>
 </MainLayout>
