@@ -35,9 +35,6 @@ import MainLayout from "../layouts/MainLayout.astro";
           <p id="auth-subtitle" class="text-xs text-stone-500 font-medium">Sign in to track orders, manage allergies, and re-order in seconds.</p>
         </div>
 
-
-
-
         <!-- Form -->
         <form id="auth-form" class="space-y-4">
           <!-- Signup Extra Fields -->
@@ -88,9 +85,52 @@ import MainLayout from "../layouts/MainLayout.astro";
             <input id="auth-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-500" />
           </div>
 
-          <div>
-            <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Password</label>
+          <div id="password-field-group">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[10px] font-bold text-stone-600 uppercase">Password</label>
+              <button
+                type="button"
+                id="forgot-password-toggle-btn"
+                class="text-[10px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+              >
+                Forgot password?
+              </button>
+            </div>
             <input id="auth-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <!-- Forgot Password Reset Box -->
+          <div id="forgot-password-panel" class="hidden p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-black text-emerald-900 uppercase tracking-wider">Reset Password</span>
+              <button
+                type="button"
+                id="forgot-password-cancel-btn"
+                class="text-[10px] font-bold text-stone-500 hover:text-stone-800 cursor-pointer"
+              >
+                Back to Sign In
+              </button>
+            </div>
+            <p class="text-[11px] text-stone-600 font-medium leading-relaxed">
+              We’ll email a password reset link to your account address.
+            </p>
+            <div>
+              <label class="block text-[10px] font-bold text-stone-600 uppercase mb-1">Account Email</label>
+              <input
+                id="reset-email-input"
+                type="email"
+                placeholder="kofi@gmail.com"
+                class="w-full px-3.5 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+            <button
+              type="button"
+              id="send-reset-link-btn"
+              class="w-full py-2.5 bg-stone-900 hover:bg-stone-800 text-white font-black rounded-xl text-xs transition-all cursor-pointer"
+            >
+              Send Reset Link
+            </button>
+            <p id="reset-status-msg" class="text-[11px] font-bold min-h-[1rem]"></p>
           </div>
 
           <button type="submit" id="auth-submit-btn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-xs transition-all shadow-md shadow-emerald-600/20 cursor-pointer">
@@ -105,19 +145,13 @@ import MainLayout from "../layouts/MainLayout.astro";
     </div>
   </div>
 
-
-
-
-
-
-
-  
   <script>
     import { auth, googleProvider, db } from '../lib/firebase';
     import { 
       signInWithEmailAndPassword, 
       createUserWithEmailAndPassword, 
-      signInWithPopup 
+      signInWithPopup,
+      sendPasswordResetEmail
     } from 'firebase/auth';
     import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
@@ -133,6 +167,80 @@ import MainLayout from "../layouts/MainLayout.astro";
     const authGeoBtn = document.getElementById('auth-geo-btn');
     const authPinInput = document.getElementById('auth-pin') as HTMLInputElement;
 
+    const emailInputEl = document.getElementById('auth-email') as HTMLInputElement;
+    const passwordInputEl = document.getElementById('auth-password') as HTMLInputElement;
+    const forgotToggleBtn = document.getElementById('forgot-password-toggle-btn')!;
+    const forgotPanel = document.getElementById('forgot-password-panel')!;
+    const forgotCancelBtn = document.getElementById('forgot-password-cancel-btn')!;
+    const resetEmailInput = document.getElementById('reset-email-input') as HTMLInputElement;
+    const sendResetBtn = document.getElementById('send-reset-link-btn') as HTMLButtonElement;
+    const resetStatusMsg = document.getElementById('reset-status-msg')!;
+
+    function setForgotPanelOpen(open: boolean) {
+      errorEl.textContent = '';
+      resetStatusMsg.textContent = '';
+      if (open) {
+        forgotPanel.classList.remove('hidden');
+        if (emailInputEl.value.trim() && !resetEmailInput.value.trim()) {
+          resetEmailInput.value = emailInputEl.value.trim();
+        }
+        passwordInputEl.required = false;
+        resetEmailInput.focus();
+      } else {
+        forgotPanel.classList.add('hidden');
+        passwordInputEl.required = !isSignUpMode || true;
+      }
+    }
+
+    forgotToggleBtn.addEventListener('click', () => {
+      const isHidden = forgotPanel.classList.contains('hidden');
+      setForgotPanelOpen(isHidden);
+    });
+
+    forgotCancelBtn.addEventListener('click', () => setForgotPanelOpen(false));
+
+    emailInputEl.addEventListener('input', () => {
+      if (!forgotPanel.classList.contains('hidden') && !resetEmailInput.dataset.manualEdit) {
+        resetEmailInput.value = emailInputEl.value.trim();
+      }
+    });
+
+    resetEmailInput.addEventListener('input', () => {
+      resetEmailInput.dataset.manualEdit = 'true';
+    });
+
+    sendResetBtn.addEventListener('click', async () => {
+      const targetEmail = (resetEmailInput.value || emailInputEl.value || '').trim();
+      resetStatusMsg.textContent = '';
+
+      if (!targetEmail) {
+        resetStatusMsg.textContent = 'Please enter your email address first.';
+        resetStatusMsg.className = 'text-[11px] font-bold text-rose-600 min-h-[1rem]';
+        resetEmailInput.focus();
+        return;
+      }
+
+      sendResetBtn.disabled = true;
+      sendResetBtn.textContent = 'Sending...';
+
+      try {
+        await sendPasswordResetEmail(auth, targetEmail);
+        emailInputEl.value = targetEmail;
+        resetStatusMsg.textContent = `Reset link sent to ${targetEmail}. Check your inbox and spam folder.`;
+        resetStatusMsg.className = 'text-[11px] font-bold text-emerald-700 min-h-[1rem]';
+      } catch (err: any) {
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-email') {
+          resetStatusMsg.textContent = 'No valid account found with that email address.';
+        } else {
+          resetStatusMsg.textContent = err.message || 'Could not send reset email. Please try again.';
+        }
+        resetStatusMsg.className = 'text-[11px] font-bold text-rose-600 min-h-[1rem]';
+      } finally {
+        sendResetBtn.disabled = false;
+        sendResetBtn.textContent = 'Send Reset Link';
+      }
+    });
+
     // Helper to determine where to redirect after successful login/signup
     function handlePostAuthRedirect() {
       const redirectUrl = sessionStorage.getItem('helthe_auth_redirect') || '/dashboard';
@@ -144,6 +252,7 @@ import MainLayout from "../layouts/MainLayout.astro";
     function setAuthMode(signUp: boolean) {
       isSignUpMode = signUp;
       errorEl.textContent = '';
+      setForgotPanelOpen(false);
 
       const nameInput = document.getElementById('auth-name') as HTMLInputElement;
       const phoneInput = document.getElementById('auth-phone') as HTMLInputElement;
@@ -157,6 +266,8 @@ import MainLayout from "../layouts/MainLayout.astro";
         subtitleEl.textContent = 'Set up your profile once for instant 1-click juice ordering.';
         submitBtn.textContent = 'Create Account';
         extraFields.classList.remove('hidden');
+        forgotToggleBtn.classList.add('hidden');
+        passwordInputEl.required = true;
 
         nameInput.required = true;
         phoneInput.required = true;
@@ -169,6 +280,8 @@ import MainLayout from "../layouts/MainLayout.astro";
         subtitleEl.textContent = 'Sign in to track orders and re-order in seconds.';
         submitBtn.textContent = 'Sign In';
         extraFields.classList.add('hidden');
+        forgotToggleBtn.classList.remove('hidden');
+        passwordInputEl.required = true;
 
         nameInput.required = false;
         phoneInput.required = false;
@@ -194,7 +307,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             authPinInput.value = `https://www.google.com/maps?q=${lat},${lng}`;
             authGeoBtn.textContent = '✓ Pin Attached!';
           },
-          (err) => {
+          () => {
             alert('Could not get GPS location. Please paste your Google Maps link manually.');
             authGeoBtn.textContent = '📍 Use GPS Location';
           },
@@ -236,8 +349,8 @@ import MainLayout from "../layouts/MainLayout.astro";
       e.preventDefault();
       errorEl.textContent = '';
 
-      const email = (document.getElementById('auth-email') as HTMLInputElement).value.trim();
-      const password = (document.getElementById('auth-password') as HTMLInputElement).value;
+      const email = emailInputEl.value.trim();
+      const password = passwordInputEl.value;
 
       try {
         if (isSignUpMode) {
