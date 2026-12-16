@@ -3,37 +3,61 @@
 export const prerender = false;
 
 import MainLayout from "../layouts/MainLayout.astro";
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 
-const EVENT_UNIT_PRICE = 30;
-const eventFlavours = [
-  'Pineapple',
-  'Mango',
-  'Orange',
-  'Red Watermelon',
-  'Yellow Watermelon',
-  'Pineapple Ginger',
-  'Pineapple Mango',
-  'Orange Carrot',
-  'Apple Beetroot Carrot (ABC)',
-  'Apple',
-  'Carrot',
-  'Orange Bitterleaf Ginger',
+import pineapple from '../assets/products/pineapple.png';
+import mango from '../assets/products/mango.png';
+import orange from '../assets/products/orange.png';
+import watermelonRed from '../assets/products/watermelon-red.png';
+import watermelonYellow from '../assets/products/watermelon-yellow.png';
+import pineappleGinger from '../assets/products/pineapple-ginger.png';
+import pineappleMango from '../assets/products/pineapple-mango.png';
+import orangeCarrot from '../assets/products/orange-carrot.png';
+import appleBeetrootCarrot from '../assets/products/apple-beetroot-carrot.png';
+import apple from '../assets/products/apple.png';
+import carrot from '../assets/products/carrot.png';
+import orangeBitterleafGinger from '../assets/products/orange-bitterleaf-ginger.png';
+
+const EVENT_MIN_BOTTLES = 150;
+const EVENT_UNIT_PRICE = 35;
+const EVENT_DISCOUNT_RATE = 0.10;
+
+interface EventFlavourItem {
+  name: string;
+  frenchName: string;
+  image: ImageMetadata;
+}
+
+const eventFlavours: EventFlavourItem[] = [
+  { name: 'Pineapple', frenchName: 'Jus d’Ananas Pur', image: pineapple },
+  { name: 'Mango', frenchName: 'Mangue Douce', image: mango },
+  { name: 'Orange', frenchName: 'Jus d’Orange Frais', image: orange },
+  { name: 'Red Watermelon', frenchName: 'Pastèque Rouge', image: watermelonRed },
+  { name: 'Yellow Watermelon', frenchName: 'Pastèque Jaune', image: watermelonYellow },
+  { name: 'Pineapple Ginger', frenchName: 'Ananas & Gingembre', image: pineappleGinger },
+  { name: 'Pineapple Mango', frenchName: 'Ananas & Mangue', image: pineappleMango },
+  { name: 'Orange Carrot', frenchName: 'Orange & Carotte', image: orangeCarrot },
+  { name: 'Apple Beetroot Carrot (ABC)', frenchName: 'Pomme, Betterave & Carotte', image: appleBeetrootCarrot },
+  { name: 'Apple', frenchName: 'Pomme du Verger', image: apple },
+  { name: 'Carrot', frenchName: 'Carotte Signature', image: carrot },
+  { name: 'Orange Bitterleaf Ginger', frenchName: 'Orange, Feuille Amère & Gingembre', image: orangeBitterleafGinger },
 ];
 ---
 
 <MainLayout title="Event Bottle Booking — Helthe Juice">
   <div class="min-h-screen bg-[#FFFDF9] py-10 px-4 sm:px-6 pt-28 pb-52 font-sans">
-    <div class="max-w-4xl mx-auto space-y-8">
+    <div class="max-w-5xl mx-auto space-y-8">
 
       <!-- Header -->
       <div class="bg-gradient-to-r from-[#1849D6] via-[#1f56f0] to-[#386bff] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1.5">
           <span class="px-3 py-1 rounded-full bg-[#FFD21E] text-stone-950 text-[10px] font-black uppercase tracking-wider">
-            Events Booking · Direct Pay &amp; Book
+            Events Booking · 10% Off at GHS 35 / Bottle
           </span>
-          <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Event Juice Bottles (100 – 300+)</h1>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Event Juice Bottles (150 – 400+ pcs)</h1>
           <p class="text-xs sm:text-sm text-white/90 font-medium">
-            Flat <strong>GHS 30 per bottle</strong> for 100, 200, or 300+ bottles. Book and pay directly with no enquiry form required.
+            <strong>GHS 35 per bottle</strong> with <strong>10% off the total</strong> on event orders starting from <strong>150 pieces</strong>.
           </p>
         </div>
         <div class="flex flex-col gap-2 shrink-0">
@@ -50,20 +74,23 @@ const eventFlavours = [
       <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
         <div class="space-y-3">
           <label class="block text-[11px] font-black uppercase tracking-wider text-stone-700">
-            Select Event Bottle Tier (GHS 30 / Bottle)
+            Select Event Bottle Tier (GHS 35 / Bottle · 10% Total Discount)
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <button type="button" data-bottles="100" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-[#1849D6] bg-blue-50/60 cursor-pointer transition-all">
-              <span class="block text-lg font-black text-stone-950">100 Bottles</span>
-              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 3,000.00</span>
+            <button type="button" data-bottles="150" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-[#1849D6] bg-blue-50/60 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">150 Pieces (Min)</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 4,725.00 <span class="line-through text-stone-400 font-medium">GHS 5,250.00</span></span>
+              <span class="block text-[10px] font-bold text-emerald-700 mt-0.5">Saves GHS 525.00 (10% off)</span>
             </button>
-            <button type="button" data-bottles="200" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
-              <span class="block text-lg font-black text-stone-950">200 Bottles</span>
-              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 6,000.00</span>
+            <button type="button" data-bottles="250" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">250 Pieces</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 7,875.00 <span class="line-through text-stone-400 font-medium">GHS 8,750.00</span></span>
+              <span class="block text-[10px] font-bold text-emerald-700 mt-0.5">Saves GHS 875.00 (10% off)</span>
             </button>
-            <button type="button" data-bottles="300" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
-              <span class="block text-lg font-black text-stone-950">300+ Bottles</span>
-              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">From GHS 9,000.00</span>
+            <button type="button" data-bottles="400" class="event-tier-btn border-2 rounded-2xl p-4 text-left border-stone-200 bg-stone-50/50 cursor-pointer transition-all">
+              <span class="block text-lg font-black text-stone-950">400 Pieces</span>
+              <span class="block text-xs font-bold text-[#1849D6] mt-0.5">GHS 12,600.00 <span class="line-through text-stone-400 font-medium">GHS 14,000.00</span></span>
+              <span class="block text-[10px] font-bold text-emerald-700 mt-0.5">Saves GHS 1,400.00 (10% off)</span>
             </button>
           </div>
         </div>
@@ -72,14 +99,14 @@ const eventFlavours = [
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
           <div>
             <label for="event-bottle-count" class="block text-[10px] font-black uppercase text-stone-600 mb-1">
-              Exact Event Bottle Count (Min 100)
+              Exact Event Bottle Count (Min 150)
             </label>
             <input
               id="event-bottle-count"
               type="number"
-              min="100"
+              min="150"
               step="10"
-              value="100"
+              value="150"
               class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs font-black text-stone-950"
             />
           </div>
@@ -95,19 +122,40 @@ const eventFlavours = [
           </div>
         </div>
 
-        <!-- Optional Flavour Mix -->
-        <div class="space-y-2.5 pt-2 border-t border-stone-100">
-          <label class="block text-[10px] font-black uppercase text-stone-600">
-            Preferred Flavours (Optional — or leave open for balanced assortment)
-          </label>
-          <div class="flex flex-wrap gap-2">
+        <!-- Visual Flavour Picker with Juice Images -->
+        <div class="space-y-3 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-[10px] font-black uppercase text-stone-600">
+              Choose Flavours (Tap cards to select — or leave unselected for a balanced event assortment)
+            </label>
+            <span id="selected-flavours-count" class="px-2.5 py-1 rounded-full bg-blue-50 text-[#1849D6] text-[10px] font-black">
+              0 flavours picked (Assorted default)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
             {eventFlavours.map(flavour => (
               <button
                 type="button"
-                data-flavour={flavour}
-                class="event-flavour-chip px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition-colors cursor-pointer"
+                data-flavour={flavour.name}
+                class="event-flavour-card group bg-[#FFFDF9] border-2 border-stone-200 hover:border-[#1849D6] rounded-2xl p-3 text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5"
               >
-                {flavour}
+                <div class="w-full aspect-[4/5] rounded-xl bg-white border border-stone-100 overflow-hidden flex items-center justify-center p-2 relative">
+                  <span class="flavour-selected-badge hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#1849D6] text-white text-[9px] font-black z-10">
+                    Selected
+                  </span>
+                  <Image
+                    src={flavour.image}
+                    alt={`${flavour.name} juice`}
+                    width={240}
+                    height={300}
+                    class="w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div>
+                  <span class="block text-xs font-black text-stone-950 line-clamp-1">{flavour.name}</span>
+                  <span class="block text-[10px] italic text-stone-500 line-clamp-1">{flavour.frenchName}</span>
+                </div>
               </button>
             ))}
           </div>
@@ -117,30 +165,39 @@ const eventFlavours = [
         <div class="space-y-1.5 pt-2 border-t border-stone-100">
           <div class="flex items-center justify-between">
             <label for="event-comments-input" class="block text-[10px] font-black uppercase text-stone-600">
-              Event Comments &amp; Special Instructions (Optional)
+              Event Comments &amp; Flavour Split Notes (Optional)
             </label>
-            <span class="text-[10px] text-stone-400 font-medium">Venue drop-off, timing, or split notes</span>
+            <span class="text-[10px] text-stone-400 font-medium">Custom flavor counts, venue drop-off, or timing</span>
           </div>
           <textarea
             id="event-comments-input"
             rows="3"
             maxlength="500"
-            placeholder="e.g. Split evenly across selected flavours, deliver chilled by 10:30 AM at the side gate, or note if this is an event gift..."
+            placeholder="e.g. Split evenly across selected flavours, or specify exact counts per flavour, chilled drop-off time, or venue gate..."
             class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-950 focus:outline-none focus:border-[#1849D6] resize-none transition-all"
           ></textarea>
         </div>
 
         <!-- Summary & Direct Checkout -->
         <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-0.5">
-            <span class="text-[10px] font-black uppercase text-stone-400 block">Event Bottles Subtotal (@ GHS 30 / bottle)</span>
-            <span id="event-total-display" class="text-xl font-black text-[#1849D6]">GHS 3,000.00</span>
-            <span class="block text-[11px] text-stone-500 font-medium">Transportation varies and is settled once juices are ready</span>
+          <div class="space-y-1">
+            <span class="text-[10px] font-black uppercase text-stone-400 block">
+              Event Total (@ GHS 35 / bottle · Less 10% Event Discount)
+            </span>
+            <div class="flex flex-wrap items-baseline gap-2.5">
+              <span id="event-total-display" class="text-xl font-black text-[#1849D6]">GHS 4,725.00</span>
+              <span id="event-discount-breakdown" class="text-[11px] font-bold text-emerald-700">
+                Gross GHS 5,250.00 − GHS 525.00 (10% off)
+              </span>
+            </div>
+            <span class="block text-[11px] text-stone-500 font-medium">
+              Delivery fee is chosen on checkout (Opt-In +GHS 85.00 or Opt-Out)
+            </span>
           </div>
           <button
             type="button"
             id="book-event-checkout-btn"
-            class="px-7 py-4 rounded-2xl bg-[#FF5E1A] hover:bg-[#e54e0e] text-white text-xs font-black transition-all shadow-lg cursor-pointer"
+            class="px-7 py-4 rounded-2xl bg-[#FF5E1A] hover:bg-[#e54e0e] text-white text-xs font-black transition-all shadow-lg cursor-pointer shrink-0"
           >
             Pay &amp; Book Event Now →
           </button>
@@ -151,30 +208,52 @@ const eventFlavours = [
   </div>
 
   <script>
-    const UNIT_PRICE = 30;
+    const MIN_BOTTLES = 150;
+    const UNIT_PRICE = 35;
+    const DISCOUNT_RATE = 0.10;
+
     const tierBtns = document.querySelectorAll('.event-tier-btn');
     const countInput = document.getElementById('event-bottle-count') as HTMLInputElement;
     const eventNameInput = document.getElementById('event-name-input') as HTMLInputElement;
     const eventCommentsInput = document.getElementById('event-comments-input') as HTMLTextAreaElement;
-    const flavourChips = document.querySelectorAll('.event-flavour-chip');
+    const flavourCards = document.querySelectorAll('.event-flavour-card');
+    const selectedFlavoursCountEl = document.getElementById('selected-flavours-count')!;
     const totalDisplay = document.getElementById('event-total-display')!;
+    const discountBreakdownEl = document.getElementById('event-discount-breakdown')!;
     const bookBtn = document.getElementById('book-event-checkout-btn')!;
 
     const selectedFlavours = new Set<string>();
 
     function getValidCount() {
       const n = parseInt(countInput.value, 10);
-      return Number.isFinite(n) && n >= 100 ? n : 100;
+      return Number.isFinite(n) && n >= MIN_BOTTLES ? n : MIN_BOTTLES;
+    }
+
+    function calculateEventPricing(qty: number) {
+      const gross = Number((qty * UNIT_PRICE).toFixed(2));
+      const discount = Number((gross * DISCOUNT_RATE).toFixed(2));
+      const netTotal = Number((gross - discount).toFixed(2));
+      return { gross, discount, netTotal };
     }
 
     function updateEventTotal() {
       const qty = getValidCount();
-      totalDisplay.textContent = `GHS ${(qty * UNIT_PRICE).toFixed(2)}`;
+      const { gross, discount, netTotal } = calculateEventPricing(qty);
+      totalDisplay.textContent = `GHS ${netTotal.toFixed(2)}`;
+      discountBreakdownEl.textContent = `Gross GHS ${gross.toFixed(2)} − GHS ${discount.toFixed(2)} (10% off)`;
+    }
+
+    function updateFlavourCounterBadge() {
+      if (selectedFlavours.size === 0) {
+        selectedFlavoursCountEl.textContent = '0 flavours picked (Assorted default)';
+      } else {
+        selectedFlavoursCountEl.textContent = `${selectedFlavours.size} flavour(s) selected`;
+      }
     }
 
     tierBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        const bottles = parseInt(btn.getAttribute('data-bottles') || '100', 10);
+        const bottles = parseInt(btn.getAttribute('data-bottles') || String(MIN_BOTTLES), 10);
         countInput.value = String(bottles);
 
         tierBtns.forEach(b => {
@@ -189,31 +268,45 @@ const eventFlavours = [
     });
 
     countInput.addEventListener('input', updateEventTotal);
+    countInput.addEventListener('change', () => {
+      const n = parseInt(countInput.value, 10);
+      if (!Number.isFinite(n) || n < MIN_BOTTLES) {
+        countInput.value = String(MIN_BOTTLES);
+      }
+      updateEventTotal();
+    });
 
-    flavourChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const flavour = chip.getAttribute('data-flavour') || '';
+    flavourCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const flavour = card.getAttribute('data-flavour') || '';
+        const badge = card.querySelector('.flavour-selected-badge');
         if (!flavour) return;
+
         if (selectedFlavours.has(flavour)) {
           selectedFlavours.delete(flavour);
-          chip.classList.remove('bg-[#1849D6]', 'text-white');
-          chip.classList.add('bg-stone-100', 'text-stone-800');
+          card.classList.remove('border-[#1849D6]', 'bg-blue-50/50');
+          card.classList.add('border-stone-200', 'bg-[#FFFDF9]');
+          badge?.classList.add('hidden');
         } else {
           selectedFlavours.add(flavour);
-          chip.classList.remove('bg-stone-100', 'text-stone-800');
-          chip.classList.add('bg-[#1849D6]', 'text-white');
+          card.classList.remove('border-stone-200', 'bg-[#FFFDF9]');
+          card.classList.add('border-[#1849D6]', 'bg-blue-50/50');
+          badge?.classList.remove('hidden');
         }
+        updateFlavourCounterBadge();
       });
     });
 
     bookBtn.addEventListener('click', () => {
       const qty = getValidCount();
-      const amount = qty * UNIT_PRICE;
+      const { gross, discount, netTotal } = calculateEventPricing(qty);
       const eventTitle = eventNameInput.value.trim() || 'Event Order';
       const comments = eventCommentsInput.value.trim();
       const flavoursArr = Array.from(selectedFlavours);
 
-      const baseSubtitle = flavoursArr.length ? flavoursArr.join(', ') : 'Assorted Event Flavours';
+      const baseSubtitle = flavoursArr.length
+        ? `${flavoursArr.join(', ')} (10% event discount applied)`
+        : 'Assorted Event Flavours (10% event discount applied)';
       const fullSubtitle = comments ? `${baseSubtitle} · Note: ${comments}` : baseSubtitle;
 
       const eventCartItem = {
@@ -223,7 +316,11 @@ const eventFlavours = [
         subtitle: fullSubtitle,
         comments,
         unitCount: qty,
-        price: amount,
+        unitPrice: UNIT_PRICE,
+        grossPrice: gross,
+        discountAmount: discount,
+        discountRate: DISCOUNT_RATE,
+        price: netTotal,
         items: flavoursArr.length
           ? flavoursArr.map(f => ({ name: `${f} (Event Bottle)`, qty: Math.max(1, Math.floor(qty / flavoursArr.length)), isCustom: false }))
           : [{ name: `Event Bottles (${eventTitle})`, qty, isCustom: false }],
@@ -236,9 +333,12 @@ const eventFlavours = [
         eventBottles: qty,
         comments,
         unitPrice: UNIT_PRICE,
-        subtotal: amount,
-        totalPrice: amount,
-        basePrice: amount,
+        grossSubtotal: gross,
+        discountAmount: discount,
+        discountRate: DISCOUNT_RATE,
+        subtotal: netTotal,
+        totalPrice: netTotal,
+        basePrice: netTotal,
         cart: [eventCartItem],
         items: eventCartItem.items.map(i => ({ name: i.name, qty: i.qty })),
       }));
@@ -246,8 +346,7 @@ const eventFlavours = [
       window.location.href = '/checkout';
     });
 
+    updateFlavourCounterBadge();
     updateEventTotal();
   </script>
 </MainLayout>
-
-<!-- <FollowUp label="Want me to prefill event comments into checkout notes automatically?" query="Yes, prefill event comments from sessionStorage into checkout notes automatically when booking an event."/> -->
