@@ -14,7 +14,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div>
           <span class="text-[10px] font-black uppercase tracking-wider text-[#1849D6] bg-blue-100 px-3 py-1 rounded-full">Secure Checkout</span>
           <h1 class="text-2xl font-black text-stone-950 tracking-tight mt-1">Review Order &amp; Complete Payment</h1>
-          <p class="text-xs text-stone-500 font-medium">Verify your items, transportation, and pay securely via PayAngel.</p>
+          <p class="text-xs text-stone-500 font-medium">Verify your items, delivery fee choice, and pay securely via PayAngel.</p>
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
@@ -29,7 +29,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       <!-- Two-Column Split Layout -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        <!-- LEFT COLUMN: Order Summary -->
+        <!-- LEFT COLUMN: Order Summary & Delivery Fee Opt-In / Opt-Out -->
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
 
@@ -38,10 +38,51 @@ import MainLayout from "../layouts/MainLayout.astro";
               <span id="summary-box-badge" class="px-3 py-1 bg-blue-100 text-[#1849D6] rounded-full text-[10px] font-black uppercase">Multi-Item Order</span>
             </div>
 
-            <!-- Itemized List -->
+            <!-- Itemized List (with per-item Remove buttons) -->
             <ul id="summary-items-list" class="divide-y divide-stone-100 text-xs text-stone-700 font-bold space-y-3 pt-2">
               <!-- Injected via JavaScript -->
             </ul>
+
+            <!-- Delivery Fee Opt-In / Opt-Out Selector -->
+            <div class="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-black text-stone-950 uppercase tracking-wider">Delivery Fee Option</span>
+                <span id="transport-mode-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-stone-200 text-stone-800">
+                  Opt-Out (+GHS 0.00)
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-stone-200 hover:border-[#1849D6] cursor-pointer transition-all">
+                  <input
+                    type="radio"
+                    name="transport-choice"
+                    id="transport-opt-out"
+                    value="opt_out"
+                    checked
+                    class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6]"
+                  />
+                  <div class="space-y-0.5">
+                    <span class="text-xs font-black text-stone-900 block">Opt-Out (GHS 0.00 today)</span>
+                    <span class="text-[10px] text-stone-500 font-medium block">Handle delivery cost yourself / settled when ready.</span>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-stone-200 hover:border-[#1849D6] cursor-pointer transition-all">
+                  <input
+                    type="radio"
+                    name="transport-choice"
+                    id="transport-opt-in"
+                    value="opt_in_85"
+                    class="mt-0.5 w-4 h-4 text-[#1849D6] focus:ring-[#1849D6]"
+                  />
+                  <div class="space-y-0.5">
+                    <span class="text-xs font-black text-stone-900 block">Opt-In (+GHS 85.00)</span>
+                    <span class="text-[10px] text-stone-500 font-medium block">Add flat GHS 85.00 delivery fee to today's total.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
 
             <!-- Pricing Calculation Box -->
             <div class="bg-stone-50 rounded-2xl p-4 space-y-2 border border-stone-200/60">
@@ -50,8 +91,8 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <span id="summary-single-box-cost" class="font-bold text-stone-900">GHS 0.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
-                <span>Transportation (Fixed within Accra)</span>
-                <span id="summary-transport-cost" class="font-bold text-stone-900">GHS 65.00</span>
+                <span id="summary-transport-label">Delivery Fee (Opt-Out)</span>
+                <span id="summary-transport-cost" class="font-bold text-stone-900">GHS 0.00</span>
               </div>
               <div class="flex justify-between text-xs text-stone-500 font-medium">
                 <span>Detected Origin</span>
@@ -63,11 +104,12 @@ import MainLayout from "../layouts/MainLayout.astro";
               </div>
             </div>
 
-            <!-- GHS 1.00 Test Order Toggle -->
-            <!-- <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+            <!-- GHS 1.00 Test Order Toggle (Commented out as requested) -->
+            <!--
+            <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5">
-                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00 + GHS 0 Transport)</p>
-                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — using your selected items and GHS 65.00 transport.</p>
+                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
+                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — using your selected items and delivery fee choice.</p>
               </div>
               <button
                 type="button"
@@ -76,7 +118,8 @@ import MainLayout from "../layouts/MainLayout.astro";
               >
                 Use GHS 1.00 Test Juice
               </button>
-            </div> -->
+            </div>
+            -->
 
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
@@ -192,8 +235,13 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <input id="checkout-email" type="email" required placeholder="kofi@gmail.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all" />
               </div>
 
-              <!-- Recipient Checkbox -->
-              <div class="pt-2 border-t border-stone-100">
+              <!-- Gift & Recipient Checkboxes -->
+              <div class="pt-2 border-t border-stone-100 space-y-2.5">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="gift-order-checkbox" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
+                  <span class="text-xs font-bold text-stone-800">🎁 This order is a gift</span>
+                </label>
+
                 <label class="flex items-center gap-2 cursor-pointer select-none">
                   <input type="checkbox" id="different-recipient-checkbox" class="w-4 h-4 rounded text-[#1849D6] focus:ring-[#1849D6] border-stone-300" />
                   <span class="text-xs font-bold text-stone-800">Someone else is receiving this delivery</span>
@@ -358,13 +406,12 @@ import MainLayout from "../layouts/MainLayout.astro";
     import { collection, addDoc, updateDoc, serverTimestamp, doc, getDoc, runTransaction } from 'firebase/firestore';
     import { onAuthStateChanged } from 'firebase/auth';
 
-    const DEFAULT_TRANSPORTATION_FEE_GHS = 65;
+    const OPT_IN_DELIVERY_FEE_GHS = 85;
     const MIN_WHATSAPP_DIGITS = 10;
 
-    let activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
+    let optedInFlat85 = false;
     let isTestOrderMode = false;
     let currentConfig: any = null;
-    let savedConfigSnapshot: any = null;
     let currentUser: any = null;
     let isSubmittingPayment = false;
     let exitPromptShown = false;
@@ -372,7 +419,13 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     const summaryBoxBadge = document.getElementById('summary-box-badge')!;
     const summarySingleCostEl = document.getElementById('summary-single-box-cost')!;
+    const summaryTransportLabelEl = document.getElementById('summary-transport-label')!;
     const summaryTransportCostEl = document.getElementById('summary-transport-cost')!;
+    const transportModePillEl = document.getElementById('transport-mode-pill')!;
+    const transportOptOutRadio = document.getElementById('transport-opt-out') as HTMLInputElement;
+    const transportOptInRadio = document.getElementById('transport-opt-in') as HTMLInputElement;
+    const giftOrderCheckbox = document.getElementById('gift-order-checkbox') as HTMLInputElement;
+
     const summaryCountryEl = document.getElementById('summary-country-code')!;
     const summaryPriceEl = document.getElementById('summary-total-price')!;
     const summaryListEl = document.getElementById('summary-items-list')!;
@@ -384,8 +437,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     const dialCodeSelect = document.getElementById('whatsapp-dial-code') as HTMLSelectElement;
     const phoneInputEl = document.getElementById('checkout-phone') as HTMLInputElement;
     const phoneValidationHintEl = document.getElementById('phone-validation-hint');
-    const applyTestBtn = document.getElementById('apply-1ghs-test-btn') as HTMLButtonElement | null;
-    const testModeStatusEl = document.getElementById('test-mode-status');
 
     const differentRecipientCheckbox = document.getElementById('different-recipient-checkbox') as HTMLInputElement;
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
@@ -403,25 +454,89 @@ import MainLayout from "../layouts/MainLayout.astro";
     const exitWaLink = document.getElementById('checkout-exit-wa-link') as HTMLAnchorElement | null;
     const exitWaCta = document.getElementById('checkout-exit-wa-cta') as HTMLAnchorElement | null;
 
+    function escapeHtml(raw: unknown): string {
+      return String(raw ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getActiveDeliveryFeeGhs(): number {
+      if (isTestOrderMode) return 0;
+      return optedInFlat85 ? OPT_IN_DELIVERY_FEE_GHS : 0;
+    }
+
+    function syncTransportRadios() {
+      if (transportOptInRadio) transportOptInRadio.checked = optedInFlat85;
+      if (transportOptOutRadio) transportOptOutRadio.checked = !optedInFlat85;
+    }
+
+    transportOptOutRadio?.addEventListener('change', () => {
+      if (transportOptOutRadio.checked) {
+        optedInFlat85 = false;
+        renderOrderSummary();
+      }
+    });
+
+    transportOptInRadio?.addEventListener('change', () => {
+      if (transportOptInRadio.checked) {
+        optedInFlat85 = true;
+        renderOrderSummary();
+      }
+    });
+
+    function syncCartStorageAfterRemoval() {
+      if (!currentConfig) return;
+      const updatedCart = Array.isArray(currentConfig.cart) ? currentConfig.cart : [];
+      const subtotal = Number(
+        updatedCart.reduce((sum: number, bundle: any) => sum + Number(bundle.price || 0), 0).toFixed(2)
+      );
+      currentConfig.subtotal = subtotal;
+      currentConfig.items = updatedCart.flatMap((c: any) => c.items || []);
+
+      if (!isTestOrderMode) {
+        if (updatedCart.length > 0) {
+          sessionStorage.setItem('helthe_cart', JSON.stringify(updatedCart));
+        } else {
+          sessionStorage.removeItem('helthe_cart');
+          sessionStorage.removeItem('helthe_box_config');
+        }
+      }
+    }
+
+    function removeBundleAtIndex(index: number) {
+      if (!currentConfig || !Array.isArray(currentConfig.cart)) return;
+      if (index < 0 || index >= currentConfig.cart.length) return;
+
+      currentConfig.cart.splice(index, 1);
+      syncCartStorageAfterRemoval();
+      renderOrderSummary();
+    }
+
     function buildWhatsappHelpUrl(): string {
       const supportNumber = '233547000817';
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement)?.value.trim() || '';
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement)?.value.trim() || '';
       const customerName = `${firstName} ${lastName}`.trim() || 'Customer';
       const delDate = deliveryDateInput?.value || 'Not selected';
+      const deliveryChoiceText = optedInFlat85 ? 'Opt-In (+GHS 85.00)' : 'Opt-Out (Self-arranged / settled later)';
+      const giftText = giftOrderCheckbox?.checked ? 'Yes (Gift)' : 'No';
 
       const itemsText = Array.isArray(currentConfig?.cart) && currentConfig.cart.length > 0
         ? currentConfig.cart.map((c: any) => `${c.title}${c.subtitle ? ` (${c.subtitle})` : ''}`).join(' | ')
         : 'No items selected yet';
 
       const subtotal = Number(currentConfig?.subtotal) || 0;
-      const totalGhs = (subtotal + activeTransportFeeGhs).toFixed(2);
+      const totalGhs = (subtotal + getActiveDeliveryFeeGhs()).toFixed(2);
 
       const message = [
         'Hi Helthe Juice, I need help completing my checkout order:',
         `• Name: ${customerName}`,
         `• Items: ${itemsText}`,
         `• Delivery Date: ${delDate}`,
+        `• Delivery Fee: ${deliveryChoiceText}`,
+        `• Gift: ${giftText}`,
         `• Total: GHS ${totalGhs}`,
       ].join('\n');
 
@@ -612,72 +727,79 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     function renderOrderSummary() {
       if (!currentConfig) return;
-      const itemsSubtotal = Number(currentConfig.subtotal) || 0;
-      const grandTotal = Number((itemsSubtotal + activeTransportFeeGhs).toFixed(2));
+      syncTransportRadios();
+
+      const hasItems = Array.isArray(currentConfig.cart) && currentConfig.cart.length > 0;
+      const itemsSubtotal = hasItems ? Number(currentConfig.subtotal) || 0 : 0;
+      const deliveryFee = getActiveDeliveryFeeGhs();
+      const grandTotal = Number((itemsSubtotal + deliveryFee).toFixed(2));
 
       summarySingleCostEl.textContent = `GHS ${itemsSubtotal.toFixed(2)}`;
-      summaryTransportCostEl.textContent = `GHS ${activeTransportFeeGhs.toFixed(2)}`;
+      summaryTransportLabelEl.textContent = isTestOrderMode
+        ? 'Delivery Fee (Test Mode)'
+        : optedInFlat85
+          ? 'Delivery Fee (Opt-In Flat Fee)'
+          : 'Delivery Fee (Opt-Out)';
+      summaryTransportCostEl.textContent = `GHS ${deliveryFee.toFixed(2)}`;
       summaryPriceEl.textContent = `GHS ${grandTotal.toFixed(2)}`;
+
+      if (transportModePillEl) {
+        if (optedInFlat85 && !isTestOrderMode) {
+          transportModePillEl.textContent = 'Opt-In (+GHS 85.00)';
+          transportModePillEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-900';
+        } else {
+          transportModePillEl.textContent = 'Opt-Out (+GHS 0.00)';
+          transportModePillEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black bg-stone-200 text-stone-800';
+        }
+      }
+
       summaryBoxBadge.textContent = isTestOrderMode
         ? 'GHS 1.00 Test'
         : currentConfig.category === 'events'
           ? 'Event Order (100–300+)'
           : `${currentConfig.cart.length} Item(s)`;
 
-      summaryListEl.innerHTML = currentConfig.cart.map((bundle: any) => `
-        <li class="py-2.5 flex justify-between items-start gap-3">
-          <div>
-            <span class="font-black text-stone-950 block">${bundle.title}</span>
-            <span class="text-[11px] text-stone-500 font-medium">${bundle.subtitle || ''}</span>
-          </div>
-          <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black shrink-0">
-            GHS ${Number(bundle.price || 0).toFixed(2)}
-          </span>
-        </li>
-      `).join('');
+      if (!hasItems) {
+        summaryListEl.innerHTML = `
+          <li class="py-3 text-xs text-stone-500 font-medium">
+            No items in your order right now. Return to <a href="/order" class="text-[#1849D6] font-black underline">/order</a> to add items.
+          </li>
+        `;
+      } else {
+        summaryListEl.innerHTML = currentConfig.cart.map((bundle: any, idx: number) => `
+          <li class="py-2.5 flex justify-between items-start gap-3">
+            <div class="min-w-0">
+              <span class="font-black text-stone-950 block">${escapeHtml(bundle.title)}</span>
+              <span class="text-[11px] text-stone-500 font-medium block">${escapeHtml(bundle.subtitle || '')}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 bg-blue-50 text-[#1849D6] rounded-lg text-xs font-black">
+                GHS ${Number(bundle.price || 0).toFixed(2)}
+              </span>
+              <button
+                type="button"
+                data-remove-index="${idx}"
+                class="remove-item-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[10px] font-black transition-all cursor-pointer"
+                aria-label="Remove ${escapeHtml(bundle.title)}"
+              >
+                Remove
+              </button>
+            </div>
+          </li>
+        `).join('');
 
-      if (applyTestBtn && testModeStatusEl) {
-        if (isTestOrderMode) {
-          applyTestBtn.textContent = 'Restore Normal Order';
-          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Active — billing GHS 1.00 total with GHS 0.00 transport.';
-        } else {
-          applyTestBtn.textContent = 'Use GHS 1.00 Test Juice';
-          applyTestBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0';
-          testModeStatusEl.textContent = 'Off — using your selected items and GHS 65.00 transport.';
-        }
+        summaryListEl.querySelectorAll('.remove-item-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-remove-index'));
+            if (!Number.isNaN(idx)) {
+              removeBundleAtIndex(idx);
+            }
+          });
+        });
       }
 
       checkAllergyConflicts();
     }
-
-    applyTestBtn?.addEventListener('click', () => {
-      if (!isTestOrderMode) {
-        savedConfigSnapshot = currentConfig;
-        isTestOrderMode = true;
-        activeTransportFeeGhs = 0;
-        currentConfig = {
-          category: 'test',
-          subtotal: 1,
-          cart: [
-            {
-              title: 'Test Juice (GHS 1.00)',
-              subtitle: 'Low-Balance Payment Test — No Transport',
-              price: 1,
-              unitCount: 1,
-            },
-          ],
-          items: [],
-        };
-      } else {
-        isTestOrderMode = false;
-        activeTransportFeeGhs = DEFAULT_TRANSPORTATION_FEE_GHS;
-        if (savedConfigSnapshot) {
-          currentConfig = savedConfigSnapshot;
-        }
-      }
-      renderOrderSummary();
-    });
 
     differentRecipientCheckbox.addEventListener('change', () => {
       if (differentRecipientCheckbox.checked) {
@@ -748,15 +870,19 @@ import MainLayout from "../layouts/MainLayout.astro";
     } else if (rawConfig) {
       const legacy = JSON.parse(rawConfig);
       const subtotal = Number(legacy.basePrice ?? legacy.totalPrice) || 0;
+      const fallbackCart = Array.isArray(legacy.cart) && legacy.cart.length > 0
+        ? legacy.cart
+        : [{
+            title: legacy.category === 'pouches' ? 'Juice Pouches (1.5L)' : 'Juice Bottles Box',
+            subtitle: (legacy.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', '),
+            price: subtotal,
+            items: legacy.items || [],
+          }];
       currentConfig = {
         ...legacy,
         subtotal,
-        cart: legacy.cart || [{
-          title: legacy.category === 'pouches' ? 'Juice Pouches (1.5L)' : 'Juice Bottles Box',
-          subtitle: (legacy.items || []).map((i: any) => `${i.qty}× ${i.name}`).join(', '),
-          price: subtotal,
-          items: legacy.items || [],
-        }],
+        cart: fallbackCart,
+        items: fallbackCart.flatMap((c: any) => c.items || []),
       };
     }
 
@@ -767,15 +893,9 @@ import MainLayout from "../layouts/MainLayout.astro";
         cart: [],
         items: [],
       };
-      renderOrderSummary();
-      summaryListEl.innerHTML = `
-        <li class="py-3 text-xs text-stone-500 font-medium">
-          No cart items found in session. Click <strong>Use GHS 1.00 Test Juice</strong> below or return to <a href="/order" class="text-[#1849D6] font-black underline">/order</a>.
-        </li>
-      `;
-    } else {
-      renderOrderSummary();
     }
+
+    renderOrderSummary();
 
     if (geoBtn && locationPinInput) {
       geoBtn.addEventListener('click', () => {
@@ -811,7 +931,8 @@ import MainLayout from "../layouts/MainLayout.astro";
           return currentNext;
         });
         return `W${String(seq).padStart(4, '0')}`;
-      } catch {
+      } catch (err) {
+        console.error('[Order Counter Transaction Error]:', err);
         return `W${Math.floor(1000 + Math.random() * 9000)}`;
       }
     }
@@ -820,7 +941,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       e.preventDefault();
 
       if (!currentConfig || !Array.isArray(currentConfig.cart) || currentConfig.cart.length === 0) {
-        return alert('Please select items on /order or click "Use GHS 1.00 Test Juice" first.');
+        return alert('Your order summary has no items left. Please return to /order to select items.');
       }
 
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
@@ -842,6 +963,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       const locationPin = locationPinInput.value.trim();
       const allergies = allergiesInput.value.trim();
       const scheduledDate = deliveryDateInput.value;
+      const isGift = Boolean(giftOrderCheckbox?.checked);
 
       const isDifferent = differentRecipientCheckbox.checked;
       const recipientName = isDifferent ? (document.getElementById('recipient-name') as HTMLInputElement).value.trim() : buyerName;
@@ -855,7 +977,8 @@ import MainLayout from "../layouts/MainLayout.astro";
       const recipientPhone = isDifferent ? buildFullPhoneAndCountry(recipientPhoneRaw).fullPhone : fullPhone;
 
       const itemsSubtotalGhs = Number(currentConfig.subtotal) || 0;
-      const grandTotalGhs = Number((itemsSubtotalGhs + activeTransportFeeGhs).toFixed(2));
+      const deliveryFeeGhs = getActiveDeliveryFeeGhs();
+      const grandTotalGhs = Number((itemsSubtotalGhs + deliveryFeeGhs).toFixed(2));
       const amountInPesewas = Math.round(grandTotalGhs * 100);
       const customOrderCode = await reserveNextOrderCode();
       const transactionId = `${customOrderCode}-${Date.now()}`;
@@ -878,7 +1001,8 @@ import MainLayout from "../layouts/MainLayout.astro";
           category: currentConfig.category || 'multi',
           countryCode,
           countryFlag: flag,
-          transportationFeeGhs: activeTransportFeeGhs,
+          transportationFeeGhs: deliveryFeeGhs,
+          deliveryFeeGhs,
           subtotalGhs: itemsSubtotalGhs,
           cart: currentConfig.cart,
           isSubscription: false,
@@ -888,6 +1012,12 @@ import MainLayout from "../layouts/MainLayout.astro";
           buyer: { name: buyerName, firstName, lastName, phone: fullPhone, email, countryCode, countryFlag: flag },
           recipient: { isDifferentPerson: isDifferent, name: recipientName, phone: recipientPhone },
           delivery: { scheduledDate, city, countryCode, countryFlag: flag, address, locationPin, notes: allergies },
+          transport: {
+            option: optedInFlat85 ? 'opt_in_85' : 'opt_out',
+            optedInFlat85,
+            isGift,
+            gifterHandlesTransport: !optedInFlat85,
+          },
           items: currentConfig.cart.map((c: any) => ({ name: c.title, subtitle: c.subtitle, qty: c.unitCount || 1, price: c.price })),
           total: amountInPesewas,
           paymentStatus: 'pending',
@@ -919,7 +1049,7 @@ import MainLayout from "../layouts/MainLayout.astro";
             productOrServiceNamePayingFor: isTestOrderMode
               ? `Helthe Juice GHS 1.00 Test #${customOrderCode} (${countryCode})`
               : `Helthe Juice Order #${customOrderCode} (${countryCode})`,
-            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${activeTransportFeeGhs} Transportation`,
+            purposeOfTransaction: `${currentConfig.cart.map((c: any) => c.title).join(', ')} + GHS ${deliveryFeeGhs} Delivery Fee`,
           }),
         });
 
