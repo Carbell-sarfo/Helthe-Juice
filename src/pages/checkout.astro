@@ -18,7 +18,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         </div>
         <div class="flex items-center gap-4">
           <a href="/events" class="text-xs font-black text-[#FF5E1A] hover:underline">
-            Event Bottles (100–300+) →
+            Event Bottles (150–400+) →
           </a>
           <a href="/order" class="text-xs font-bold text-stone-600 hover:text-[#1849D6] transition-colors cursor-pointer">
             ← Edit Selections
@@ -103,23 +103,6 @@ import MainLayout from "../layouts/MainLayout.astro";
                 <span id="summary-total-price" class="text-lg font-black text-[#1849D6]">GHS 0.00</span>
               </div>
             </div>
-
-            <!-- GHS 1.00 Test Order Toggle (Commented out as requested) -->
-            <!--
-            <div class="p-3.5 bg-amber-50/80 border border-dashed border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-              <div class="space-y-0.5">
-                <p class="text-[11px] font-black text-amber-950">Payment Test Mode (GHS 1.00)</p>
-                <p id="test-mode-status" class="text-[10px] font-medium text-amber-800">Off — using your selected items and delivery fee choice.</p>
-              </div>
-              <button
-                type="button"
-                id="apply-1ghs-test-btn"
-                class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-[11px] transition-all cursor-pointer shrink-0"
-              >
-                Use GHS 1.00 Test Juice
-              </button>
-            </div>
-            -->
 
             <div class="bg-blue-50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
               <span class="text-[#1849D6] font-black text-base">🛡️</span>
@@ -261,18 +244,49 @@ import MainLayout from "../layouts/MainLayout.astro";
                 </div>
               </div>
 
-              <!-- Delivery Schedule & Calendar -->
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date *</label>
-                  <span class="text-[9px] text-stone-400 font-medium">Defaults to next batch cycle</span>
+              <!-- JS Delivery Schedule Calendar (Thu / Fri / Sat Only, Including This Week) -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="block text-[10px] font-bold text-stone-600 uppercase">Delivery Date (Thu, Fri &amp; Sat Only) *</label>
+                  <span id="selected-delivery-date-label" class="text-[10px] font-black text-[#1849D6]">None selected</span>
                 </div>
-                <input
-                  id="checkout-delivery-date"
-                  type="date"
-                  required
-                  class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs font-bold text-stone-900 focus:outline-none focus:border-[#1849D6] transition-all cursor-pointer"
-                />
+                <input id="checkout-delivery-date" type="hidden" required />
+
+                <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      id="cal-prev-month-btn"
+                      class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-xs font-black text-stone-700 cursor-pointer"
+                    >
+                      ← Prev
+                    </button>
+                    <span id="cal-month-title" class="text-xs font-black text-stone-950">Loading...</span>
+                    <button
+                      type="button"
+                      id="cal-next-month-btn"
+                      class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-xs font-black text-stone-700 cursor-pointer"
+                    >
+                      Next →
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase text-stone-400">
+                    <span>Sun</span>
+                    <span>Mon</span>
+                    <span>Tue</span>
+                    <span>Wed</span>
+                    <span class="text-[#1849D6]">Thu</span>
+                    <span class="text-[#1849D6]">Fri</span>
+                    <span class="text-[#1849D6]">Sat</span>
+                  </div>
+
+                  <div id="js-delivery-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+
+                  <p class="text-[10px] text-stone-500 font-medium">
+                    Only <strong class="text-stone-800">Thursday, Friday, and Saturday</strong> delivery dates (from today onward) are selectable; all other days are disabled.
+                  </p>
+                </div>
               </div>
 
               <div>
@@ -408,6 +422,8 @@ import MainLayout from "../layouts/MainLayout.astro";
 
     const OPT_IN_DELIVERY_FEE_GHS = 85;
     const MIN_WHATSAPP_DIGITS = 10;
+    // Allowed delivery weekdays: 4 = Thursday, 5 = Friday, 6 = Saturday
+    const ALLOWED_DELIVERY_DAYS = new Set([4, 5, 6]);
 
     let optedInFlat85 = false;
     let isTestOrderMode = false;
@@ -442,6 +458,11 @@ import MainLayout from "../layouts/MainLayout.astro";
     const recipientSection = document.getElementById('recipient-section') as HTMLElement;
     const recipientPhoneInputEl = document.getElementById('recipient-phone') as HTMLInputElement;
     const deliveryDateInput = document.getElementById('checkout-delivery-date') as HTMLInputElement;
+    const calendarGridEl = document.getElementById('js-delivery-calendar-grid')!;
+    const calMonthTitleEl = document.getElementById('cal-month-title')!;
+    const calPrevMonthBtn = document.getElementById('cal-prev-month-btn') as HTMLButtonElement;
+    const calNextMonthBtn = document.getElementById('cal-next-month-btn') as HTMLButtonElement;
+    const selectedDeliveryDateLabelEl = document.getElementById('selected-delivery-date-label')!;
 
     const allergyChips = document.querySelectorAll('.allergy-chip');
     const allergiesInput = document.getElementById('checkout-allergies') as HTMLInputElement;
@@ -453,6 +474,152 @@ import MainLayout from "../layouts/MainLayout.astro";
     const exitProceedBtn = document.getElementById('checkout-exit-proceed-btn') as HTMLButtonElement;
     const exitWaLink = document.getElementById('checkout-exit-wa-link') as HTMLAnchorElement | null;
     const exitWaCta = document.getElementById('checkout-exit-wa-cta') as HTMLAnchorElement | null;
+
+    function formatIsoLocal(d: Date): string {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseIsoLocal(iso: string): Date | null {
+      const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return null;
+      return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+    }
+
+    const now = new Date();
+    const minSelectableDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+    const minSelectableIso = formatIsoLocal(minSelectableDate);
+
+    function isAllowedDeliveryDate(d: Date): boolean {
+      const iso = formatIsoLocal(d);
+      return iso >= minSelectableIso && ALLOWED_DELIVERY_DAYS.has(d.getDay());
+    }
+
+    function findFirstAllowedDeliveryDate(fromDate: Date): Date {
+      const cursor = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 12, 0, 0);
+      for (let i = 0; i < 60; i++) {
+        if (isAllowedDeliveryDate(cursor)) return cursor;
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return cursor;
+    }
+
+    const defaultAllowedDate = findFirstAllowedDeliveryDate(minSelectableDate);
+    let selectedDeliveryIso = formatIsoLocal(defaultAllowedDate);
+    let viewYear = defaultAllowedDate.getFullYear();
+    let viewMonth = defaultAllowedDate.getMonth();
+
+    function syncDeliveryDateLabel(iso: string) {
+      deliveryDateInput.value = iso;
+      const dt = parseIsoLocal(iso);
+      if (!dt) {
+        selectedDeliveryDateLabelEl.textContent = 'None selected';
+        return;
+      }
+      selectedDeliveryDateLabelEl.textContent = dt.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    }
+
+    function renderJsDeliveryCalendar() {
+      const firstOfMonth = new Date(viewYear, viewMonth, 1, 12, 0, 0);
+      const lastOfMonth = new Date(viewYear, viewMonth + 1, 0, 12, 0, 0);
+      const startWeekday = firstOfMonth.getDay(); // 0 = Sun
+      const daysInMonth = lastOfMonth.getDate();
+
+      calMonthTitleEl.textContent = firstOfMonth.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric',
+      });
+
+      const minMonthStart = new Date(minSelectableDate.getFullYear(), minSelectableDate.getMonth(), 1, 12, 0, 0);
+      calPrevMonthBtn.disabled = firstOfMonth <= minMonthStart;
+
+      const cells: string[] = [];
+
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push(`<div class="h-9 rounded-xl bg-transparent"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const candidate = new Date(viewYear, viewMonth, day, 12, 0, 0);
+        const iso = formatIsoLocal(candidate);
+        const allowed = isAllowedDeliveryDate(candidate);
+        const isSelected = iso === selectedDeliveryIso && allowed;
+
+        if (!allowed) {
+          cells.push(`
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              title="Unavailable (only Thu, Fri & Sat from today onward)"
+              class="h-9 rounded-xl bg-stone-200/70 text-stone-400 line-through text-xs font-semibold cursor-not-allowed select-none"
+            >
+              ${day}
+            </button>
+          `);
+        } else if (isSelected) {
+          cells.push(`
+            <button
+              type="button"
+              data-date="${iso}"
+              class="cal-day-btn h-9 rounded-xl bg-[#1849D6] text-white text-xs font-black shadow-xs cursor-pointer transition-all"
+            >
+              ${day}
+            </button>
+          `);
+        } else {
+          cells.push(`
+            <button
+              type="button"
+              data-date="${iso}"
+              class="cal-day-btn h-9 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-stone-900 hover:text-[#1849D6] text-xs font-black cursor-pointer transition-all"
+            >
+              ${day}
+            </button>
+          `);
+        }
+      }
+
+      calendarGridEl.innerHTML = cells.join('');
+
+      calendarGridEl.querySelectorAll('.cal-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const chosenIso = btn.getAttribute('data-date') || '';
+          const dt = chosenIso ? parseIsoLocal(chosenIso) : null;
+          if (!dt || !isAllowedDeliveryDate(dt)) return;
+          selectedDeliveryIso = chosenIso;
+          syncDeliveryDateLabel(selectedDeliveryIso);
+          renderJsDeliveryCalendar();
+        });
+      });
+    }
+
+    calPrevMonthBtn.addEventListener('click', () => {
+      const minMonthStart = new Date(minSelectableDate.getFullYear(), minSelectableDate.getMonth(), 1, 12, 0, 0);
+      const prev = new Date(viewYear, viewMonth - 1, 1, 12, 0, 0);
+      if (prev >= minMonthStart) {
+        viewYear = prev.getFullYear();
+        viewMonth = prev.getMonth();
+        renderJsDeliveryCalendar();
+      }
+    });
+
+    calNextMonthBtn.addEventListener('click', () => {
+      const next = new Date(viewYear, viewMonth + 1, 1, 12, 0, 0);
+      viewYear = next.getFullYear();
+      viewMonth = next.getMonth();
+      renderJsDeliveryCalendar();
+    });
+
+    syncDeliveryDateLabel(selectedDeliveryIso);
+    renderJsDeliveryCalendar();
 
     function escapeHtml(raw: unknown): string {
       return String(raw ?? '')
@@ -666,13 +833,6 @@ import MainLayout from "../layouts/MainLayout.astro";
     dialCodeSelect.addEventListener('change', updateCountrySummary);
     updateCountrySummary();
 
-    // Set Calendar Min Date (Next Week)
-    const today = new Date();
-    const nextWeekDate = new Date(today);
-    nextWeekDate.setDate(today.getDate() + 7);
-    deliveryDateInput.min = nextWeekDate.toISOString().split('T')[0];
-    deliveryDateInput.value = nextWeekDate.toISOString().split('T')[0];
-
     allergyChips.forEach(chip => {
       chip.addEventListener('click', () => {
         const allergyName = chip.getAttribute('data-allergy') || '';
@@ -756,7 +916,7 @@ import MainLayout from "../layouts/MainLayout.astro";
       summaryBoxBadge.textContent = isTestOrderMode
         ? 'GHS 1.00 Test'
         : currentConfig.category === 'events'
-          ? 'Event Order (100–300+)'
+          ? 'Event Order (150–400+)'
           : `${currentConfig.cart.length} Item(s)`;
 
       if (!hasItems) {
@@ -944,6 +1104,12 @@ import MainLayout from "../layouts/MainLayout.astro";
         return alert('Your order summary has no items left. Please return to /order to select items.');
       }
 
+      const scheduledDate = deliveryDateInput.value;
+      const parsedDelDate = parseIsoLocal(scheduledDate);
+      if (!parsedDelDate || !isAllowedDeliveryDate(parsedDelDate)) {
+        return alert('Please choose an eligible Thursday, Friday, or Saturday delivery date from today onward.');
+      }
+
       const firstName = (document.getElementById('checkout-first-name') as HTMLInputElement).value.trim();
       const lastName = (document.getElementById('checkout-last-name') as HTMLInputElement).value.trim();
       const buyerName = `${firstName} ${lastName}`.trim();
@@ -962,7 +1128,6 @@ import MainLayout from "../layouts/MainLayout.astro";
       const address = (document.getElementById('checkout-address') as HTMLTextAreaElement).value.trim();
       const locationPin = locationPinInput.value.trim();
       const allergies = allergiesInput.value.trim();
-      const scheduledDate = deliveryDateInput.value;
       const isGift = Boolean(giftOrderCheckbox?.checked);
 
       const isDifferent = differentRecipientCheckbox.checked;

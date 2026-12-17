@@ -52,6 +52,9 @@ import '../../styles/global.css';
         </div>
         
         <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+          <button type="button" id="purge-unqualified-orders-btn" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-2xl text-xs font-black transition-all cursor-pointer">
+            🗑 Purge Unqualified / Test Orders
+          </button>
           <button type="button" id="reset-order-ref-btn" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-2xl text-xs font-black transition-all cursor-pointer">
             # Reset Ref (0001)
           </button>
@@ -73,7 +76,7 @@ import '../../styles/global.css';
           <div class="space-y-1">
             <span class="px-3 py-1 bg-amber-600 text-white rounded-full text-[10px] font-black uppercase tracking-wider">Weekly Batching</span>
             <h2 id="batch-prep-heading" class="text-base sm:text-lg font-black text-stone-950 mt-1">Upcoming Juicing Production List</h2>
-            <p class="text-xs text-stone-600 font-medium">Total units required for the selected delivery week across active orders:</p>
+            <p class="text-xs text-stone-600 font-medium">Total units required for the selected delivery week across completed orders:</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label for="delivery-week-filter" class="text-[10px] font-black uppercase text-amber-950">Delivery Week:</label>
@@ -107,12 +110,19 @@ import '../../styles/global.css';
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
           <div>
             <h2 class="text-sm font-black text-stone-950 uppercase tracking-wider">
-              Customer Pre-Orders Ledger (<span id="visible-orders-count" class="text-[#1849D6]">0</span> of <span id="total-orders-count" class="text-stone-700">0</span>)
+              Completed Orders Ledger (<span id="visible-orders-count" class="text-[#1849D6]">0</span> of <span id="total-orders-count" class="text-stone-700">0</span>)
             </h2>
-            <p id="ledger-week-label" class="text-[11px] font-bold text-stone-500 mt-0.5">Defaulting to current delivery week</p>
+            <p id="ledger-week-label" class="text-[11px] font-bold text-stone-500 mt-0.5">Showing completed orders (unqualified/test orders excluded)</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="toggle-completed-only-btn"
+              class="px-3.5 py-2 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-xs font-black transition-all cursor-pointer"
+            >
+              ✓ Completed Only: ON
+            </button>
             <label for="orders-show-limit" class="text-[10px] font-black uppercase text-stone-500">Show:</label>
             <select
               id="orders-show-limit"
@@ -196,7 +206,7 @@ import '../../styles/global.css';
       import { auth, db } from '../../lib/firebase';
       import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
       import {
-        collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs,
+        collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, where, getDocs,
       } from 'firebase/firestore';
 
       const $ = (id: string) => document.getElementById(id)!;
@@ -210,7 +220,17 @@ import '../../styles/global.css';
       let hasInitializedDefaultWeek = false;
       let sortWeeksAscending = true;
       let ordersDisplayLimit = 15;
+      let completedOnlyFilter = true;
       const expandedOrderIds = new Set<string>();
+
+      function isCompletedOrder(order: any): boolean {
+        const isTest = Boolean(order?.isTestOrder) || String(order?.orderType || '').toLowerCase() === 'test order';
+        if (isTest) return false;
+
+        const payStatus = String(order?.paymentStatus || '').toLowerCase();
+        const status = String(order?.status || '').toLowerCase();
+        return payStatus === 'paid' || ['paid', 'confirmed', 'processing', 'fulfilled'].includes(status);
+      }
 
       function normalizeDigits(raw: unknown): string {
         return String(raw || '').replace(/\D/g, '');
@@ -308,6 +328,28 @@ import '../../styles/global.css';
         listenToOrderCounter();
         listenToOrders();
         listenToUsers();
+      });
+
+      // Purge unqualified / unpaid / test trial orders from Firestore
+      $('purge-unqualified-orders-btn').addEventListener('click', async () => {
+        const unqualifiedDocs = latestOrdersDocs.filter((docSnap) => !isCompletedOrder(docSnap.data()));
+        if (unqualifiedDocs.length === 0) {
+          alert('There are no unqualified or test orders to remove.');
+          return;
+        }
+
+        const confirmed = confirm(
+          `Permanently delete ${unqualifiedDocs.length} unqualified/unpaid/test order(s) from Firestore?\n\nCompleted/paid orders will be kept.`
+        );
+        if (!confirmed) return;
+
+        try {
+          await Promise.all(unqualifiedDocs.map((docSnap) => deleteDoc(docSnap.ref)));
+          alert(`Removed ${unqualifiedDocs.length} unqualified/test order(s).`);
+        } catch (err) {
+          console.error('Error purging unqualified orders:', err);
+          alert('Failed to delete unqualified orders. Check Firestore permissions.');
+        }
       });
 
       function listenToOrderCounter() {
@@ -495,11 +537,11 @@ import '../../styles/global.css';
             : `Delivery Week ${selectedDeliveryWeek}`;
 
         $('batch-prep-heading').textContent = `Upcoming Juicing Production List · ${weekLabelText}`;
-        $('batch-week-summary').textContent = `${activeOrderCount} active order(s) in ${weekLabelText}`;
+        $('batch-week-summary').textContent = `${activeOrderCount} active completed order(s) in ${weekLabelText}`;
 
         const prepListEl = $('batch-prep-list');
         if (Object.keys(batchTotals).length === 0) {
-          prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No active pre-orders for ${escapeHtml(weekLabelText)} right now.</p>`;
+          prepListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 font-medium py-2">No active completed orders for ${escapeHtml(weekLabelText)} right now.</p>`;
           return;
         }
 
@@ -602,7 +644,11 @@ import '../../styles/global.css';
       }
 
       function renderOrdersAndBatch() {
-        const enriched = latestOrdersDocs.map((docSnap) => {
+        const baseDocs = completedOnlyFilter
+          ? latestOrdersDocs.filter((d) => isCompletedOrder(d.data()))
+          : latestOrdersDocs;
+
+        const enriched = baseDocs.map((docSnap) => {
           const order = docSnap.data();
           const week = getDeliveryWeekInfo(order);
           return { docSnap, order, week };
@@ -633,11 +679,9 @@ import '../../styles/global.css';
         const currentCalendarWeek = computeDefaultWeekId();
         $('visible-orders-count').textContent = String(displayedOrders.length);
         $('total-orders-count').textContent = String(filtered.length);
-        $('ledger-week-label').textContent = selectedDeliveryWeek === 'ALL'
-          ? 'All delivery weeks (sorted by delivery week)'
-          : selectedDeliveryWeek === currentCalendarWeek
-            ? `Current Week (${selectedDeliveryWeek}) — switch filter to view other weeks`
-            : `Delivery Week: ${selectedDeliveryWeek}`;
+        $('ledger-week-label').textContent = completedOnlyFilter
+          ? `Completed orders only (${selectedDeliveryWeek === 'ALL' ? 'all weeks' : selectedDeliveryWeek === currentCalendarWeek ? `current week ${selectedDeliveryWeek}` : `week ${selectedDeliveryWeek}`})`
+          : `All orders including unpaid/test (${selectedDeliveryWeek === 'ALL' ? 'all weeks' : selectedDeliveryWeek})`;
 
         const showMoreBtn = $('toggle-show-more-orders-btn') as HTMLButtonElement;
         if (filtered.length > displayedOrders.length) {
@@ -654,7 +698,7 @@ import '../../styles/global.css';
         list.innerHTML = '';
 
         if (displayedOrders.length === 0) {
-          list.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-stone-500 font-medium">No orders match the selected delivery week.</td></tr>`;
+          list.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-xs text-stone-500 font-medium">No completed orders match the selected delivery week.</td></tr>`;
           return;
         }
 
@@ -793,6 +837,19 @@ import '../../styles/global.css';
           list.append(tr, detailTr);
         });
       }
+
+      $('toggle-completed-only-btn').addEventListener('click', () => {
+        completedOnlyFilter = !completedOnlyFilter;
+        const btn = $('toggle-completed-only-btn');
+        if (completedOnlyFilter) {
+          btn.textContent = '✓ Completed Only: ON';
+          btn.className = 'px-3.5 py-2 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-xs font-black transition-all cursor-pointer';
+        } else {
+          btn.textContent = 'Completed Only: OFF';
+          btn.className = 'px-3.5 py-2 bg-stone-100 text-stone-700 border border-stone-300 rounded-xl text-xs font-black transition-all cursor-pointer';
+        }
+        renderOrdersAndBatch();
+      });
 
       $('orders-show-limit').addEventListener('change', (e) => {
         const val = (e.target as HTMLSelectElement).value;
